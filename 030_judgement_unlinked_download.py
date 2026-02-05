@@ -1,36 +1,34 @@
-"""  
-DOWNLOADING COURT JUDGEMENTS FROM THE DUTCH COURT DATABASE
+"""
+Download court judgement XML files using general court search by date range.
 
-WHAT THIS SCRIPT DOES:
-Downloads Dutch court judgements (Rechtspraak.nl) as XML files for a set of courts and a given date range. Searches for ECLIs, lists them, and optionally downloads their full texts.
-
-Features:
-- Skips already downloaded files
-- Logs failed downloads to failed_downloads.txt
+Searches rechtspraak.nl API for judgements from specified courts and dates,
+downloads full judgement texts as XML. Saves as XML files to raw_data/03_judgements/.
 """
 
-# Step 1: import libaries and set-up
+# step 0: set up libraries and directories
 
 import time, random
 from pathlib import Path
 import requests, xml.etree.ElementTree as ET
 from src.courts import COURTS
 
+OUTPUT_DIR = Path("raw_data", "03_judgement")
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+FAILED_LOG = Path("logs", "030_failed_downloads.log")
+
 SESSION = requests.Session()
 SESSION.headers["User-Agent"] = "signal_wendy/1.0"
-OUTPUT_DIR = Path("raw_data", "court_judgements")
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-FAILED_LOG = Path("logs", "010_failed_downloads.log")
-
-# Step 2: Configure case-law search parameters
 
 API_BASE = "https://data.rechtspraak.nl/uitspraken"
-DATE_FROM, DATE_TO = "2025-03-11", "2025-03-11"
 RESULTS_PER_PAGE = 100
+DATE_FROM, DATE_TO = "2018-06-30", "2018-06-30" 
+# "2018-06-01", "2018-6-30" 
+# "2025-09-01", "2025-12-31"
 
-# Step 3: Fetching all matching ECLI's
+# step 1: ECLIs first needs to be found
 
-def fetch_eclis(court: str, date_from: str, date_to: str):
+def search_eclis(court: str, date_from: str, date_to: str):
+    """Search for ECLIs from a court within date range."""
     eclis = []
     search_url = f"{API_BASE}/zoeken"
     namespace = {"atom": "http://www.w3.org/2005/Atom"}
@@ -88,14 +86,15 @@ def fetch_eclis(court: str, date_from: str, date_to: str):
 
     return eclis
 
-# Step 4: download full xml 
+# step 2: download function
 
 def download_ecli(ecli: str, output_folder: Path):
+    """Download full XML for a single ECLI."""
     safe_filename = ecli.replace(':', '_') + '.xml'
     file_path = output_folder / safe_filename
     if file_path.exists():
         return file_path
-    try: ## if there is an unexpected error during execution, it jumps to except 
+    try:
         resp = SESSION.get(f"{API_BASE}/content", params={"id": ecli}, timeout=30.0)
         resp.raise_for_status()
         file_path.write_bytes(resp.content)
@@ -103,59 +102,54 @@ def download_ecli(ecli: str, output_folder: Path):
     except Exception as e:
         with open(FAILED_LOG, 'a') as f:
             f.write(f"{ecli}: {str(e)}\n")
-        raise
+        raise # Don't create a file for failed downloads
 
-# Step 5: run the main program
+# step 3: main download process
 
-def main(list_only=False):
+def main():
+    """Search for judgements by court and date range, then download them."""
     # Only download from 4 highest courts
     target_courts = {
         uri: info for uri, info in COURTS.items()
         if info['code'] in ['HR', 'RVS', 'CRVB', 'CBB']
     }
     
-    all_eclis = []
+    eclis = []
     for court, info in target_courts.items():
-        print(f"Fetching ECLIs for {info['name']}...")
-        eclis = fetch_eclis(court, DATE_FROM, DATE_TO)
-        all_eclis.extend(eclis)
-        print(f"  Found {len(eclis)} ECLIs")
+        print(f"Searching for cases in {info['name']}...")
+        court_eclis = search_eclis(court, DATE_FROM, DATE_TO)
+        eclis.extend(court_eclis)
+        print(f"  Found {len(court_eclis)} ECLIs")
     
-    print(f"\nTotal: {len(all_eclis)} ECLI(s)")
+    eclis = sorted(list(set(eclis)))  # Remove duplicates and sort
     
-    if len(all_eclis) == 0:
+    print(f"\nTotal: {len(eclis)} unique ECLI\n")
+    
+    if not eclis:
         print("No cases found.")
         return
     
-    if list_only:
-        print("\nECLIs:")
-        for i, ecli in enumerate(all_eclis, 1):
-            print(f"{i:3d}. {ecli}")
-        return
-    
-    print("\nDownloading...")
+    print("Downloading...\n")
     
     successful = 0
     failed = 0
-    failed_eclis = []
     
-    for i, ecli in enumerate(all_eclis, 1):
+    for i, ecli in enumerate(eclis, 1):
         file_path = OUTPUT_DIR / (ecli.replace(':', '_') + '.xml')
         
         try:
             if file_path.exists():
-                print(f"[{i}/{len(all_eclis)}] already exists: {ecli}")
+                print(f"[{i}/{len(eclis)}] already exists: {ecli}")
+                time.sleep(random.uniform(0.08, 0.12))
             else:
                 download_ecli(ecli, OUTPUT_DIR)
-                print(f"[{i}/{len(all_eclis)}] saved: {ecli}")
+                print(f"[{i}/{len(eclis)}] saved: {ecli}")
                 successful += 1
-                time.sleep(random.uniform(0.05, 0.1))
+                time.sleep(random.uniform(0.08, 0.12))
         except Exception as e:
-            print(f"[{i}/{len(all_eclis)}] failed: {ecli} - {e}")
+            print(f"[{i}/{len(eclis)}] failed: {ecli} - {e}")
             failed += 1
-            # Create .failed marker file
-            failed_marker = OUTPUT_DIR / (ecli.replace(':', '_') + '.failed')
-            failed_marker.write_text(str(e))
+            time.sleep(random.uniform(0.1, 0.2))
     
     print("\nDone.")
     print(f"Successful: {successful}, Failed: {failed}")
@@ -163,7 +157,6 @@ def main(list_only=False):
     if failed:
         print(f"Failed log: {FAILED_LOG}")
 
-# Step 6: run the program 
 
 if __name__ == "__main__":
-    main(list_only=False)
+    main()
