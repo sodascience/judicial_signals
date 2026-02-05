@@ -1,0 +1,10 @@
+[project]
+name = "signal_wendy"
+version = "0.1.0"
+description = "effect of judicial signals in legislation"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "polars>=1.36.1",
+    "requests>=2.32.5",
+]
