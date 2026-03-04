@@ -130,18 +130,6 @@ def extract_references(xml_path: Path) -> Optional[str]:
 
 
 def extract_judgement_metadata(xml_path: Path) -> Dict:
-    """
-    Extract all metadata from a judgement XML file.
-    
-    Returns dict with keys:
-    - ecli: European Case Law Identifier
-    - creator: Court/institution name
-    - issued_date: Publication date
-    - procedure: Procedure type
-    - spatial: Sitting location
-    - subject: Legal field/subject area
-    - references: Law references
-    """
     return {
         'ecli': extract_ecli(xml_path),
         'creator': extract_creator(xml_path),
@@ -154,11 +142,6 @@ def extract_judgement_metadata(xml_path: Path) -> Dict:
 
 
 def extract_full_text(xml_path: Path) -> str:
-    """
-    Extract full text from judgement XML file.
-    
-    Returns the complete text content of the judgement, or empty string on error.
-    """
     try:
         tree = ET.parse(xml_path)
         root = tree.getroot()

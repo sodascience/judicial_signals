@@ -13,7 +13,7 @@ from src.combine_helpers import create_binary_training_dataset
 
 JUDGEMENT_FULLTEXT_CSV = Path("processed_data", "022_judgement_linked_fulltext.csv")
 JUDGEMENT_UNLINKED_FULLTEXT_CSV = Path("processed_data", "032_judgement_unlinked_fulltext.csv")
-OUTPUT_FULL_TRAINING_CSV_TEXT = Path("processed_data", "043_combine_all_fulltext.csv")
+OUTPUT_FULL_TRAINING_CSV_TEXT = Path("processed_data", "041_combine_fulltext.csv")
 
 
 # step 1: main function

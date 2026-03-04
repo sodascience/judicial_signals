@@ -13,7 +13,7 @@ from src.combine_helpers import create_binary_training_dataset
 
 JUDGEMENT_METADATA_CSV = Path("processed_data", "021_judgement_linked_meta.csv")
 JUDGEMENT_METADATA_ALL_CSV = Path("processed_data", "031_judgement_unlinked_meta.csv")
-OUTPUT_FULL_TRAINING_CSV = Path("processed_data", "042_combine_all_meta.csv")
+OUTPUT_FULL_TRAINING_CSV = Path("processed_data", "040_combine_meta.csv")
 
 # step 1: main function
 

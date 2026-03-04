@@ -12,7 +12,7 @@ import polars as pl
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import LabelEncoder
 
-df = pl.read_csv(Path("processed_data", "042_combine_all_meta.csv"))
+df = pl.read_csv(Path("processed_data", "040_combine_meta.csv"))
 df_pd = df.to_pandas()
 
 # Step 1: load variables 
