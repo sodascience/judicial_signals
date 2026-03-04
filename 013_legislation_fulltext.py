@@ -1,7 +1,7 @@
 """
-Add full text column to legislation CSV.
+Extract full text from legislation XML files.
 
-Loads legislation ECLIs from processed CSV, reads XML files,
+Loads legislation metadata CSV, reads XML files,
 extracts full text, and adds fulltext column. Outputs updated CSV.
 """
 
@@ -11,8 +11,8 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 import polars as pl
 
-INPUT_CSV = Path("processed_data", "011_legislation_find_ecli.csv")
-OUTPUT_CSV = Path("processed_data", "012_legislation_fulltext.csv")
+INPUT_CSV = Path("processed_data", "012_legislation_wijzig.csv")
+OUTPUT_CSV = Path("processed_data", "013_legislation_fulltext.csv")
 LEGISLATION_DIR = Path("raw_data", "01_legislation")
 
 # step 1: helper function to extract text
@@ -28,7 +28,7 @@ def main():
     print(f"Reading {INPUT_CSV}...")
     df = pl.read_csv(INPUT_CSV)
     
-    print("Adding fulltext from XML files...")
+    print("Extracting full text from XML files...")
     fulltext_list = []
     
     for pub_id in df["publication_id"]:
@@ -45,6 +45,9 @@ def main():
     
     # Add fulltext column to dataframe
     df = df.with_columns(pl.Series("fulltext", fulltext_list))
+    
+    # Reorder columns: publication_id, ecli, wijzig_artikel, fulltext
+    df = df.select(["publication_id", "ecli", "wijzig_artikel", "fulltext"])
     
     # Save
     OUTPUT_CSV.parent.mkdir(parents=True, exist_ok=True)
