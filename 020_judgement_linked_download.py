@@ -20,7 +20,7 @@ FAILED_LOG = Path("logs", "020_failed_downloads.log")
 SESSION = requests.Session()
 SESSION.headers["User-Agent"] = "signal_wendy/1.0"
 
-LEGISLATION_CSV = Path("processed_data", "013_legislation_dataframe.csv")
+LEGISLATION_CSV = Path("processed_data", "012_legislation_wijzig.csv") # not full text
 API_BASE = "https://data.rechtspraak.nl/uitspraken"
 MAX_DOWNLOADS = 1000
 
