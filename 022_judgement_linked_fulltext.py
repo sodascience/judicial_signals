@@ -1,13 +1,17 @@
 """
-Add full text column to judgement metadata CSV.
+Extract three separate text columns from judgement XML files.
 
-Reads 021_judgement_metadata.csv (without fulltext), adds fulltext from XML files,
-outputs 022_judgement_dataframe.csv with all columns including full text.
+Reads 021_judgement_linked_meta.csv, adds three columns from XML files:
+- rdf_metadata: RDF metadata section
+- inhoudsindicatie: case summary
+- uitspraak: full judgment text
+
+Outputs 022_judgement_linked_fulltext.csv with all columns.
 """
 
 import polars as pl
 from pathlib import Path
-from src.xml_helpers import extract_full_text
+from src.xml_helpers import extract_rdf_metadata, extract_inhoudsindicatie, extract_uitspraak
 
 JUDGEMENTS_DIR = Path("raw_data", "02_judgement")
 INPUT_CSV = Path("processed_data", "021_judgement_linked_meta.csv")
@@ -15,7 +19,7 @@ OUTPUT_CSV = Path("processed_data", "022_judgement_linked_fulltext.csv")
 
 
 def main():
-    print(f"Adding fulltext to judgement metadata...")
+    print(f"Extracting text sections from judgement XML files...")
     
     if not INPUT_CSV.exists():
         print(f"ERROR: {INPUT_CSV} not found. Run 021_judgement_linked_meta.py first.")
@@ -24,12 +28,17 @@ def main():
     df = pl.read_csv(INPUT_CSV)
     print(f"Loaded {len(df)} judgements from {INPUT_CSV}")
     
-    # Add fulltext column by reading from XML files
-    fulltext_list = []
+    # Extract three separate text columns
+    rdf_list = []
+    inhoud_list = []
+    uitspraak_list = []
+    
     for i, row in enumerate(df.iter_rows(named=True), 1):
         ecli = row['ecli']
         if not ecli:
-            fulltext_list.append("")
+            rdf_list.append("")
+            inhoud_list.append("")
+            uitspraak_list.append("")
             continue
         
         # Find corresponding XML file
@@ -37,20 +46,32 @@ def main():
         xml_path = JUDGEMENTS_DIR / (ecli_normalized.replace(':', '_') + '.xml')
         
         if xml_path.exists():
-            fulltext = extract_full_text(xml_path)
-            fulltext_list.append(fulltext or "")
+            rdf = extract_rdf_metadata(xml_path)
+            inhoud = extract_inhoudsindicatie(xml_path)
+            uitspraak = extract_uitspraak(xml_path)
+            
+            rdf_list.append(rdf or "")
+            inhoud_list.append(inhoud or "")
+            uitspraak_list.append(uitspraak or "")
+            
             if i % 10 == 0:
                 print(f"[{i}/{len(df)}] Processed {ecli}")
         else:
             print(f"Warning: XML not found for {ecli}")
-            fulltext_list.append("")
+            rdf_list.append("")
+            inhoud_list.append("")
+            uitspraak_list.append("")
     
-    # Add fulltext column
-    df = df.with_columns(pl.Series("full_text", fulltext_list))
+    # Add three text columns
+    df = df.with_columns([
+        pl.Series("rdf_metadata", rdf_list),
+        pl.Series("inhoudsindicatie", inhoud_list),
+        pl.Series("uitspraak", uitspraak_list)
+    ])
     
     OUTPUT_CSV.parent.mkdir(parents=True, exist_ok=True)
     df.write_csv(OUTPUT_CSV)
-    print(f"✓ Saved {len(df)} judgements with fulltext to {OUTPUT_CSV}")
+    print(f"✓ Saved {len(df)} judgements with text sections to {OUTPUT_CSV}")
 
 
 if __name__ == "__main__":

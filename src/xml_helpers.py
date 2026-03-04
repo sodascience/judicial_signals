@@ -17,7 +17,8 @@ NAMESPACES = {
     'dcterms': 'http://purl.org/dc/terms/',
     'psi': 'http://psi.rechtspraak.nl/',
     'rdfs': 'http://www.w3.org/2000/01/rdf-schema#',
-    'rdf': 'http://www.w3.org/1999/02/22-rdf-syntax-ns#'
+    'rdf': 'http://www.w3.org/1999/02/22-rdf-syntax-ns#',
+    'rechtspraak': 'http://www.rechtspraak.nl/schema/rechtspraak-1.0'
 }
 
 
@@ -141,11 +142,53 @@ def extract_judgement_metadata(xml_path: Path) -> Dict:
     }
 
 
-def extract_full_text(xml_path: Path) -> str:
+def extract_full_text(xml_path: Path) -> str: ## OLD CODE
     try:
         tree = ET.parse(xml_path)
         root = tree.getroot()
         return extract_all_text(root)
     except Exception as e:
         print(f"Error extracting full text from {xml_path}: {e}")
+        return ""
+
+
+def extract_rdf_metadata(xml_path: Path) -> str:
+    """Extract text from RDF metadata section."""
+    try:
+        tree = ET.parse(xml_path)
+        root = tree.getroot()
+        rdf_elem = root.find(f".//{{{NAMESPACES['rdf']}}}RDF")
+        if rdf_elem is not None:
+            return extract_all_text(rdf_elem)
+        return ""
+    except Exception as e:
+        print(f"Error extracting RDF metadata from {xml_path}: {e}")
+        return ""
+
+
+def extract_inhoudsindicatie(xml_path: Path) -> str:
+    """Extract text from inhoudsindicatie section."""
+    try:
+        tree = ET.parse(xml_path)
+        root = tree.getroot()
+        inhoud_elem = root.find(f".//{{{NAMESPACES['rechtspraak']}}}inhoudsindicatie")
+        if inhoud_elem is not None:
+            return extract_all_text(inhoud_elem)
+        return ""
+    except Exception as e:
+        print(f"Error extracting inhoudsindicatie from {xml_path}: {e}")
+        return ""
+
+
+def extract_uitspraak(xml_path: Path) -> str:
+    """Extract text from uitspraak section."""
+    try:
+        tree = ET.parse(xml_path)
+        root = tree.getroot()
+        uitspraak_elem = root.find(f".//{{{NAMESPACES['rechtspraak']}}}uitspraak")
+        if uitspraak_elem is not None:
+            return extract_all_text(uitspraak_elem)
+        return ""
+    except Exception as e:
+        print(f"Error extracting uitspraak from {xml_path}: {e}")
         return ""
