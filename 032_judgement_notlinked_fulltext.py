@@ -1,9 +1,9 @@
 """
-Add full text column to unlinked judgement metadata CSV.
+Add full text column to notlinked judgement metadata CSV.
 
-Reads 031_judgement_unlinked_meta.csv (without fulltext), adds fulltext from XML files,
-outputs 032_judgement_unlinked_fulltext.csv with all columns including full text.
-Similar to 022_judgement_linked_fulltext.py but for judgements from 031_judgement_unlinked_meta.py
+Reads 031_judgement_notlinked_meta.csv (without fulltext), adds fulltext from XML files,
+outputs 032_judgement_notlinked_fulltext.csv with all columns including full text.
+Similar to 022_judgement_linked_fulltext.py but for judgements from 031_judgement_notlinked_meta.py
 """
 
 import polars as pl
@@ -11,8 +11,8 @@ from pathlib import Path
 from src.xml_helpers import extract_full_text
 
 JUDGEMENTS_DIR = Path("raw_data", "03_judgement")
-INPUT_CSV = Path("processed_data", "031_judgement_unlinked_meta.csv")
-OUTPUT_CSV = Path("processed_data", "032_judgement_unlinked_fulltext.csv")
+INPUT_CSV = Path("processed_data", "031_judgement_notlinked_meta.csv")
+OUTPUT_CSV = Path("processed_data", "032_judgement_notlinked_fulltext.csv")
 
 
 def main():

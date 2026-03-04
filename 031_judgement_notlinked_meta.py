@@ -3,8 +3,7 @@ Extract judgement metadata from downloaded XML files (from general court search)
 
 Reads XML files from raw_data/03_judgements/, extracts metadata using the
 metadata_extractor helper module, outputs CSV with metadata only 
-(fulltext added by 032_judgement_unlinked_fulltext.py).
-Similar to 021_judgement_linked_meta.py but for judgements from 030_judgement_unlinked_download.py
+Similar to 021_judgement_linked_meta.py but for judgements from 030_judgement_notlinked_download.py
 """
 
 # step 0: import libraries and set up directories
@@ -14,7 +13,7 @@ import polars as pl
 from src.xml_helpers import extract_judgement_metadata
 
 JUDGEMENTS_DIR = Path("raw_data", "03_judgement")
-OUTPUT_CSV = Path("processed_data", "031_judgement_unlinked_meta.csv")
+OUTPUT_CSV = Path("processed_data", "031_judgement_notlinked_meta.csv")
 
 
 def build_judgement_dataframe(judgement_xml_dir: Path) -> pl.DataFrame:
