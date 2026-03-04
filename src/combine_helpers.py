@@ -77,13 +77,13 @@ def create_binary_training_dataset(linked_df: pl.DataFrame,
     eclis_linked = set(linked_df['ecli'].to_list())
     eclis_all = set(all_df['ecli'].to_list())
     
-    # Unlinked = in all but not in linked
-    unlinked_eclis = eclis_all - eclis_linked
-    unlinked_df = all_df.filter(pl.col('ecli').is_in(list(unlinked_eclis)))
-    unlinked_with_target = unlinked_df.with_columns(pl.lit(0).alias('linked_to_legislation'))
+    # Notlinked = in all but not in linked
+    notlinked_eclis = eclis_all - eclis_linked
+    notlinked_df = all_df.filter(pl.col('ecli').is_in(list(notlinked_eclis)))
+    notlinked_with_target = notlinked_df.with_columns(pl.lit(0).alias('linked_to_legislation'))
     
-    # Combine linked + unlinked
-    full_dataset = pl.concat([linked_with_target, unlinked_with_target])
+    # Combine linked + notlinked
+    full_dataset = pl.concat([linked_with_target, notlinked_with_target])
     
     return full_dataset
 
