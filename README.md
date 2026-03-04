@@ -33,20 +33,20 @@ judicial_signals/
 │   ├── courts.py
 │   ├── xml_helpers.py
 │   ├── combine_helpers.py
-│   ├── ml_models.py
 ├── 010_legislation_download.py         # Download legislation XML
 ├── 011_legislation_find_ecli.py        # Extract ECLI/LJN codes
-├── 012_legislation_fulltext.py         # Extract legislation text
-├── 013_legislation_wijzig.py           # Identify amendments and creates CSV
+├── 012_legislation_wijzig.py           # Extract wijzig-artikel from legislation XML
+├── 013_legislation_fulltext.py         # Extract full text from legislation XML
 ├── 020_judgements_linked_download.py   # Download linked judgements
 ├── 021_judgement_linked_meta.py        # Extract linked metadata
 ├── 022_judgement_linked_fulltext.py    # Extract linked fulltext
-├── 030_judgement_unlinked_download.py  # Download 'random' judgements
-├── 031_judgement_unlinked_meta.py      # Extract unlinked court judgements' metadata
-├── 032_judgement_unlinked_fulltext.py  # Extract unlinked court judgements' fulltext
-├── 040 combine data
-├── 050 log 1
-├── 060 log 2
+├── 030_judgement_notlinked_download.py  # Download 'random' judgements
+├── 031_judgement_notlinked_meta.py      # Extract notlinked court judgements' metadata
+├── 032_judgement_notlinked_fulltext.py  # Extract notlinked court judgements' fulltext
+├── 040 combine meta data
+├── 041 combine fulltext data
+├── 050 logistic regression 1
+├── 060 logistic regression2
 ├── pyproject.toml
 ├── LICENSE
 └── README.md
@@ -62,10 +62,8 @@ Legislation
 |--------|---------|--------|
 | `010_legislation_download.py` |Downloading legislation XML files from officielepublicaties.nl | Finished |
 | `011_legislation_find_ecli.py` | Finds and saves ECLI and LJN court case reference numbers from legislation XMLs | Finished |
-| `012_legislation_fulltext.py` | Add full text column to legislation CSV | Finished | 
-| `013_legislation_wijzig.py` | Check for 'wijzig-artikel' and outputs CSV | Finished |
-
-Court judgements unlinked
+| `012_legislation_wijzig.py` | Extract wijzig=goed from legislation XML | Finished |
+| `013_legislation_fulltext.py` | Extract full text from legislation XML | Finished |
 
 | Script | Purpose | Status |
 |--------|---------|--------|
@@ -73,35 +71,28 @@ Court judgements unlinked
 | `021_judgement_linked_meta.py` | Add metadata | Finished |
 | `022_judgement_linked_fulltext.py` | Add full text | Finished |
 
-Court judgements unlinked
+Court judgements notlinked
 
 | Script | Purpose | Status |
 |--------|---------|--------|
-| `030_judgement_unlinked_download.py` | Download  unlinked court judgement | Finished |
-| `031_judgement_unlinked_meta.py` | Add metadata | Finished |
-| `032_judgement_unlinked_fulltext.py` | Add full text | Finished |
+| `030_judgement_notlinked_download.py` | Download  notlinked court judgement | Finished |
+| `031_judgement_notlinked_meta.py` | Add metadata | Finished |
+| `032_judgement_notlinked_fulltext.py` | Add full text | Finished |
 
 Combine data 
 
 | Script | Purpose | Status |
 |--------|---------|--------|
-| `040_combine_metadata.py` |
-| `041_combine_fulltext.py` |
+| `040_combine_meta.py` | Finished
+| `041_combine_fulltext.py` | Finished
 
-Logistic regression 1 
-
-| Script | Purpose | Status |
-|--------|---------|--------|
-
-050 logistic regession only 
-
-Logistic regression including TF-IDF 
+Analysis 
 
 | Script | Purpose | Status |
-|--------|---------|--------|
-
-060 - building TFIDF pipeline
-061 - logistic regression including TF-IDF 
+|--------|---------|--------| 
+| `050.py` | Logistic meta regession only | Started | 
+| `060.py` | Building TFIDF pipeline | Not started | 
+| `061.py` | Logistic regression including TF-IDF| Not started | 
 
 ## Contact
 
