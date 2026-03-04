@@ -1,8 +1,8 @@
 """
-Create binary training dataset with linked vs unlinked judgments (metadata only).
-
-Uses 02_judgements (linked=1) and 03_judgements (unlinked=0) to create
-a full training dataset with binary target variable for classification.
+Create dataset with only metadata: 
+Y = legislation downloaded by 010 
+x(=0) if court judgements directly referenced by Y (the linked judgements created by 020)
+X(=1) if court judgements are not directly referenced by Y (the notlinked judgements created by 030).
 """
 
 # step 0: set up libraries and directories
@@ -12,7 +12,7 @@ import polars as pl
 from src.combine_helpers import create_binary_training_dataset
 
 JUDGEMENT_METADATA_CSV = Path("processed_data", "021_judgement_linked_meta.csv")
-JUDGEMENT_METADATA_ALL_CSV = Path("processed_data", "031_judgement_unlinked_meta.csv")
+JUDGEMENT_METADATA_ALL_CSV = Path("processed_data", "031_judgement_notlinked_meta.csv")
 OUTPUT_FULL_TRAINING_CSV = Path("processed_data", "040_combine_meta.csv")
 
 # step 1: main function
@@ -22,10 +22,10 @@ def main():
     
     # Read judgment data
     judge_linked = pl.read_csv(JUDGEMENT_METADATA_CSV)
-    judge_unlinked = pl.read_csv(JUDGEMENT_METADATA_ALL_CSV)
+    judge_notlinked = pl.read_csv(JUDGEMENT_METADATA_ALL_CSV)
     
     # Create binary dataset
-    full_dataset = create_binary_training_dataset(judge_linked, judge_unlinked)
+    full_dataset = create_binary_training_dataset(judge_linked, judge_notlinked)
     full_dataset.write_csv(OUTPUT_FULL_TRAINING_CSV)
 
     print(f"✓ Created full training dataset: {len(full_dataset)} judgments")
