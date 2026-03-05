@@ -10,10 +10,10 @@ from sklearn.metrics import confusion_matrix, accuracy_score, precision_score, r
 
 # Define input files
 META_CSV = Path("processed_data", "040_combine_meta.csv")
-TFIDF_CSV = Path("processed_data", "061_tfidf_vectorize.csv")
+TFIDF_CSV = Path("processed_data", "043_tfidf_vectorize.csv")
 META_PRED = Path("processed_data", "050_logistic_meta.csv")
-TFIDF_PRED = Path("processed_data", "062_logistic_tfidf.csv")
-COMBINED_PRED = Path("processed_data", "070_logistic_combined.csv")
+TFIDF_PRED = Path("processed_data", "060_logistic_tfidf.csv")
+COMBINED_PRED = Path("processed_data", "070_logistic_combinemetatfidf.csv")
 OUTPUT_CSV = Path("processed_data", "080_confusion_matrix_summary.csv")
 
 # Step 1: Load all predictions and true labels
@@ -36,8 +36,8 @@ preds_070 = df_combined["prediction"].to_numpy()
 
 models = {
     "050_metadata": (Y_meta, preds_050),
-    "062_tfidf": (Y_tfidf, preds_062),
-    "070_combined": (Y_combined, preds_070)
+    "060_tfidf": (Y_tfidf, preds_062),
+    "070_combinemetatfidf": (Y_combined, preds_070)
 }
 
 results = []

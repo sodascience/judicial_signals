@@ -7,8 +7,8 @@ from pathlib import Path
 import polars as pl
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-INPUT_CSV = Path("processed_data", "060_tfidf_preprocessed.csv")
-OUTPUT_CSV = Path("processed_data", "061_tfidf_vectorize.csv")
+INPUT_CSV = Path("processed_data", "042_tfidf_preprocessed.csv")
+OUTPUT_CSV = Path("processed_data", "043_tfidf_vectorize.csv")
 
 
 def main():

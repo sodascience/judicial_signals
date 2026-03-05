@@ -11,7 +11,7 @@ import polars as pl
 from nltk.stem.snowball import SnowballStemmer
 
 INPUT_CSV = Path("processed_data", "041_combine_fulltext.csv")
-OUTPUT_CSV = Path("processed_data", "060_tfidf_preprocessed.csv")
+OUTPUT_CSV = Path("processed_data", "042_tfidf_preprocessed.csv")
 
 # Dutch stemmer (simpler than lemmatization)
 stemmer = SnowballStemmer("dutch")
