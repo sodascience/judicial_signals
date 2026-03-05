@@ -79,20 +79,28 @@ Court judgements notlinked
 | `031_judgement_notlinked_meta.py` | Add metadata | Finished |
 | `032_judgement_notlinked_fulltext.py` | Add full text | Finished |
 
-Combine data 
+Combine data and preprocess
 
 | Script | Purpose | Status |
 |--------|---------|--------|
-| `040_combine_meta.py` | Finished
-| `041_combine_fulltext.py` | Finished
+| `040_combine_meta.py` | Combines metadata by 010, 020, 030 | Finished | 
+| `041_combine_fulltext.py` | Combines fulldata by 010, 020, 030 | Finished | 
+| `042_tfidf_preprocess.py` | Finished |
+| `043_tdidf_vectorize.py` | Finished |
 
-Analysis 
+Logistic analyses 
 
 | Script | Purpose | Status |
 |--------|---------|--------| 
-| `050.py` | Logistic meta regession only | Started | 
-| `060.py` | Building TFIDF pipeline | Not started | 
-| `061.py` | Logistic regression including TF-IDF| Not started | 
+| `050_logistic_meta.py` | Logistic meta regession only | Started | 
+| `060_logistic_tfidf.py` | TFIDF pipeline | Started | 
+| `070_logistic_combinemetatfidf.py` | Logistic regression including TF-IDF| Started | 
+
+Summary
+
+| Script | Purpose | Status |
+|--------|---------|--------| 
+| `080.py`
 
 ## Contact
 

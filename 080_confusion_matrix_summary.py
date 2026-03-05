@@ -26,7 +26,7 @@ preds_050 = df_meta_pred["prediction"].to_numpy()
 df_tfidf = pl.read_csv(TFIDF_CSV)
 df_tfidf_pred = pl.read_csv(TFIDF_PRED)
 Y_tfidf = df_tfidf["linked_to_legislation"].to_numpy()
-preds_062 = df_tfidf_pred["prediction"].to_numpy()
+preds_060 = df_tfidf_pred["prediction"].to_numpy()
 
 df_combined = pl.read_csv(COMBINED_PRED)
 Y_combined = df_combined["linked_to_legislation"].to_numpy()
@@ -36,7 +36,7 @@ preds_070 = df_combined["prediction"].to_numpy()
 
 models = {
     "050_metadata": (Y_meta, preds_050),
-    "060_tfidf": (Y_tfidf, preds_062),
+    "060_tfidf": (Y_tfidf, preds_060),
     "070_combinemetatfidf": (Y_combined, preds_070)
 }
 
@@ -53,10 +53,10 @@ for model_name, (Y, preds) in models.items():
     
     results.append({
         "model": model_name,
-        "TN": tn,
-        "FP": fp,
-        "FN": fn,
-        "TP": tp,
+        "True Negative": tn,
+        "False Positive": fp,
+        "False Negative": fn,
+        "True Positive": tp,
         "accuracy": accuracy,
         "precision": precision,
         "recall": recall,
