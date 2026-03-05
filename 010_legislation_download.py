@@ -2,7 +2,7 @@
 Downloading legislation XML files from officielepublicaties.nl
 
 What this script does:
-1) Set-ups the SRU query for Dutch legislation (published in Staatsblad) containing an ELCI/LJN reference
+1) Set-ups the SRU query for Dutch legislation (published in Staatsblad) containing an ECLI reference
 2) Finding the enriched data by using an XML item 'enrichedData' (or: XML file containing full text)
 3) Downloads enriched XML file to raw_data/01_legislation
 
@@ -27,7 +27,7 @@ API_BASE = "https://repository.overheid.nl/sru"
 QUERY = (
     'c.product-area=="officielepublicaties" '
     'AND w.publicatienaam=="Staatsblad" '
-    'AND cql.textAndIndexes ANY "ECLI LJN" ' #LJN is op 28 juni 2013 vervangen 
+    'AND cql.textAndIndexes ANY "ECLI" ' #LJN is op 28 juni 2013 vervangen # tried it now without LJN
     'AND dt.date>="1994-01-01" ' # inwerkingtreding eerste en tweede tranche awb
     'AND dt.date<="2026-01-01" ' 
 )
@@ -51,7 +51,7 @@ ET.register_namespace("dcterms", NAMESPACES["dcterms"])
 #step 2: find the XML itemurl in enrichedData
 
 def save_enriched(identifier: str, enriched: ET.Element) -> str:
-    """Download and save enriched XML if contains ECLI/LJN. 
+    """Download and save enriched XML if contains ECLI. 
     Returns: 'saved', 'skipped', or 'failed'
     """
     out_path = OUTPUT_DIR / f"{identifier}_enriched.xml"
@@ -70,10 +70,6 @@ def save_enriched(identifier: str, enriched: ET.Element) -> str:
     try:
         response = requests.get(xml_url, timeout=30)
         response.raise_for_status()
-        xml_text = response.text
-        
-        if "ECLI" not in xml_text and "LJN" not in xml_text:
-            return "failed"
         
         out_path.write_bytes(response.content)
         return "saved"
