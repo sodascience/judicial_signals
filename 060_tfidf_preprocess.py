@@ -1,6 +1,8 @@
 """Preprocess court judgements for TF-IDF.
 
 Cleans 'uitspraak': lowercase, remove punctuation, lemmatize.
+
+# TO DO: need to filter out types of procedures, e.g. wraking
 """
 
 import re
@@ -11,7 +13,7 @@ from nltk.stem.snowball import SnowballStemmer
 INPUT_CSV = Path("processed_data", "041_combine_fulltext.csv")
 OUTPUT_CSV = Path("processed_data", "060_tfidf_preprocessed.csv")
 
-# Dutch stemmer (simpler than lemmatization, works well)
+# Dutch stemmer (simpler than lemmatization)
 stemmer = SnowballStemmer("dutch")
 
 

@@ -21,9 +21,9 @@ SESSION.headers["User-Agent"] = "signal_wendy/1.0"
 
 API_BASE = "https://data.rechtspraak.nl/uitspraken"
 RESULTS_PER_PAGE = 100
-DATE_FROM, DATE_TO = "2018-06-30", "2018-06-30" 
-# "2018-06-01", "2018-6-30" 
-# "2025-09-01", "2025-12-31"
+DATE_FROM, DATE_TO = "2015-01-01", "2015-04-30"  
+# Now: "2015-01-01", "2015-04-30"  
+# Before: "2018-06-01", "2018-6-30"  & # "2025-09-01", "2025-12-31" #94 and 94.98% 
 
 # step 1: ECLIs first needs to be found
 

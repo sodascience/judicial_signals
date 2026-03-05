@@ -1,6 +1,6 @@
-"""Apply TF-IDF vectorization - simple version.
+"""Apply TF-IDF vectorization.
 
-Reads cleaned texts, fits TF-IDF with 500 features, saves output.
+Reads cleaned texts, fits TF-IDF with 1000 features, saves output.
 """
 
 from pathlib import Path
@@ -8,7 +8,7 @@ import polars as pl
 from sklearn.feature_extraction.text import TfidfVectorizer
 
 INPUT_CSV = Path("processed_data", "060_tfidf_preprocessed.csv")
-OUTPUT_CSV = Path("processed_data", "061_tfidf_features.csv")
+OUTPUT_CSV = Path("processed_data", "061_tfidf_vectorize.csv")
 
 
 def main():
@@ -22,7 +22,7 @@ def main():
     targets = df['linked_to_legislation'].to_list()
     
     print("Fitting TF-IDF vectorizer...")
-    vectorizer = TfidfVectorizer(max_features=1000, min_df=2, max_df=0.8) # balancing due to add class weighting to penalize false negatives
+    vectorizer = TfidfVectorizer(max_features=1000, min_df=2, max_df=0.8)
     tfidf_matrix = vectorizer.fit_transform(texts)
     print(f"✓ Shape: {tfidf_matrix.shape}")
     
