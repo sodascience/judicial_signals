@@ -5,13 +5,23 @@ Uses only TF-IDF text features from judgment text.
 
 from pathlib import Path
 import polars as pl
+import numpy as np
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import confusion_matrix, accuracy_score, precision_score, recall_score, f1_score
+from sklearn.feature_extraction.text import TfidfVectorizer
 
 INPUT_CSV = Path("processed_data", "043_tfidf_vectorize.csv")
 OUTPUT_CSV = Path("processed_data", "060_logistic_tfidf.csv")
 
 # Step 1: Load and prepare features
+
+# First, load and refit vectorizer to get feature names
+df_clean = pl.read_csv(Path("processed_data", "042_tfidf_preprocessed.csv"))
+texts = df_clean['cleaned_uitspraak'].to_list()
+
+vectorizer = TfidfVectorizer(max_features=2000, min_df=3, max_df=0.95, ngram_range=(1,1))
+vectorizer.fit(texts)
+feature_names_map = vectorizer.get_feature_names_out()
 
 df = pl.read_csv(INPUT_CSV)
 Y = df["linked_to_legislation"].to_numpy()
@@ -54,3 +64,21 @@ print(f"  Precision: {precision:.4f}")
 print(f"  Recall:    {recall:.4f}")
 print(f"  F1-Score:  {f1:.4f}")
 print("-" * 50)
+
+# Step 5: Extract and display top 10 most predictive words
+
+coefficients = model.coef_[0]
+top_linked_idx = np.argsort(coefficients)[-10:][::-1]
+top_notlinked_idx = np.argsort(coefficients)[:10]
+
+print("\nTOP PREDICTIVE WORDS:")
+print("-" * 50)
+print("LINKED TO LEGISLATION:")
+for i, idx in enumerate(top_linked_idx, 1):
+    word = feature_names_map[idx] if idx < len(feature_names_map) else f"feature_{idx}"
+    print(f"  {i:2d}. {word:20s} {coefficients[idx]:+.4f}")
+
+print("\nNOT LINKED:")
+for i, idx in enumerate(top_notlinked_idx, 1):
+    word = feature_names_map[idx] if idx < len(feature_names_map) else f"feature_{idx}"
+    print(f"  {i:2d}. {word:20s} {coefficients[idx]:+.4f}")

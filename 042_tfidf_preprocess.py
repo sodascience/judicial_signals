@@ -26,25 +26,15 @@ OUTPUT_CSV = Path("processed_data", "042_tfidf_preprocessed.csv")
 
 stemmer = SnowballStemmer("dutch")
 
-# Filtering out common words in court decisions that do not distinguish linked vs non-linked cases
+
+# Legal stopwords organized by category (non-predictive for linked vs non-linked distinction)
 legal_stopwords = {
-    "rechtbank",    
-    "gerechtshof",  
-    "eiser", 
-    "meervoud"    
-    "verweerder",   
-    "gedaagde",      
-    "vordering",     
-    "procedure",
-    "zaak",       
-    "artikel",
-    "art"  
-    "lid",                 
-    "instantie",   
-    "vonnis",       
-    "uitspraak",   
-    "partij",         
-    "recht",               
+    # Courts/institutions
+    "rechtbank", "gerechtshof", "instantie",
+    # Other
+    "procedure", "zaak", "vonnis", "uitspraak", "artikel", "art", "lid",
+    # months
+    "januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december",
 }
 
 def clean_text(text: str) -> str:
