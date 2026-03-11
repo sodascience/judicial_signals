@@ -6,11 +6,6 @@ THIS IS A WORK IN PROGRESS
 NLTK might not give the best results
 but SPACY was tooooo SLOWW
 
-Already included: 
-- lowercase
-- remove punctuation
-- lemmatize 
-
 # TO DO in 030 need to filter out types of procedures, e.g. wraking
 """
 
@@ -27,15 +22,16 @@ OUTPUT_CSV = Path("processed_data", "042_tfidf_preprocessed.csv")
 stemmer = SnowballStemmer("dutch")
 
 
-# Legal stopwords organized by category (non-predictive for linked vs non-linked distinction)
+# Legal stopwords
 legal_stopwords = {
     # Courts/institutions
     "rechtbank", "gerechtshof", "instantie",
     # Other
-    "procedure", "zaak", "vonnis", "uitspraak", "artikel", "art", "lid",
+    "procedure", "zaak", "vonnis", "uitspraak", "artikel"
     # months
     "januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december",
 }
+# do I need to filter this if I already habe min_ & max _frequency?
 
 def clean_text(text: str) -> str:
     words = text.split()
