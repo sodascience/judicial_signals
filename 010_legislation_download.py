@@ -28,8 +28,8 @@ QUERY = (
     'c.product-area=="officielepublicaties" '
     'AND w.publicatienaam=="Staatsblad" '
     'AND cql.textAndIndexes ANY "ECLI" ' #LJN is op 28 juni 2013 vervangen # tried it now without LJN
-    'AND dt.date>="1994-01-01" ' # inwerkingtreding eerste en tweede tranche awb
-    'AND dt.date<="2026-01-01" ' 
+    'AND dt.date>="2013-01-01" ' # inwerkingtreding eerste en tweede tranche awb
+    'AND dt.date<="2025-12-31" ' 
 )
 
 PAGE_SIZE = 50
