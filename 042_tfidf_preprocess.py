@@ -38,7 +38,7 @@ def clean_text(text: str) -> str:
     filtered = []
     
     for word in words:
-        if len(word) < 4: # Skip short words: van, het, een
+        if len(word) < 4: # Skip short words: van, het, een, art 
             continue
         
         if word in legal_stopwords:
@@ -59,7 +59,7 @@ def main():
     texts = [re.sub(r'\s+', ' ', re.sub(r'[^a-z\s]', ' ', text)).strip() for text in texts] # puntualization
     cleaned = [clean_text(text) for text in texts] # above function
      
-    word_freq = {} # only include words with feequency 
+    word_freq = {} # only include words with frequency 
     for text in cleaned:
         for word in set(text.split()):
             word_freq[word] = word_freq.get(word, 0) + 1
