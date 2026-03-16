@@ -26,7 +26,7 @@ MAX_DOWNLOADS = 1000
 
 # how to find the ecli's for previously LJN numbers; and should this also be in 030? 
 
-# step 1: download function
+# Step 1: define downloading ecli function 
 
 def download_ecli(ecli: str, output_folder: Path):
     """Download full XML for a single ECLI."""
@@ -44,7 +44,7 @@ def download_ecli(ecli: str, output_folder: Path):
     except Exception as e:
         with open(FAILED_LOG, 'a') as f:
             f.write(f"{ecli}: {str(e)}\n")
-        raise  # Don't create a file for failed downloads
+        raise 
     
 
 # step 2: main download process 
