@@ -19,20 +19,26 @@ ECLI_LIST = Path("processed_data/030_judgement_eclis.txt")
 FAILED_LOG = Path("logs/030_failed_downloads.log")
 API_BASE = "https://data.rechtspraak.nl/uitspraken"
 DATE_FROM, DATE_TO = "2013-01-01", "2025-12-31" 
-# case control study # case type # random sampling # subfield of law ; 1. sampling from same data generating process 2 case control study 2. 
-# Now: "2015-01-01", "2015-04-30"  
-# Before: "2018-06-01", "2018-6-30"  & # "2025-09-01", "2025-12-31" #94 and 94.98% 
-TARGET_COURTS = ['HR', 'RVS', 'CRVB', 'CBB']
 
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 SESSION = requests.Session()
 SESSION.headers["User-Agent"] = "signal_wendy/1.0"
 NS = {"atom": "http://www.w3.org/2005/Atom"}
 
+def search_params(court_uri, start=0):
+    return [
+        ("instantie", court_uri),  # court identifier (e.g., Hoge Raad URI)
+        ("date", DATE_FROM), ("date", DATE_TO),  # date range (from and to)
+        ("return", "DOC"),  # return document references
+        ("type", "Uitspraak"),  # judgements only (not Conclusie/AG opinions)
+        ("max", "100"),  # results per page (100 is max)
+        ("from", str(start))  # pagination offset (0, 100, 200, ...)
+    ]
+
 # step 1: Search and save ECLIs to txt file
 
 def search_and_save_eclis():
-    """Search all target courts and save ECLIs to file as found."""
+    """Search target courts's judgement and save ECLIs to TXT file."""
     target_courts = {
         uri: info for uri, info in COURTS.items()
         if info['code'] in ['HR', 'RVS', 'CRVB', 'CBB']
@@ -46,18 +52,13 @@ def search_and_save_eclis():
     
     total_new = 0
     
-    for uri, info in COURTS.items():
-        if info['code'] not in TARGET_COURTS:
-            continue
+    for uri, info in target_courts.items():
         print(f"\nSearching {info['name']}...")
         start, court_new = 0, 0
         
         while True:
             print(f"  Fetching entries {start}...", flush=True)
-            r = SESSION.get(f"{API_BASE}/zoeken", timeout=30, params=[
-                ("instantie", uri), ("date", DATE_FROM), ("date", DATE_TO),
-                ("return", "DOC"), ("type", "Uitspraak"), ("max", "100"), ("from", str(start))
-            ])
+            r = SESSION.get(f"{API_BASE}/zoeken", timeout=30, params=search_params(uri, start))
             if r.status_code == 403:
                 print("  403 error"); break
             r.raise_for_status()
@@ -88,33 +89,51 @@ def search_and_save_eclis():
     print(f"\n✓ Added {total_new:,} ECLIs. Total: {len(existing):,}")
 
 
-# step 3 define main function 
+# step 2: Download XMLs from txt file
+
 def download():
-    """Download XMLs from ECLI list."""
+    """Download XMLs from ECLI list, skip already downloaded."""
+    
+    # Check if txt file exists
     if not ECLI_LIST.exists():
         return print(f"Error: {ECLI_LIST} not found. Run search first.")
     
-    all_eclis = [e for e in ECLI_LIST.read_text().split('\n') if e]
-    existing = {f.stem for f in OUTPUT_DIR.glob('*.xml')}
-    eclis = [e for e in all_eclis if e.replace(':', '_') not in existing]
+    # Read all ECLIs from txt file
+    all_eclis = ECLI_LIST.read_text().split('\n')
+    all_eclis = [e for e in all_eclis if e]  # remove empty lines
     
-    print(f"Total: {len(all_eclis)}, Downloaded: {len(existing)}, Remaining: {len(eclis)}\n")
-    if not eclis:
+    # Find which XMLs are already downloaded
+    already_downloaded = {f.stem for f in OUTPUT_DIR.glob('*.xml')}
+    
+    # Filter to only ECLIs not yet downloaded
+    to_download = [e for e in all_eclis if e.replace(':', '_') not in already_downloaded]
+    
+    # Show progress summary
+    print(f"Total in txt: {len(all_eclis)}")
+    print(f"Already downloaded: {len(already_downloaded)}")
+    print(f"Remaining to download: {len(to_download)}\n")
+    
+    if not to_download:
         return print("All files already downloaded.")
     
+    # Download each ECLI
     ok, fail = 0, 0
-    for i, ecli in enumerate(eclis, 1):
+    for i, ecli in enumerate(to_download, 1):
         try:
             r = SESSION.get(f"{API_BASE}/content", params={"id": ecli}, timeout=30)
             r.raise_for_status()
-            (OUTPUT_DIR / f"{ecli.replace(':', '_')}.xml").write_bytes(r.content)
-            print(f"[{i}/{len(eclis)}] {ecli}")
+            
+            filename = ecli.replace(':', '_') + '.xml'
+            (OUTPUT_DIR / filename).write_bytes(r.content)
+            
+            print(f"[{i}/{len(to_download)}] {ecli}")
             ok += 1
         except Exception as e:
-            print(f"[{i}/{len(eclis)}] FAILED: {ecli} - {e}")
+            print(f"[{i}/{len(to_download)}] FAILED: {ecli} - {e}")
             with open(FAILED_LOG, 'a') as f:
                 f.write(f"{ecli}: {e}\n")
             fail += 1
+        
         time.sleep(0.1)
     
     print(f"\nDone. OK: {ok}, Failed: {fail}")
