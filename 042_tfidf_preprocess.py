@@ -31,7 +31,7 @@ legal_stopwords = {
     # months
     "januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december",
 }
-# do I need to filter this if I already habe min_ & max _frequency?
+# do I need to filter this if I already have min_ & max _frequency?
 
 def clean_text(text: str) -> str:
     words = text.split()

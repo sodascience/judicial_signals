@@ -4,7 +4,6 @@ Download court judgement XML files using general court search by date range.
 Step 1: Search rechtspraak.nl API for ECLIs, save to a text first: 030_judgement_eclis.txt
 Step 2: Download full judgement XML files raw_data/03_judgement
 
-THIS MIGHT TAKE A WHILE DOWNLOADING!
 """
 
 # step 0: set up libraries and directories
@@ -26,14 +25,14 @@ SESSION.headers["User-Agent"] = "signal_wendy/1.0"
 NS = {"atom": "http://www.w3.org/2005/Atom"}
 
 def search_params(court_uri, start=0):
-    return [
-        ("instantie", court_uri),  # court identifier (e.g., Hoge Raad URI)
-        ("date", DATE_FROM), ("date", DATE_TO),  # date range (from and to)
-        ("return", "DOC"),  # return document references
-        ("type", "Uitspraak"),  # judgements only (not Conclusie/AG opinions)
-        ("max", "100"),  # results per page (100 is max)
-        ("from", str(start))  # pagination offset (0, 100, 200, ...)
-    ]
+    return {
+        "instantie": court_uri,  # court identifier (e.g., Hoge Raad URI)
+        "date": [DATE_FROM, DATE_TO],  # date range (from and to)
+        "return": "DOC",  # return document references
+        "type": "Uitspraak",  # judgements only (not Conclusie/AG opinions)
+        "max": "100",  # results per page (100 is max)
+        "from": str(start)  # pagination offset (0, 100, 200, ...)
+    }
 
 # step 1: Search and save ECLIs to txt file
 
@@ -94,7 +93,7 @@ def search_and_save_eclis():
 def download():
     """Download XMLs from ECLI list, skip already downloaded."""
     
-    # Check if txt file exists
+    # Check if txt file exists; if not 'search' has not yet been run 
     if not ECLI_LIST.exists():
         return print(f"Error: {ECLI_LIST} not found. Run search first.")
     
@@ -141,7 +140,7 @@ def download():
 
 if __name__ == "__main__":
     if len(sys.argv) < 2 or sys.argv[1] not in ('search', 'download'):
-        print("Usage: python 030_judgement_notlinked_download.py [search|download]")
+        print("Usage: uv run 030_judgement_notlinked_download.py [search|download]")
     elif sys.argv[1] == 'search':
         search_and_save_eclis()
     else:
