@@ -2,7 +2,10 @@
 Finds and saves ECLI and LJN court case reference numbers from legislation XMLs.
 
 Loads legislation XMLs from raw_data/01_legislation/, extracts publication ID
-and ECLI/LJN references. Outputs CSV with columns: publication_id, ecli
+and ECLI/LJN references.
+
+Output:
+    processed_data/011_legislation_find_ecli.csv  (columns: publication_id, ecli)
 """
 
 # step 0: set up libraries and directories 

@@ -4,6 +4,8 @@ Y = legislation downloaded by 010
 x(=0) if court judgements directly referenced by Y (the linked judgements created by 020)
 X(=1) if court judgements are not directly referenced by Y (the not linked judgements created by 030).
 
+Output:
+    processed_data/041_combine_fulltext.csv
 """
 
 # step 0: set up libraries and directories
@@ -13,7 +15,7 @@ import polars as pl
 from src.combine_helpers import create_binary_training_dataset
 
 JUDGEMENT_FULLTEXT_CSV = Path("processed_data", "022_judgement_linked_fulltext.csv")
-JUDGEMENT_NOTLINKED_FULLTEXT_CSV = Path("processed_data", "032_judgement_notlinked_fulltext.csv")
+JUDGEMENT_NOTLINKED_FULLTEXT_CSV = Path("processed_data", "034_judgement_notlinked_fulltext.csv")
 OUTPUT_FULL_TRAINING_CSV_TEXT = Path("processed_data", "041_combine_fulltext.csv")
 
 

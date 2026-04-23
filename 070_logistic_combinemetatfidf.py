@@ -1,6 +1,9 @@
 """
 Performs logistic regression to predict if judgement is linked to legislation.
 Combines metadata variables and TF-IDF text features.
+
+Output:
+    processed_data/070_logistic_combinemetatfidf.csv
 """
 
 from pathlib import Path

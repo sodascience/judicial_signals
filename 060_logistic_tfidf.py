@@ -1,6 +1,9 @@
 """
 Performs logistic regression to predict if judgement is linked to legislation.
 Uses only TF-IDF text features from judgment text.
+
+Output:
+    processed_data/060_logistic_tfidf.csv
 """
 
 from pathlib import Path

@@ -8,6 +8,8 @@ What this script does:
 
 skips those already saved
 
+Output:
+    raw_data/01_legislation/*.xml
 """
 
 # step 0: set up libraries and directories 

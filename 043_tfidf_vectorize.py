@@ -2,6 +2,9 @@
 WORK IN PROCESS 
 Apply TF-IDF vectorization.
 Reads cleaned texts, fits TF-IDF with 1000 features, saves output.
+
+Output:
+    processed_data/043_tfidf_vectorize.csv
 """
 
 # step 0 import libraries and set-up directories

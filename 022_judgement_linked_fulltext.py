@@ -6,7 +6,8 @@ Reads 021_judgement_linked_meta.csv, adds three columns from XML files:
 - inhoudsindicatie: case summary
 - uitspraak: full judgment text
 
-Outputs 022_judgement_linked_fulltext.csv with all columns.
+Output:
+    processed_data/022_judgement_linked_fulltext.csv
 """
 
 import polars as pl

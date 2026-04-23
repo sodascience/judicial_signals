@@ -7,6 +7,9 @@ NLTK might not give the best results
 but SPACY was tooooo SLOWW
 
 # TO DO in 030 need to filter out types of procedures, e.g. wraking
+
+Output:
+    processed_data/042_tfidf_preprocessed.csv
 """
 
 # Step 0 import libraries and set up directories

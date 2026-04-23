@@ -1,28 +1,31 @@
 """
 Extract three separate text columns from judgement XML files (notlinked).
 
-Reads 031_judgement_notlinked_meta.csv, adds three columns from XML files:
+Reads 033_judgement_notlinked_meta.csv, adds three columns from XML files:
 - rdf_metadata: RDF metadata section
 - inhoudsindicatie: case summary
 - uitspraak: full judgment text
 
-Outputs 032_judgement_notlinked_fulltext.csv with all columns.
+Output:
+    processed_data/034_judgement_notlinked_fulltext.csv
 """
+
+# step 0: import libraries and set up directories
 
 import polars as pl
 from pathlib import Path
 from src.xml_helpers import extract_rdf_metadata, extract_inhoudsindicatie, extract_uitspraak
 
 JUDGEMENTS_DIR = Path("raw_data", "03_judgement")
-INPUT_CSV = Path("processed_data", "031_judgement_notlinked_meta.csv")
-OUTPUT_CSV = Path("processed_data", "032_judgement_notlinked_fulltext.csv")
+INPUT_CSV = Path("processed_data", "033_judgement_notlinked_meta.csv")
+OUTPUT_CSV = Path("processed_data", "034_judgement_notlinked_fulltext.csv")
 
 
 def main():
     print(f"Extracting text sections from judgement XML files...")
     
     if not INPUT_CSV.exists():
-        print(f"ERROR: {INPUT_CSV} not found. Run 031_judgement_notlinked_meta.py first.")
+        print(f"ERROR: {INPUT_CSV} not found. Run 033_judgement_notlinked_meta.py first.")
         return
     
     df = pl.read_csv(INPUT_CSV)

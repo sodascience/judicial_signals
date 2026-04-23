@@ -1,5 +1,8 @@
 """
-Compile confusion matrices from all three models (050, 062, 070) into one summary CSV.
+Compile confusion matrices from all three models (050, 060, 070) into one summary CSV.
+
+Output:
+    processed_data/080_confusion_matrix_summary.csv
 """
 
 # step 0: import libraries and data 

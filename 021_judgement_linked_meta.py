@@ -2,8 +2,10 @@
 Extract judgement metadata from downloaded XML files and save to CSV.
 
 Reads XML files from raw_data/02_judgements/, extracts metadata using the
-metadata_extractor helper module, outputs CSV with metadata only 
-(fulltext added by 022_judgement_linked_fulltext.py).
+metadata_extractor helper module (fulltext added by 022_judgement_linked_fulltext.py).
+
+Output:
+    processed_data/021_judgement_linked_meta.csv
 """
 
 # step 0: import libraries and set up directories

@@ -2,7 +2,10 @@
 Download court judgement XML files using ECLI references from legislation.
 
 Reads legislation CSV, extracts ECLI references, queries rechtspraak.nl API
-to download full judgement texts. Saves as XML files to raw_data/02_judgements/.
+to download full judgement texts.
+
+Output:
+    raw_data/02_judgement/*.xml
 """
 
 # step 0: set up libraries and directories and configure API

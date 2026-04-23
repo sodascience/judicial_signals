@@ -2,7 +2,10 @@
 Extract full text from legislation XML files.
 
 Loads legislation metadata CSV, reads XML files,
-extracts full text, and adds fulltext column. Outputs updated CSV.
+extracts full text, and adds fulltext column.
+
+Output:
+    processed_data/013_legislation_fulltext.csv
 """
 
 # step 0: set up libraries and directories

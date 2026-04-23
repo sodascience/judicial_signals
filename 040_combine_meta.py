@@ -3,6 +3,9 @@ Create dataset with only metadata:
 Y = legislation downloaded by 010 
 x(=0) if court judgements directly referenced by Y (the linked judgements created by 020)
 X(=1) if court judgements are not directly referenced by Y (the notlinked judgements created by 030).
+
+Output:
+    processed_data/040_combine_meta.csv
 """
 
 # step 0: set up libraries and directories
@@ -12,7 +15,7 @@ import polars as pl
 from src.combine_helpers import create_binary_training_dataset
 
 JUDGEMENT_METADATA_CSV = Path("processed_data", "021_judgement_linked_meta.csv")
-JUDGEMENT_METADATA_ALL_CSV = Path("processed_data", "031_judgement_notlinked_meta.csv")
+JUDGEMENT_METADATA_ALL_CSV = Path("processed_data", "033_judgement_notlinked_meta.csv")
 OUTPUT_FULL_TRAINING_CSV = Path("processed_data", "040_combine_meta.csv")
 
 # step 1: main function

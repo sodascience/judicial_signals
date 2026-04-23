@@ -1,6 +1,9 @@
 """
 Performs logistic regression to predict if judgement is linked to legislation.
 Uses only metadata variables (creator, subject, year).
+
+Output:
+    processed_data/050_logistic_meta.csv
 """
 
 from pathlib import Path

@@ -2,7 +2,10 @@
 Extract metadata from legislation XML files.
 
 Loads legislation ECLIs from processed CSV, reads XML files,
-extracts metadata (wijzig-artikel status), and outputs updated CSV.
+extracts metadata (wijzig-artikel status).
+
+Output:
+    processed_data/012_legislation_wijzig.csv
 """
 
 # step 0: set up libraries and directories

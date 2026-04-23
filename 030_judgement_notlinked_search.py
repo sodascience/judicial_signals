@@ -1,9 +1,11 @@
 """
-Download court judgement XML files using general court search by date range.
+Search rechtspraak.nl API for court judgement ECLIs.
 
-Step 1: Search rechtspraak.nl API for ECLIs, save to a text first: 030_judgement_eclis.txt
-Step 2: Download full judgement XML files raw_data/03_judgement
+Searches selected courts over a set date range and saves
+all found ECLIs to a text file (one per line), skipping duplicates.
 
+Output:
+    processed_data/030_judgement_eclis.txt
 """
 
 # step 0: set up libraries and directories
@@ -26,7 +28,7 @@ NS = {"atom": "http://www.w3.org/2005/Atom"}
 
 def search_params(court_uri, start=0):
     return {
-        "instantie": court_uri,  # court identifier (e.g., Hoge Raad URI)
+        "creator": court_uri,  # court identifier (e.g., Hoge Raad URI)
         "date": [DATE_FROM, DATE_TO],  # date range (from and to)
         "return": "DOC",  # return document references
         "type": "Uitspraak",  # judgements only (not Conclusie/AG opinions)
@@ -43,7 +45,7 @@ def search_and_save_eclis():
         if info['code'] in ['HR', 'RVS', 'CRVB', 'CBB']
     }
     
-    # Load existing ECLIs to avoid duplicates
+    # Load existing ECLIs to avoid duplicates # check for duplicates ! 
     existing = set()
     if ECLI_LIST.exists():
         existing = set(ECLI_LIST.read_text().strip().split('\n'))
@@ -88,60 +90,5 @@ def search_and_save_eclis():
     print(f"\n✓ Added {total_new:,} ECLIs. Total: {len(existing):,}")
 
 
-# step 2: Download XMLs from txt file
-
-def download():
-    """Download XMLs from ECLI list, skip already downloaded."""
-    
-    # Check if txt file exists; if not 'search' has not yet been run 
-    if not ECLI_LIST.exists():
-        return print(f"Error: {ECLI_LIST} not found. Run search first.")
-    
-    # Read all ECLIs from txt file
-    all_eclis = ECLI_LIST.read_text().split('\n')
-    all_eclis = [e for e in all_eclis if e]  # remove empty lines
-    
-    # Find which XMLs are already downloaded
-    already_downloaded = {f.stem for f in OUTPUT_DIR.glob('*.xml')}
-    
-    # Filter to only ECLIs not yet downloaded
-    to_download = [e for e in all_eclis if e.replace(':', '_') not in already_downloaded]
-    
-    # Show progress summary
-    print(f"Total in txt: {len(all_eclis)}")
-    print(f"Already downloaded: {len(already_downloaded)}")
-    print(f"Remaining to download: {len(to_download)}\n")
-    
-    if not to_download:
-        return print("All files already downloaded.")
-    
-    # Download each ECLI
-    ok, fail = 0, 0
-    for i, ecli in enumerate(to_download, 1):
-        try:
-            r = SESSION.get(f"{API_BASE}/content", params={"id": ecli}, timeout=30)
-            r.raise_for_status()
-            
-            filename = ecli.replace(':', '_') + '.xml'
-            (OUTPUT_DIR / filename).write_bytes(r.content)
-            
-            print(f"[{i}/{len(to_download)}] {ecli}")
-            ok += 1
-        except Exception as e:
-            print(f"[{i}/{len(to_download)}] FAILED: {ecli} - {e}")
-            with open(FAILED_LOG, 'a') as f:
-                f.write(f"{ecli}: {e}\n")
-            fail += 1
-        
-        time.sleep(0.1)
-    
-    print(f"\nDone. OK: {ok}, Failed: {fail}")
-
-
 if __name__ == "__main__":
-    if len(sys.argv) < 2 or sys.argv[1] not in ('search', 'download'):
-        print("Usage: uv run 030_judgement_notlinked_download.py [search|download]")
-    elif sys.argv[1] == 'search':
-        search_and_save_eclis()
-    else:
-        download()
+    search_and_save_eclis()
