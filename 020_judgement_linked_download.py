@@ -27,8 +27,6 @@ LEGISLATION_CSV = Path("processed_data", "012_legislation_wijzig.csv") # not ful
 API_BASE = "https://data.rechtspraak.nl/uitspraken"
 MAX_DOWNLOADS = 1000
 
-# how to find the ecli's for previously LJN numbers; and should this also be in 030? 
-
 # Step 1: define downloading ecli function 
 
 def download_ecli(ecli: str, output_folder: Path):
