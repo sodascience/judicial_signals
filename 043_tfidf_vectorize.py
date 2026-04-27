@@ -27,7 +27,7 @@ def main():
     targets = df['linked_to_legislation'].to_list()
     
     print("Fitting TF-IDF vectorizer...")
-    vectorizer = TfidfVectorizer(max_features=2000, min_df=3, max_df=0.95, ngram_range=(1,1))
+    vectorizer = TfidfVectorizer(max_features=1000, min_df=3, max_df=0.90, ngram_range=(1,1))
     tfidf_matrix = vectorizer.fit_transform(texts)
     print(f"✓ Shape: {tfidf_matrix.shape}")
     

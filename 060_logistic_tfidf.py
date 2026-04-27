@@ -22,7 +22,7 @@ OUTPUT_CSV = Path("processed_data", "060_logistic_tfidf.csv")
 df_clean = pl.read_csv(Path("processed_data", "042_tfidf_preprocessed.csv"))
 texts = df_clean['cleaned_uitspraak'].to_list()
 
-vectorizer = TfidfVectorizer(max_features=2000, min_df=3, max_df=0.95, ngram_range=(1,1))
+vectorizer = TfidfVectorizer(max_features=1000, min_df=3, max_df=0.90, ngram_range=(1,1))
 vectorizer.fit(texts)
 feature_names_map = vectorizer.get_feature_names_out()
 
