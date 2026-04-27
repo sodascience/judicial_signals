@@ -5,7 +5,7 @@ Searches selected courts over a set date range and saves
 all found ECLIs to a text file (one per line), skipping duplicates.
 
 Output:
-    processed_data/030_judgement_eclis.txt
+    raw_data/03_judgement/030_judgement_eclis.txt
 """
 
 # step 0: set up libraries and directories
@@ -15,13 +15,12 @@ from pathlib import Path
 import requests, xml.etree.ElementTree as ET
 from src.courts import COURTS
 
-OUTPUT_DIR = Path("raw_data/03_judgement")
-ECLI_LIST = Path("processed_data/030_judgement_eclis.txt")
+ECLI_LIST  = Path("raw_data/03_judgement/030_judgement_eclis.txt")
 FAILED_LOG = Path("logs/030_failed_downloads.log")
 API_BASE = "https://data.rechtspraak.nl/uitspraken"
 DATE_FROM, DATE_TO = "2013-01-01", "2025-12-31" 
 
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+ECLI_LIST.parent.mkdir(parents=True, exist_ok=True)
 SESSION = requests.Session()
 SESSION.headers["User-Agent"] = "signal_wendy/1.0"
 NS = {"atom": "http://www.w3.org/2005/Atom"}
