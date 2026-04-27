@@ -1,57 +1,86 @@
 """
-Compare the full ECLI database (030_judgement_eclis.txt) with the downloaded
-sample (033_judgement_notlinked_meta.csv) by court and year.
+Compare the full case database with the downloaded sample, by court.
+
+Shows how many cases each court contributed to the full population (from 030)
+and to the sample (from 033), as counts and percentages.
 
 Input:
-    processed_data/030_judgement_eclis.txt           → full ECLI list (~136K)
-    processed_data/033_judgement_notlinked_meta.csv  → downloaded sample (~500)
+- raw_data/03_judgement/030_judgement_eclis.txt    → full list of ~136K case IDs
+- processed_data/033_judgement_notlinked_meta.csv  → metadata for the ~1000 sampled cases
 
 Output:
-    processed_data/035_judgement_notlinked_statistics.csv
-    Columns: court, year, n_full, n_sample
+- processed_data/035_judgement_notlinked_statistics.csv
+- Columns: court, n_full, n_sample, pct_full, pct_sample
 """
+
+# step 0: import libraries and set up directories
 
 from pathlib import Path
 from collections import defaultdict
 import polars as pl
+from src.courts import COURTS
 
-ECLI_TXT   = Path("processed_data/030_judgement_eclis.txt")
+NAME_TO_CODE = {info["name"]: info["code"] for info in COURTS.values()}
+
+ECLI_TXT   = Path("raw_data/03_judgement/030_judgement_eclis.txt")
 SAMPLE_CSV = Path("processed_data/033_judgement_notlinked_meta.csv")
 OUTPUT_CSV = Path("processed_data/035_judgement_notlinked_statistics.csv")
 
-# --- full database: parse court + year from ECLI string ---
-full_counts: dict[tuple[str, str], int] = defaultdict(int)
+# Step 1: Count full population by court 
+
+full_counts = defaultdict(int)
 for ecli in ECLI_TXT.read_text().splitlines():
     parts = ecli.strip().split(":")
     if len(parts) == 5:
-        full_counts[(parts[2], parts[3])] += 1
+        full_counts[parts[2]] += 1
 
 df_full = pl.DataFrame([
-    {"court": court, "year": int(year), "n_full": n}
-    for (court, year), n in full_counts.items()
+    {"court": court, "n_full": n}
+    for court, n in full_counts.items()
 ])
 
-# --- sample: court + year columns already in meta CSV ---
+# Step 2: Count sample by court
+
 if not SAMPLE_CSV.exists():
     print(f"Error: {SAMPLE_CSV} not found. Run 033_judgement_notlinked_meta.py first.")
 else:
     df_sample = (
         pl.read_csv(SAMPLE_CSV)
-        .select(["court", "year"])
-        .group_by(["court", "year"])
+        .with_columns(
+            pl.col("creator").replace(NAME_TO_CODE).alias("court")
+        )
+        .group_by("court")
         .agg(pl.len().alias("n_sample"))
     )
 
+    # Step 3: Join, add percentages, save 
+
     df = (
         df_full
-        .join(df_sample, on=["court", "year"], how="full", coalesce=True)
+        .join(df_sample, on="court", how="full", coalesce=True)
         .with_columns([
             pl.col("n_full").fill_null(0),
             pl.col("n_sample").fill_null(0),
         ])
-        .sort(["court", "year"])
+        .with_columns([
+            (pl.col("n_full")   / pl.col("n_full").sum()   * 100).round(1).alias("pct_full"),
+            (pl.col("n_sample") / pl.col("n_sample").sum() * 100).round(1).alias("pct_sample"),
+        ])
+        .sort("court")
     )
 
     df.write_csv(OUTPUT_CSV)
-    print(df)
+
+    # step 4: print summary 
+
+    print("\n── Court distribution: full population vs sample ──────────────────")
+    print(f"{'Court':<8}  {'Full N':>8}  {'Full %':>7}  {'Sample N':>9}  {'Sample %':>9}")
+    print("─" * 55)
+    for row in df.iter_rows(named=True):
+        print(f"{row['court']:<8}  {row['n_full']:>8,}  {row['pct_full']:>6.1f}%  "
+              f"{row['n_sample']:>8,}  {row['pct_sample']:>8.1f}%")
+    print("─" * 55)
+    print(f"{'TOTAL':<8}  {df['n_full'].sum():>8,}  {'100.0':>6}%  "
+          f"{df['n_sample'].sum():>8,}  {'100.0':>8}%")
+
     print(f"\nSaved to {OUTPUT_CSV}")
