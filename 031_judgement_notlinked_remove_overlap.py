@@ -4,7 +4,7 @@ Remove overlapping ECLIs from the 030 ECLI list.
 Some judgements appear in both the linked (020) and not-linked (030) datasets.
 These cannot be used as not-linked examples since they are in fact linked.
 This script removes them from the 030 ECLI list before any XMLs are downloaded,
-so they will not appear in 033 or 034 at all.
+so they will not appear in the next analyses.
 
 Input:
     processed_data/021_judgement_linked_meta.csv → source of linked ECLIs
@@ -12,10 +12,6 @@ Input:
 
 Output:
     processed_data/030_judgement_eclis.txt (overlapping ECLIs removed)
-
-    Overlapping judgements are kept in 021/022 (linked, label=1).
-    They are only removed from the 030 list (not-linked, label=0) to avoid
-    the same judgement appearing with two conflicting labels.
 """
 
 # step 0: set up libraries and directories
