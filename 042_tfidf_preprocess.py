@@ -30,7 +30,7 @@ legal_stopwords = {
     # Courts/institutions
     "rechtbank", "gerechtshof", "instantie",
     # Other
-    "procedure", "zaak", "vonnis", "uitspraak", "artikel"
+    "procedure", "zaak", "vonnis", "uitspraak", "artikel",
     # months
     "januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december",
 }
