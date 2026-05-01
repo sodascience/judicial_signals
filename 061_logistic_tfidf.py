@@ -3,7 +3,7 @@ Performs logistic regression to predict if judgement is linked to legislation.
 Uses only TF-IDF text features from judgment text.
 
 Output:
-    processed_data/060_logistic_tfidf.csv
+    processed_data/061_logistic_tfidf.csv
 """
 
 from pathlib import Path
@@ -13,13 +13,13 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import confusion_matrix, accuracy_score, precision_score, recall_score, f1_score
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-INPUT_CSV = Path("processed_data", "043_tfidf_vectorize.csv")
-OUTPUT_CSV = Path("processed_data", "060_logistic_tfidf.csv")
+INPUT_CSV = Path("processed_data", "051_tfidf_vectorize.csv")
+OUTPUT_CSV = Path("processed_data", "061_logistic_tfidf.csv")
 
 # Step 1: Load and prepare features
 
 # First, load and refit vectorizer to get feature names
-df_clean = pl.read_csv(Path("processed_data", "042_tfidf_preprocessed.csv"))
+df_clean = pl.read_csv(Path("processed_data", "050_tfidf_preprocessed.csv"))
 texts = df_clean['cleaned_uitspraak'].to_list()
 
 vectorizer = TfidfVectorizer(max_features=1000, min_df=3, max_df=0.90, ngram_range=(1,1))

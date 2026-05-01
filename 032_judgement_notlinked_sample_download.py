@@ -51,7 +51,7 @@ def stratified_sample(all_eclis, n):
     Pick n cases from the full list, keeping the same court proportions
     as in the original list.
     """
-    # Group cases by court (the 3rd part of an ECLI like NL:HR:2020:123)
+    # Group cases by court (the 3rd part of an ECLI)
     by_court = defaultdict(list)
     for ecli in all_eclis:
         parts = ecli.split(":")

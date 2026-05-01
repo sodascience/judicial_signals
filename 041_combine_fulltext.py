@@ -2,7 +2,7 @@
 Create full text dataset with: 
 Y = legislation downloaded by 010 
 x(=0) if court judgements directly referenced by Y (the linked judgements created by 020)
-X(=1) if court judgements are not directly referenced by Y (the not linked judgements created by 030).
+X(=1) if court judgements are not directly referenced by Y (the not linked judgements created by 030-32).
 
 Output:
     processed_data/041_combine_fulltext.csv

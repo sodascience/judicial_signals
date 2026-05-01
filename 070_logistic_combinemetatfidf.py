@@ -12,7 +12,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import confusion_matrix, accuracy_score, precision_score, recall_score, f1_score
 
 META_CSV = Path("processed_data", "040_combine_meta.csv")
-TFIDF_CSV = Path("processed_data", "043_tfidf_vectorize.csv")
+TFIDF_CSV = Path("processed_data", "051_tfidf_vectorize.csv")
 OUTPUT_CSV = Path("processed_data", "070_logistic_combinemetatfidf.csv")
 
 # Step 1: Load and prepare features

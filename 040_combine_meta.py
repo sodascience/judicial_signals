@@ -2,7 +2,7 @@
 Create dataset with only metadata: 
 Y = legislation downloaded by 010 
 x(=0) if court judgements directly referenced by Y (the linked judgements created by 020)
-X(=1) if court judgements are not directly referenced by Y (the notlinked judgements created by 030).
+X(=1) if court judgements are not directly referenced by Y (the sample notlinked judgements created by 030-032).
 
 Output:
     processed_data/040_combine_meta.csv

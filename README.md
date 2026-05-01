@@ -54,10 +54,10 @@ judicial_signals/
 ├── 035_judgement_notlinked_statistics.py
 ├── 040_combine_meta.py
 ├── 041_combine_fulltext.py
-├── 042_tfidf_preprocess.py
-├── 043_tfidf_vectorize.py
-├── 050_logistic_meta.py
-├── 060_logistic_tfidf.py
+├── 050_tfidf_preprocess.py
+├── 051_tfidf_vectorize.py
+├── 060_logistic_meta.py
+├── 061_logistic_tfidf.py
 ├── 070_logistic_combinemetatfidf.py
 ├── 080_confusion_matrix_summary.py
 ├── pyproject.toml
@@ -110,8 +110,8 @@ Build a binary labelled dataset (linked = 1, not linked = 0) and prepare text fe
 |--------|---------|
 | `040_combine_meta.py` | Combines linked and not linked metadata into a single binary training dataset |
 | `041_combine_fulltext.py` | Combines linked and not linked full texts into a binary training dataset |
-| `042_tfidf_preprocess.py` | Cleans and preprocesses judgement texts (lowercasing, stopword removal, etc.) |
-| `043_tfidf_vectorize.py` | Fits a TF-IDF vectorizer (1000 features) and saves the document-term matrix |
+| `050_tfidf_preprocess.py` | Cleans and preprocesses judgement texts (lowercasing, stopword removal, etc.) |
+| `051_tfidf_vectorize.py` | Fits a TF-IDF vectorizer (1000 features) and saves the document-term matrix |
 
 ### Step 5: Logistic regression models
 
@@ -119,8 +119,8 @@ Train and evaluate three logistic regression classifiers.
 
 | Script | Purpose |
 |--------|---------|
-| `050_logistic_meta.py` | Logistic regression on metadata features only (court, subject, year) |
-| `060_logistic_tfidf.py` | Logistic regression on TF-IDF text features only |
+| `060_logistic_meta.py` | Logistic regression on metadata features only (court, subject, year) |
+| `061_logistic_tfidf.py` | Logistic regression on TF-IDF text features only |
 | `070_logistic_combinemetatfidf.py` | Logistic regression combining metadata and TF-IDF features |
 | `080_confusion_matrix_summary.py` | Compiles confusion matrix values and evaluation metrics for all three models |
 

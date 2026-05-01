@@ -1,15 +1,20 @@
-""""
-Preprocess court judgements for TF-IDF (020,030)
+"""
+Preprocess court judgement text for TF-IDF analysis.
 
-THIS IS A WORK IN PROGRESS 
+Reads the combined fulltext CSV and applies the following cleaning steps:
+    1. Lowercase and remove punctuation/numbers
+    2. Remove short words (< 4 characters)
+    3. Remove legal and calendar stopwords
+    4. Remove words appearing in fewer than 3 documents (min_freq)
+       or in more than 95% of documents (max_freq)
 
-NLTK might not give the best results
-but SPACY was tooooo SLOWW
+Stemming (SnowballStemmer) is not applied yet. 
 
-# TO DO in 030 need to filter out types of procedures, e.g. wraking
+Input:
+    processed_data/041_combine_fulltext.csv
 
 Output:
-    processed_data/042_tfidf_preprocessed.csv
+    processed_data/050_tfidf_preprocessed.csv
 """
 
 # Step 0 import libraries and set up directories
@@ -17,19 +22,19 @@ Output:
 import re
 from pathlib import Path
 import polars as pl
-from nltk.stem.snowball import SnowballStemmer
+# from nltk.stem.snowball import SnowballStemmer
 
 INPUT_CSV = Path("processed_data", "041_combine_fulltext.csv")
-OUTPUT_CSV = Path("processed_data", "042_tfidf_preprocessed.csv")
+OUTPUT_CSV = Path("processed_data", "050_tfidf_preprocessed.csv")
 
-stemmer = SnowballStemmer("dutch")
+# stemmer = SnowballStemmer("dutch")
 
 
 # Legal stopwords
 legal_stopwords = {
     # Courts/institutions
     "rechtbank", "gerechtshof", "instantie",
-    # Other
+    # Procedure
     "procedure", "zaak", "vonnis", "uitspraak", "artikel",
     # months
     "januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december",
