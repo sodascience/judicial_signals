@@ -17,7 +17,7 @@ Input:
 
 Output:
     processed_data/032_judgement_notlinked_sample.txt  → sampled ECLIs
-    raw_data/03_judgement/sample_1/*.xml               → downloaded XMLs
+    raw_data/03_judgement/sample/*.xml               → downloaded XMLs
     logs/032_failed_downloads.log                      → cases that failed to download
 """
 
@@ -33,7 +33,7 @@ import requests
 
 ECLI_LIST    = Path("raw_data/03_judgement/030_judgement_eclis.txt")
 SAMPLE_LIST  = Path("processed_data/032_judgement_notlinked_sample.txt")
-DOWNLOAD_DIR = Path("raw_data/03_judgement/sample_1")
+DOWNLOAD_DIR = Path("raw_data/03_judgement/sample")
 FAILED_LOG   = Path("logs/032_failed_downloads.log")
 SAMPLE_SIZE  = 500
 

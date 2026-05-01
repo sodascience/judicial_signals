@@ -7,7 +7,7 @@ Similar to 021_judgement_linked_meta.py but for judgements from 032_judgement_no
 
 Input:
     processed_data/032_judgement_notlinked_sample.txt → sampled ECLIs from 032
-    raw_data/03_judgement/sample_1/*.xml              → downloaded XMLs
+    raw_data/03_judgement/sample/*.xml              → downloaded XMLs
 
 Output:
     processed_data/033_judgement_notlinked_meta.csv
@@ -54,7 +54,7 @@ def main():
     eclis = [e for e in SAMPLE_LIST.read_text().splitlines() if e]
     print(f"Sample: {len(eclis)} ECLIs from {SAMPLE_LIST}")
 
-    judgements_dir = JUDGEMENTS_BASE / "sample_1"
+    judgements_dir = JUDGEMENTS_BASE / "sample"
 
     if not judgements_dir.exists():
         print(f"ERROR: {judgements_dir} not found.")
