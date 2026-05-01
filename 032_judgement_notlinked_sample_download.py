@@ -5,22 +5,20 @@ This script does two things (run them in order):
 
     uv run 032_judgement_notlinked_sample_download.py sample
         → Reads the full list of case IDs (ECLIs), draws a random sample
-          that is proportional to each court's share, and saves the result
-          to a new text file. Each run creates a new file (sample_1, sample_2, …).
+          that is proportional to each court's share, and saves the result.
+          Warning: re-running this overwrites the existing sample.
 
     uv run 032_judgement_notlinked_sample_download.py download
-        → Downloads the XML files for the most recent sample.
+        → Downloads the XML files for the sample.
           Files that were already downloaded are skipped.
 
 Input:
     raw_data/03_judgement/030_judgement_eclis.txt
 
 Output:
-    processed_data/032_judgement_notlinked_sample.txt    → first sample
-    processed_data/032_judgement_notlinked_sample_2.txt  → second sample, etc.
-    raw_data/03_judgement/sample_1/*.xml                 → XMLs for first sample
-    raw_data/03_judgement/sample_2/*.xml                 → XMLs for second sample, etc.
-    logs/032_failed_downloads.log                        → cases that failed to download
+    processed_data/032_judgement_notlinked_sample.txt  → sampled ECLIs
+    raw_data/03_judgement/sample_1/*.xml               → downloaded XMLs
+    logs/032_failed_downloads.log                      → cases that failed to download
 """
 
 # step 0: set up libraries and directories
@@ -33,11 +31,11 @@ from pathlib import Path
 
 import requests
 
-ECLI_LIST = Path("raw_data/03_judgement/030_judgement_eclis.txt")
-SAMPLE_LIST = Path("processed_data/032_judgement_notlinked_sample.txt")
-JUDGEMENT_DIR = Path("raw_data/03_judgement")
-FAILED_LOG = Path("logs/032_failed_downloads.log")
-SAMPLE_SIZE = 1000
+ECLI_LIST    = Path("raw_data/03_judgement/030_judgement_eclis.txt")
+SAMPLE_LIST  = Path("processed_data/032_judgement_notlinked_sample.txt")
+DOWNLOAD_DIR = Path("raw_data/03_judgement/sample_1")
+FAILED_LOG   = Path("logs/032_failed_downloads.log")
+SAMPLE_SIZE  = 500
 
 API_BASE = "https://data.rechtspraak.nl/uitspraken"
 SESSION = requests.Session()
@@ -77,18 +75,16 @@ def stratified_sample(all_eclis, n):
 
 
 def sample_and_save():
-    """Draw a new stratified sample and save it to a numbered txt file."""
+    """Draw a stratified sample and save it. Warns if a sample already exists."""
 
     if not ECLI_LIST.exists():
         print(f"Error: {ECLI_LIST} not found. Run 030_judgement_notlinked_search.py first.")
         return
 
-    # Find the next available filename (never overwrite an existing sample)
-    out_path = SAMPLE_LIST
-    counter = 2
-    while out_path.exists():
-        out_path = SAMPLE_LIST.with_stem(SAMPLE_LIST.stem + f"_{counter}")
-        counter += 1
+    if SAMPLE_LIST.exists():
+        print(f"Warning: {SAMPLE_LIST} already exists and will be overwritten.")
+        print(f"Warning: previously downloaded XMLs in {DOWNLOAD_DIR} will not be re-downloaded.")
+        print()
 
     # Load all ECLIs and draw the sample
     all_eclis = [line for line in ECLI_LIST.read_text().splitlines() if line]
@@ -106,50 +102,31 @@ def sample_and_save():
         print(f"  {court}: {count}")
 
     # Save to file
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text("\n".join(sample) + "\n")
-    print(f"\nSaved sample to {out_path}")
-    print(f"XMLs will be downloaded to {_xml_folder_for(out_path)}")
+    SAMPLE_LIST.parent.mkdir(parents=True, exist_ok=True)
+    SAMPLE_LIST.write_text("\n".join(sample) + "\n")
+    print(f"\nSaved sample to {SAMPLE_LIST}")
+    print(f"XMLs will be downloaded to {DOWNLOAD_DIR}")
 
 
-# step 2: downloading ECLI's
-
-def _sample_number(path):
-    """
-    Return the run number for a sample file.
-    032_..._sample.txt → 1,  032_..._sample_2.txt → 2, etc.
-    """
-    stem = path.stem
-    base = SAMPLE_LIST.stem
-    if stem == base:
-        return 1
-    suffix = stem[len(base):].lstrip("_")
-    return int(suffix) if suffix.isdigit() else 1
-
-
-def _xml_folder_for(sample_path):
-    """Return the download subfolder that belongs to a given sample file."""
-    return JUDGEMENT_DIR / f"sample_{_sample_number(sample_path)}"
-
+# step 2: downloading ECLIs
 
 def download():
-    """Download XMLs for the most recent sample, skipping already downloaded files."""
+    """Download XMLs for the sample, skipping already downloaded files."""
 
     if not SAMPLE_LIST.exists():
         print(f"Error: {SAMPLE_LIST} not found. Run the 'sample' step first.")
         return
 
     eclis = [line for line in SAMPLE_LIST.read_text().splitlines() if line]
-    output_dir = _xml_folder_for(SAMPLE_LIST)
 
-    print(f"Downloading to {output_dir}")
+    print(f"Downloading to {DOWNLOAD_DIR}")
 
     # Create folders if they don't exist yet
-    output_dir.mkdir(parents=True, exist_ok=True)
+    DOWNLOAD_DIR.mkdir(parents=True, exist_ok=True)
     FAILED_LOG.parent.mkdir(parents=True, exist_ok=True)
 
     # Check what is already on disk
-    already_done = {f.stem for f in output_dir.glob("*.xml")}
+    already_done = {f.stem for f in DOWNLOAD_DIR.glob("*.xml")}
     to_download = [e for e in eclis if e.replace(":", "_") not in already_done]
 
     print(f"Total in sample:    {len(eclis)}")
@@ -167,7 +144,7 @@ def download():
         try:
             response = SESSION.get(f"{API_BASE}/content", params={"id": ecli}, timeout=30)
             response.raise_for_status()
-            (output_dir / filename).write_bytes(response.content)
+            (DOWNLOAD_DIR / filename).write_bytes(response.content)
             print(f"[{i}/{len(to_download)}] {ecli}")
             ok += 1
         except Exception as e:

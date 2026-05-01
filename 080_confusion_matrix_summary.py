@@ -13,7 +13,6 @@ from sklearn.metrics import confusion_matrix, accuracy_score, precision_score, r
 
 # Define input files
 META_CSV = Path("processed_data", "040_combine_meta.csv")
-TFIDF_CSV = Path("processed_data", "043_tfidf_vectorize.csv")
 META_PRED = Path("processed_data", "060_logistic_meta.csv")
 TFIDF_PRED = Path("processed_data", "061_logistic_tfidf.csv")
 COMBINED_PRED = Path("processed_data", "070_logistic_combinemetatfidf.csv")
@@ -26,9 +25,8 @@ df_meta_pred = pl.read_csv(META_PRED)
 Y_meta = df_meta_input["linked_to_legislation"].to_numpy()
 preds_050 = df_meta_pred["prediction"].to_numpy()
 
-df_tfidf = pl.read_csv(TFIDF_CSV)
 df_tfidf_pred = pl.read_csv(TFIDF_PRED)
-Y_tfidf = df_tfidf["linked_to_legislation"].to_numpy()
+Y_tfidf = df_tfidf_pred["linked_to_legislation"].to_numpy()
 preds_060 = df_tfidf_pred["prediction"].to_numpy()
 
 df_combined = pl.read_csv(COMBINED_PRED)

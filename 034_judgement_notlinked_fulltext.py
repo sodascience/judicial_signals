@@ -16,7 +16,7 @@ import polars as pl
 from pathlib import Path
 from src.xml_helpers import extract_rdf_metadata, extract_inhoudsindicatie, extract_uitspraak
 
-JUDGEMENTS_DIR = Path("raw_data", "03_judgement")
+JUDGEMENTS_DIR = Path("raw_data", "03_judgement", "sample_1")
 INPUT_CSV = Path("processed_data", "033_judgement_notlinked_meta.csv")
 OUTPUT_CSV = Path("processed_data", "034_judgement_notlinked_fulltext.csv")
 
