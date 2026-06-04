@@ -5,7 +5,7 @@ Shows how many cases each court contributed to the full population (from 030)
 and to the sample (from 033), as counts and percentages.
 
 Input:
-- raw_data/03_judgement/030_judgement_eclis.txt    → full list of ~136K case IDs
+- processed_data/030_judgement_notlinked_all_eclis.txt    → full list of ~136K case IDs
 - processed_data/033_judgement_notlinked_meta_<seed>.csv  → metadata for the sampled cases
 
 Output:
@@ -21,7 +21,7 @@ import polars as pl
 from src.courts import COURTS
 
 NAME_TO_CODE = {info["name"]: info["code"] for info in COURTS.values()}
-ECLI_TXT     = Path("raw_data/03_judgement/030_judgement_eclis.txt")
+ECLI_TXT     = Path("processed_data/030_judgement_notlinked_all_eclis.txt")
 DEFAULT_SEED = 42
 
 

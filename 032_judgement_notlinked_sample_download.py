@@ -5,18 +5,17 @@ The sample is deterministic: `random.seed(42)` is used before sampling.
 
 This script does two things (run them in order):
 1. uv run 032_judgement_notlinked_sample_download.py sample
-   Reads the full list of case IDs (ECLIs), draws a random sample that is proportional to each court's share, and saves the result.
+Reads the full list of case IDs (ECLIs), draws a stratified random sample, saves the result.
 2. uv run 032_judgement_notlinked_sample_download.py download
-   Downloads the XML files for the sample.
-   Files that were already downloaded are skipped.
+Downloads the XML files for the sample. Skips those already downloaded.
 
 Input:
-    raw_data/03_judgement/030_judgement_eclis.txt
+- processed_data/030_judgement_notlinked_all_eclis.txt
 
 Output:
-    processed_data/032_judgement_notlinked_sample_<seed>.txt  → sampled ECLIs
-    raw_data/03_judgement/sample_<seed>/*.xml                 → downloaded XMLs
-    logs/032_failed_downloads_<seed>.log                      → cases that failed to download
+- processed_data/032_judgement_notlinked_sample_<seed>.txt  → sampled ECLIs
+- raw_data/03_judgement/sample_<seed>/*.xml                 → downloaded XMLs
+- logs/032_failed_downloads_<seed>.log                      → log of fail downloads
 """
 
 # step 0: set up libraries and directories
@@ -29,7 +28,7 @@ from pathlib import Path
 
 import requests
 
-ECLI_LIST    = Path("raw_data/03_judgement/030_judgement_eclis.txt")
+ECLI_LIST    = Path("processed_data/030_judgement_notlinked_all_eclis.txt")
 SAMPLE_SIZE  = 500
 DEFAULT_SEED = 42
 
@@ -37,21 +36,16 @@ API_BASE = "https://data.rechtspraak.nl/uitspraken"
 SESSION = requests.Session()
 SESSION.headers["User-Agent"] = "signal_wendy/1.0"
 
-
 # step 1: sampling
-
 
 def sample_list_path(seed):
     return Path("processed_data", f"032_judgement_notlinked_sample_{seed}.txt")
 
-
 def download_dir_path(seed):
     return Path("raw_data", "03_judgement", f"sample_{seed}")
 
-
 def failed_log_path(seed):
     return Path("logs", f"032_failed_downloads_{seed}.log")
-
 
 def stratified_sample(all_eclis, n):
     """

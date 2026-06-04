@@ -8,10 +8,10 @@ so they will not appear in the next analyses.
 
 Input:
     processed_data/021_judgement_linked_meta.csv → source of linked ECLIs
-    raw_data/03_judgement/030_judgement_eclis.txt  → ECLI list to clean
+    processed_data/030_judgement_notlinked_all_eclis.txt  → ECLI list to clean
 
 Output:
-    raw_data/03_judgement/030_judgement_eclis.txt (overlapping ECLIs removed)
+    processed_data/030_judgement_notlinked_all_eclis.txt (overlapping ECLIs removed)
 """
 
 # step 0: set up libraries and directories
@@ -20,7 +20,7 @@ from pathlib import Path
 import polars as pl
 
 LINKED_META  = Path("processed_data/021_judgement_linked_meta.csv")
-ECLI_LIST    = Path("raw_data/03_judgement/030_judgement_eclis.txt")
+ECLI_LIST    = Path("processed_data/030_judgement_notlinked_all_eclis.txt")
 
 # Step 1: Load linked ECLIs
 linked_eclis = set(pl.read_csv(LINKED_META)["ecli"].to_list())
