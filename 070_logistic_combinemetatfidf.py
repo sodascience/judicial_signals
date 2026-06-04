@@ -3,7 +3,7 @@ Performs logistic regression to predict if judgement is linked to legislation.
 Combines metadata variables and TF-IDF text features.
 
 Output:
-    processed_data/070_logistic_combinemetatfidf.csv
+    processed_data/070_logistic_combinemetatfidf_<seed>.csv
 """
 
 from pathlib import Path
@@ -11,9 +11,11 @@ import polars as pl
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import confusion_matrix, accuracy_score, precision_score, recall_score, f1_score
 
-META_CSV = Path("processed_data", "040_combine_meta.csv")
-TFIDF_CSV = Path("processed_data", "051_tfidf_vectorize.csv")
-OUTPUT_CSV = Path("processed_data", "070_logistic_combinemetatfidf.csv")
+DEFAULT_SEED = 42
+
+META_CSV = Path("processed_data", f"040_combine_meta_{DEFAULT_SEED}.csv")
+TFIDF_CSV = Path("processed_data", f"051_tfidf_vectorize_{DEFAULT_SEED}.csv")
+OUTPUT_CSV = Path("processed_data", f"070_logistic_combinemetatfidf_{DEFAULT_SEED}.csv")
 
 # Step 1: Load and prepare features
 

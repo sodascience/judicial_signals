@@ -2,7 +2,7 @@
 Compile confusion matrices from all three models (050, 060, 070) into one summary CSV.
 
 Output:
-    processed_data/080_confusion_matrix_summary.csv
+    processed_data/080_confusion_matrix_summary_<seed>.csv
 """
 
 # step 0: import libraries and data 
@@ -12,11 +12,13 @@ import polars as pl
 from sklearn.metrics import confusion_matrix, accuracy_score, precision_score, recall_score, f1_score
 
 # Define input files
-META_CSV = Path("processed_data", "040_combine_meta.csv")
-META_PRED = Path("processed_data", "060_logistic_meta.csv")
-TFIDF_PRED = Path("processed_data", "061_logistic_tfidf.csv")
-COMBINED_PRED = Path("processed_data", "070_logistic_combinemetatfidf.csv")
-OUTPUT_CSV = Path("processed_data", "080_confusion_matrix_summary.csv")
+DEFAULT_SEED = 42
+
+META_CSV = Path("processed_data", f"040_combine_meta_{DEFAULT_SEED}.csv")
+META_PRED = Path("processed_data", f"060_logistic_meta_{DEFAULT_SEED}.csv")
+TFIDF_PRED = Path("processed_data", f"061_logistic_tfidf_{DEFAULT_SEED}.csv")
+COMBINED_PRED = Path("processed_data", f"070_logistic_combinemetatfidf_{DEFAULT_SEED}.csv")
+OUTPUT_CSV = Path("processed_data", f"080_confusion_matrix_summary_{DEFAULT_SEED}.csv")
 
 # Step 1: Load all predictions and true labels
 

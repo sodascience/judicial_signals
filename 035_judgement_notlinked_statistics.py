@@ -6,10 +6,10 @@ and to the sample (from 033), as counts and percentages.
 
 Input:
 - raw_data/03_judgement/030_judgement_eclis.txt    → full list of ~136K case IDs
-- processed_data/033_judgement_notlinked_meta.csv  → metadata for the ~1000 sampled cases
+- processed_data/033_judgement_notlinked_meta_<seed>.csv  → metadata for the sampled cases
 
 Output:
-- processed_data/035_judgement_notlinked_statistics.csv
+- processed_data/035_judgement_notlinked_statistics_<seed>.csv
 - Columns: court, n_full, n_sample, pct_full, pct_sample
 """
 
@@ -21,29 +21,42 @@ import polars as pl
 from src.courts import COURTS
 
 NAME_TO_CODE = {info["name"]: info["code"] for info in COURTS.values()}
+ECLI_TXT     = Path("raw_data/03_judgement/030_judgement_eclis.txt")
+DEFAULT_SEED = 42
 
-ECLI_TXT   = Path("raw_data/03_judgement/030_judgement_eclis.txt")
-SAMPLE_CSV = Path("processed_data/033_judgement_notlinked_meta.csv")
-OUTPUT_CSV = Path("processed_data/035_judgement_notlinked_statistics.csv")
 
-# Step 1: Count full population by court 
+def sample_csv_path(seed: int) -> Path:
+    return Path("processed_data", f"033_judgement_notlinked_meta_{seed}.csv")
 
-full_counts = defaultdict(int)
-for ecli in ECLI_TXT.read_text().splitlines():
-    parts = ecli.strip().split(":")
-    if len(parts) == 5:
-        full_counts[parts[2]] += 1
 
-df_full = pl.DataFrame([
-    {"court": court, "n_full": n}
-    for court, n in full_counts.items()
-])
+def output_csv_path(seed: int) -> Path:
+    return Path("processed_data", f"035_judgement_notlinked_statistics_{seed}.csv")
 
-# Step 2: Count sample by court
 
-if not SAMPLE_CSV.exists():
-    print(f"Error: {SAMPLE_CSV} not found. Run 033_judgement_notlinked_meta.py first.")
-else:
+def main():
+    seed = DEFAULT_SEED
+    SAMPLE_CSV = sample_csv_path(seed)
+    OUTPUT_CSV = output_csv_path(seed)
+
+    # Step 1: Count full population by court
+
+    full_counts = defaultdict(int)
+    for ecli in ECLI_TXT.read_text().splitlines():
+        parts = ecli.strip().split(":")
+        if len(parts) == 5:
+            full_counts[parts[2]] += 1
+
+    df_full = pl.DataFrame([
+        {"court": court, "n_full": n}
+        for court, n in full_counts.items()
+    ])
+
+    # Step 2: Count sample by court
+
+    if not SAMPLE_CSV.exists():
+        print(f"Error: {SAMPLE_CSV} not found. Run 033_judgement_notlinked_meta.py first.")
+        return
+
     df_sample = (
         pl.read_csv(SAMPLE_CSV)
         .with_columns(
@@ -53,7 +66,7 @@ else:
         .agg(pl.len().alias("n_sample"))
     )
 
-    # Step 3: Join, add percentages, save 
+    # Step 3: Join, add percentages, save
 
     df = (
         df_full
@@ -71,7 +84,7 @@ else:
 
     df.write_csv(OUTPUT_CSV)
 
-    # step 4: print summary 
+    # Step 4: print summary
 
     print("\n── Court distribution: full population vs sample ──────────────────")
     print(f"{'Court':<8}  {'Full N':>8}  {'Full %':>7}  {'Sample N':>9}  {'Sample %':>9}")
@@ -82,5 +95,8 @@ else:
     print("─" * 55)
     print(f"{'TOTAL':<8}  {df['n_full'].sum():>8,}  {'100.0':>6}%  "
           f"{df['n_sample'].sum():>8,}  {'100.0':>8}%")
-
     print(f"\nSaved to {OUTPUT_CSV}")
+
+
+if __name__ == "__main__":
+    main()

@@ -7,7 +7,7 @@ Reads 033_judgement_notlinked_meta.csv, adds three columns from XML files:
 - uitspraak: full judgment text
 
 Output:
-    processed_data/034_judgement_notlinked_fulltext.csv
+    processed_data/034_judgement_notlinked_fulltext_<seed>.csv
 """
 
 # step 0: import libraries and set up directories
@@ -16,12 +16,26 @@ import polars as pl
 from pathlib import Path
 from src.xml_helpers import extract_rdf_metadata, extract_inhoudsindicatie, extract_uitspraak
 
-JUDGEMENTS_DIR = Path("raw_data", "03_judgement", "sample")
-INPUT_CSV = Path("processed_data", "033_judgement_notlinked_meta.csv")
-OUTPUT_CSV = Path("processed_data", "034_judgement_notlinked_fulltext.csv")
+DEFAULT_SEED = 42
+
+
+def judgements_dir_path(seed: int) -> Path:
+    return Path("raw_data", "03_judgement", f"sample_{seed}")
+
+
+def input_csv_path(seed: int) -> Path:
+    return Path("processed_data", f"033_judgement_notlinked_meta_{seed}.csv")
+
+
+def output_csv_path(seed: int) -> Path:
+    return Path("processed_data", f"034_judgement_notlinked_fulltext_{seed}.csv")
 
 
 def main():
+    seed = DEFAULT_SEED
+    JUDGEMENTS_DIR = judgements_dir_path(seed)
+    INPUT_CSV      = input_csv_path(seed)
+    OUTPUT_CSV     = output_csv_path(seed)
     print(f"Extracting text sections from judgement XML files...")
     
     if not INPUT_CSV.exists():

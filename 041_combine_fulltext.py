@@ -5,7 +5,7 @@ x(=0) if court judgements directly referenced by Y (the linked judgements create
 X(=1) if court judgements are not directly referenced by Y (the not linked judgements created by 030-32).
 
 Output:
-    processed_data/041_combine_fulltext.csv
+    processed_data/041_combine_fulltext_{default_seed}.csv
 """
 
 # step 0: set up libraries and directories
@@ -14,9 +14,11 @@ from pathlib import Path
 import polars as pl
 from src.combine_helpers import create_binary_training_dataset
 
+DEFAULT_SEED = 42
+
 JUDGEMENT_FULLTEXT_CSV = Path("processed_data", "022_judgement_linked_fulltext.csv")
-JUDGEMENT_NOTLINKED_FULLTEXT_CSV = Path("processed_data", "034_judgement_notlinked_fulltext.csv")
-OUTPUT_FULL_TRAINING_CSV_TEXT = Path("processed_data", "041_combine_fulltext.csv")
+JUDGEMENT_NOTLINKED_FULLTEXT_CSV = Path("processed_data", f"034_judgement_notlinked_fulltext_{DEFAULT_SEED}.csv")
+OUTPUT_FULL_TRAINING_CSV_TEXT = Path("processed_data", f"041_combine_fulltext_{DEFAULT_SEED}.csv")
 
 
 # step 1: main function

@@ -97,10 +97,10 @@ Download a comparison set of court judgements that are not cited in legislation.
 |--------|---------|
 | `030_judgement_notlinked_search.py` | Searches rechtspraak.nl API for ECLIs and saves to txt |
 | `031_judgement_notlinked_remove_overlap.py` | Removes judgements that appear in both linked and not-linked datasets (conflicting labels), raw data untouched |
-| `032_judgement_notlinked_sample_download.py` | Downloads a sample of not-linked judgement XMLs |
-| `033_judgement_notlinked_meta.py` | Extracts metadata from not-linked judgements |
-| `034_judgement_notlinked_fulltext.py` | Extracts full text from not-linked judgements |
-| `035_judgement_notlinked_statistics.py` | Descriptive statistics of the ECLI collection |
+| `032_judgement_notlinked_sample_download.py` | Downloads a seed-based sample of not-linked judgement XMLs |
+| `033_judgement_notlinked_meta.py` | Extracts metadata from the seed-based not-linked sample |
+| `034_judgement_notlinked_fulltext.py` | Extracts full text from the seed-based not-linked sample |
+| `035_judgement_notlinked_statistics.py` | Descriptive statistics for the seed-based not-linked sample |
 
 ### Step 4: Combine and preprocess
 

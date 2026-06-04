@@ -3,7 +3,7 @@ Performs logistic regression to predict if judgement is linked to legislation.
 Uses only metadata variables (creator, subject, year).
 
 Output:
-    processed_data/050_logistic_meta.csv
+    processed_data/060_logistic_meta_<seed>.csv
 """
 
 from pathlib import Path
@@ -11,8 +11,10 @@ import polars as pl
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import confusion_matrix, accuracy_score, precision_score, recall_score, f1_score
 
-INPUT_CSV = Path("processed_data", "040_combine_meta.csv")
-OUTPUT_CSV = Path("processed_data", "060_logistic_meta.csv")
+DEFAULT_SEED = 42
+
+INPUT_CSV = Path("processed_data", f"040_combine_meta_{DEFAULT_SEED}.csv")
+OUTPUT_CSV = Path("processed_data", f"060_logistic_meta_{DEFAULT_SEED}.csv")
 
 # Step 1: Load and prepare features
 
