@@ -9,7 +9,7 @@ Output:
 from pathlib import Path
 import polars as pl
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import confusion_matrix, accuracy_score, precision_score, recall_score, f1_score
+from src.evaluation_helpers import binary_classification_metrics, print_confusion_and_metrics
 
 DEFAULT_SEED = 42
 
@@ -45,21 +45,5 @@ print(f"✓ Saved {len(df_output)} predictions to {OUTPUT_CSV}\n")
 
 # Step 4: Display confusion matrix and evaluation metrics
 
-cm = confusion_matrix(Y, preds)
-tn, fp, fn, tp = cm[0,0], cm[0,1], cm[1,0], cm[1,1]
-
-print(f"{'':20} {'Predicted Neg':>15} {'Predicted Pos':>15}")
-print(f"{'Actual Neg':20} {tn:>15} {fp:>15}")
-print(f"{'Actual Pos':20} {fn:>15} {tp:>15}")
-print("-" * 50)
-
-accuracy = accuracy_score(Y, preds)
-precision = precision_score(Y, preds, zero_division=0)
-recall = recall_score(Y, preds, zero_division=0)
-f1 = f1_score(Y, preds, zero_division=0)
-
-print(f"  Accuracy:  {accuracy:.4f}")
-print(f"  Precision: {precision:.4f}")
-print(f"  Recall:    {recall:.4f}")
-print(f"  F1-Score:  {f1:.4f}")
-print("-" * 50) 
+metrics = binary_classification_metrics(Y, preds)
+print_confusion_and_metrics(metrics)
