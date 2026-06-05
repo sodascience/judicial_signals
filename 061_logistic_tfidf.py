@@ -11,7 +11,6 @@ import polars as pl
 import numpy as np
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import confusion_matrix, accuracy_score, precision_score, recall_score, f1_score
-from sklearn.feature_extraction.text import TfidfVectorizer
 
 DEFAULT_SEED = 42
 
@@ -20,17 +19,10 @@ OUTPUT_CSV = Path("processed_data", f"061_logistic_tfidf_{DEFAULT_SEED}.csv")
 
 # Step 1: Load and prepare features
 
-# First, load and refit vectorizer to get feature names
-df_clean = pl.read_csv(Path("processed_data", f"050_tfidf_preprocessed_{DEFAULT_SEED}.csv"))
-texts = df_clean['cleaned_uitspraak'].to_list()
-
-vectorizer = TfidfVectorizer(max_features=1000, min_df=3, max_df=0.90, ngram_range=(1,1))
-vectorizer.fit(texts)
-feature_names_map = vectorizer.get_feature_names_out()
-
 df = pl.read_csv(INPUT_CSV)
 Y = df["linked_to_legislation"].to_numpy()
 X = df.drop(["linked_to_legislation", "ecli"]).to_numpy()
+tfidf_feature_cols = [col for col in df.columns if col.startswith("tfidf_")]
 
 # Step 2: Fit logistic regression model
 
@@ -80,10 +72,12 @@ print("\nTOP PREDICTIVE WORDS:")
 print("-" * 50)
 print("LINKED TO LEGISLATION:")
 for i, idx in enumerate(top_linked_idx, 1):
-    word = feature_names_map[idx] if idx < len(feature_names_map) else f"feature_{idx}"
-    print(f"  {i:2d}. {word:20s} {coefficients[idx]:+.4f}")
+    word = tfidf_feature_cols[idx] if idx < len(tfidf_feature_cols) else f"feature_{idx}"
+    word_display = word.removeprefix("tfidf_")
+    print(f"  {i:2d}. {word_display:20s} {coefficients[idx]:+.4f}")
 
 print("\nNOT LINKED:")
 for i, idx in enumerate(top_notlinked_idx, 1):
-    word = feature_names_map[idx] if idx < len(feature_names_map) else f"feature_{idx}"
-    print(f"  {i:2d}. {word:20s} {coefficients[idx]:+.4f}")
+    word = tfidf_feature_cols[idx] if idx < len(tfidf_feature_cols) else f"feature_{idx}"
+    word_display = word.removeprefix("tfidf_")
+    print(f"  {i:2d}. {word_display:20s} {coefficients[idx]:+.4f}")
