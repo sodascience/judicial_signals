@@ -8,7 +8,6 @@ Output:
 
 from pathlib import Path
 import polars as pl
-import numpy as np
 from sklearn.linear_model import LogisticRegression
 from src.evaluation_helpers import binary_classification_metrics, print_confusion_and_metrics
 
@@ -49,8 +48,10 @@ print_confusion_and_metrics(metrics)
 # Step 5: Extract and display top 10 most predictive words
 
 coefficients = model.coef_[0]
-top_linked_idx = np.argsort(coefficients)[-10:][::-1]
-top_notlinked_idx = np.argsort(coefficients)[:10]
+indexed_coeffs = list(enumerate(coefficients))
+sorted_by_coeff = sorted(indexed_coeffs, key=lambda x: x[1])
+top_linked_idx = [idx for idx, _ in sorted_by_coeff[-10:][::-1]]
+top_notlinked_idx = [idx for idx, _ in sorted_by_coeff[:10]]
 
 print("\nTOP PREDICTIVE WORDS:")
 print("-" * 50)
