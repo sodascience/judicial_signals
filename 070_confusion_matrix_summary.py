@@ -1,15 +1,15 @@
 """
-Compile confusion matrices from all three models (050, 060, 070) into one summary CSV.
+Compile confusion matrices from all three models (060, 061, 062) into one summary CSV.
 
 Output:
-    processed_data/080_confusion_matrix_summary_<seed>.csv
+    processed_data/070_confusion_matrix_summary_<seed>.csv
 """
 
 # step 0: import libraries and data 
 
 from pathlib import Path
 import polars as pl
-from sklearn.metrics import confusion_matrix, accuracy_score, precision_score, recall_score, f1_score
+from src.evaluation_helpers import binary_classification_metrics
 
 # Define input files
 DEFAULT_SEED = 42
@@ -17,8 +17,8 @@ DEFAULT_SEED = 42
 META_CSV = Path("processed_data", f"040_combine_meta_{DEFAULT_SEED}.csv")
 META_PRED = Path("processed_data", f"060_logistic_meta_{DEFAULT_SEED}.csv")
 TFIDF_PRED = Path("processed_data", f"061_logistic_tfidf_{DEFAULT_SEED}.csv")
-COMBINED_PRED = Path("processed_data", f"070_logistic_combinemetatfidf_{DEFAULT_SEED}.csv")
-OUTPUT_CSV = Path("processed_data", f"080_confusion_matrix_summary_{DEFAULT_SEED}.csv")
+COMBINED_PRED = Path("processed_data", f"062_logistic_combinemetatfidf_{DEFAULT_SEED}.csv")
+OUTPUT_CSV = Path("processed_data", f"070_confusion_matrix_summary_{DEFAULT_SEED}.csv")
 
 # Step 1: Load all predictions and true labels
 
@@ -46,24 +46,18 @@ models = {
 results = []
 
 for model_name, (Y, preds) in models.items():
-    cm = confusion_matrix(Y, preds)
-    tn, fp, fn, tp = cm[0,0], cm[0,1], cm[1,0], cm[1,1]
-    
-    accuracy = accuracy_score(Y, preds)
-    precision = precision_score(Y, preds, zero_division=0)
-    recall = recall_score(Y, preds, zero_division=0)
-    f1 = f1_score(Y, preds, zero_division=0)
+    metrics = binary_classification_metrics(Y, preds)
     
     results.append({
         "model": model_name,
-        "True Negative": tn,
-        "False Positive": fp,
-        "False Negative": fn,
-        "True Positive": tp,
-        "accuracy": accuracy,
-        "precision": precision,
-        "recall": recall,
-        "f1_score": f1
+        "True Negative": metrics["tn"],
+        "False Positive": metrics["fp"],
+        "False Negative": metrics["fn"],
+        "True Positive": metrics["tp"],
+        "accuracy": metrics["accuracy"],
+        "precision": metrics["precision"],
+        "recall": metrics["recall"],
+        "f1_score": metrics["f1"],
     })
 
 # Step 3: Save to CSV and display

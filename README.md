@@ -58,8 +58,8 @@ judicial_signals/
 ├── 051_tfidf_vectorize.py
 ├── 060_logistic_meta.py
 ├── 061_logistic_tfidf.py
-├── 070_logistic_combinemetatfidf.py
-├── 080_confusion_matrix_summary.py
+├── 062_logistic_combinemetatfidf.py
+├── 070_confusion_matrix_summary.py
 ├── pyproject.toml
 ├── uv.lock
 ├── LICENSE
@@ -115,14 +115,14 @@ Build a binary labelled dataset (linked = 1, not linked = 0) and prepare text fe
 
 ### Step 5: Logistic regression models
 
-Train and evaluate three logistic regression classifiers.
+Evaluate three logistic regression classifiers.
 
 | Script | Purpose |
 |--------|---------|
 | `060_logistic_meta.py` | Logistic regression on metadata features only (court, subject, year) |
 | `061_logistic_tfidf.py` | Logistic regression on TF-IDF text features only |
-| `070_logistic_combinemetatfidf.py` | Logistic regression combining metadata and TF-IDF features |
-| `080_confusion_matrix_summary.py` | Compiles confusion matrix values and evaluation metrics for all three models |
+| `062_logistic_combinemetatfidf.py` | Logistic regression combining metadata and TF-IDF features |
+| `070_confusion_matrix_summary.py` | Compiles confusion matrix values and evaluation metrics for all three models |
 
 ## Contact
 
