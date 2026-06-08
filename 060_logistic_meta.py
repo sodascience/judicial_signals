@@ -1,5 +1,5 @@
 """
-Performs logistic regression to predict if judgement is linked to legislation.
+Fit logistic regression model to estimate the association between metadata variables and legislation linkage.
 Uses only metadata variables (creator, subject, year).
 
 Output:

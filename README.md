@@ -3,7 +3,7 @@
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=fff)
 ![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)
 
-How do judicial signals lead to changes in Dutch legislation? This project explores the relationship between judicial signals in Dutch court judgements and legislative amendments. It downloads and processes Dutch legislation (Staatsblad) and court judgements (rechtspraak.nl), then trains logistic regression models to predict which court judgements are linked to legislative changes.
+How do judicial signals lead to changes in Dutch legislation? This project explores the relationship between judicial signals in Dutch court judgements and legislative amendments. It downloads and processes Dutch legislation (from Staatsblad) and court judgements (from rechtspraak.nl), then fits logistic regression models to estimate associations between case features and legislation linkage.
 
 ## Installation
 
@@ -21,9 +21,7 @@ Now you can start running the data pipelines!
 
 - [`polars`](https://pola.rs/) — fast dataframe processing
 - [`requests`](https://docs.python-requests.org/) — HTTP downloads
-- [`numpy`](https://numpy.org/) — numerical operations
 - [`scikit-learn`](https://scikit-learn.org/) — TF-IDF vectorization and logistic regression
-- [`nltk`](https://www.nltk.org/) — text preprocessing and stopword filtering
 
 ## Directory Structure
 
@@ -38,7 +36,8 @@ judicial_signals/
 ├── src/                                # Utility modules
 │   ├── courts.py                       # Dutch court URI → name/ECLI lookup
 │   ├── xml_helpers.py                  # XML parsing utilities for rechtspraak.nl
-│   └── combine_helpers.py              # Helpers for linking legislation to judgements
+│   ├── combine_helpers.py              # Helpers for linking legislation to judgements
+│   └── evaluation_helpers.py           # Metrics and reporting for model evaluation
 ├── 010_legislation_download.py
 ├── 011_legislation_find_ecli.py
 ├── 012_legislation_wijzig.py
@@ -107,22 +106,22 @@ Download a comparison set of court judgements that are not cited in legislation.
 Build a binary labelled dataset (linked = 1, not linked = 0) and prepare text features.
 
 | Script | Purpose |
-|--------|---------|
-| `040_combine_meta.py` | Combines linked and not linked metadata into a single binary training dataset |
-| `041_combine_fulltext.py` | Combines linked and not linked full texts into a binary training dataset |
-| `050_tfidf_preprocess.py` | Cleans and preprocesses judgement texts (lowercasing, stopword removal, etc.) |
+|--------|----------|
+| `040_combine_meta.py` | Combines linked and not linked metadata into a single binary dataset |
+| `041_combine_fulltext.py` | Combines linked and not linked full texts into a binary dataset |
+| `050_tfidf_preprocess.py` | Cleans and preprocesses judgement texts (lowercasing, punctuation removal, etc.) |
 | `051_tfidf_vectorize.py` | Fits a TF-IDF vectorizer (1000 features) and saves the document-term matrix |
 
 ### Step 5: Logistic regression models
 
-Evaluate three logistic regression classifiers.
+Fit logistic regression models to estimate associations between features and legislation linkage.
 
 | Script | Purpose |
-|--------|---------|
-| `060_logistic_meta.py` | Logistic regression on metadata features only (court, subject, year) |
-| `061_logistic_tfidf.py` | Logistic regression on TF-IDF text features only |
-| `062_logistic_combinemetatfidf.py` | Logistic regression combining metadata and TF-IDF features |
-| `070_confusion_matrix_summary.py` | Compiles confusion matrix values and evaluation metrics for all three models |
+|--------|----------|
+| `060_logistic_meta.py` | Fit logistic regression on metadata features only (court, subject, year) |
+| `061_logistic_tfidf.py` | Fit logistic regression on TF-IDF text features only |
+| `062_logistic_combinemetatfidf.py` | Fit logistic regression combining metadata and TF-IDF features |
+| `070_confusion_matrix_summary.py` | Compiles metrics and coefficients summary for all three models |
 
 ## Contact
 

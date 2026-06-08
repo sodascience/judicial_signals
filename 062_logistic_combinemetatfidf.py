@@ -1,5 +1,5 @@
 """
-Performs logistic regression to predict if judgement is linked to legislation.
+Fit logistic regression model to estimate the association between combined features and legislation linkage.
 Combines metadata variables and TF-IDF text features.
 
 Output:
