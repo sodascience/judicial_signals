@@ -23,7 +23,8 @@ FAILED_LOG = Path("logs", "020_failed_downloads.log")
 SESSION = requests.Session()
 SESSION.headers["User-Agent"] = "signal_wendy/1.0"
 
-LEGISLATION_CSV = Path("processed_data", "012_legislation_wijzig.csv") # not full text
+LEGISLATION_CSV = Path("processed_data", "011_legislation_find_ecli.csv")
+MANUAL_ECLI_LIST = Path("processed_data", "020_judgement_manual_eclis.txt")
 API_BASE = "https://data.rechtspraak.nl/uitspraken"
 MAX_DOWNLOADS = 1000
 
@@ -37,15 +38,10 @@ def download_ecli(ecli: str, output_folder: Path):
     file_path = output_folder / safe_filename
     if file_path.exists():
         return file_path
-    try:
-        resp = SESSION.get(f"{API_BASE}/content", params={"id": ecli_normalized}, timeout=30.0)
-        resp.raise_for_status()
-        file_path.write_bytes(resp.content)
-        return file_path
-    except Exception as e:
-        with open(FAILED_LOG, 'a') as f:
-            f.write(f"{ecli}: {str(e)}\n")
-        raise 
+    resp = SESSION.get(f"{API_BASE}/content", params={"id": ecli_normalized}, timeout=30.0)
+    resp.raise_for_status()
+    file_path.write_bytes(resp.content)
+    return file_path
     
 
 # step 2: main download process 
@@ -56,10 +52,11 @@ def main():
     df = pl.read_csv(LEGISLATION_CSV)
     
     eclis = set()
-    for ecli_str in df['ecli'].to_list():
+    ecli_sources = {}
+    for publication_id, ecli_str in zip(df['publication_id'].to_list(), df['ecli'].to_list()):
         if isinstance(ecli_str, str):
-            for ref in ecli_str.split(';'):
-                ref = ref.strip().rstrip('.,;:)')  # Remove trailing punctuation and colons
+            for ref in re.findall(r"ECLI:.*?(?=;ECLI:|$)", ecli_str):
+                ref = ref.strip().rstrip('.,;:)').replace(';', ':')  # Repair malformed separators
                 # Skip LJN references for now
                 if ref.startswith('LJN:'):
                     continue
@@ -68,7 +65,16 @@ def main():
                     continue
                 if ref.startswith('ECLI:'):
                     eclis.add(ref)
-    
+                    ecli_sources.setdefault(ref, set()).add(str(publication_id))
+
+    if MANUAL_ECLI_LIST.exists():
+        for line in MANUAL_ECLI_LIST.read_text().splitlines():
+            ecli = line.strip()
+            if not ecli or ecli.startswith('#'):
+                continue
+            eclis.add(ecli)
+            ecli_sources.setdefault(ecli, set()).add('manual')
+
     eclis = sorted(list(eclis)) # Remove duplicates and sort
     
     print(f"Total {len(eclis)} unique ECLI\n")
@@ -97,6 +103,12 @@ def main():
                 successful += 1
                 time.sleep(random.uniform(0.08, 0.12))
         except Exception as e:
+            stb_source = ';'.join(sorted(ecli_sources.get(ecli, {'unknown'})))
+            is_new_file = (not FAILED_LOG.exists()) or FAILED_LOG.stat().st_size == 0
+            with open(FAILED_LOG, 'a') as f:
+                if is_new_file:
+                    f.write("ecli\tstb_source\terror\n")
+                f.write(f"{ecli}\t{stb_source}\t{str(e)}\n")
             print(f"[{i}/{len(eclis)}] failed: {ecli} - {e}")
             failed += 1
             time.sleep(random.uniform(0.1, 0.2))
