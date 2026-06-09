@@ -6,6 +6,7 @@ to download full judgement texts.
 
 Output:
     raw_data/02_judgement/*.xml
+    processed_data/020_judgement_linked_eclis.csv
 """
 
 # step 0: set up libraries and directories and configure API
@@ -25,23 +26,27 @@ SESSION.headers["User-Agent"] = "signal_wendy/1.0"
 
 LEGISLATION_CSV = Path("processed_data", "011_legislation_find_ecli.csv")
 MANUAL_ECLI_LIST = Path("processed_data", "020_judgement_manual_eclis.txt")
+LINKED_ECLI_CSV = Path("processed_data", "020_judgement_linked_eclis.csv")
 API_BASE = "https://data.rechtspraak.nl/uitspraken"
 MAX_DOWNLOADS = 1000
 
 # Step 1: define downloading ecli function 
 
-def download_ecli(ecli: str, output_folder: Path):
-    """Download full XML for a single ECLI."""
-    ecli_normalized = ecli.replace(" ", "") # remove extra spaces
-    
+def download_ecli(ecli: str, output_folder: Path) -> tuple[Path, bool]:
+    """Download full XML for a single ECLI.
+
+    Returns:
+        (file_path, downloaded_now)
+    """
+    ecli_normalized = ecli.replace(" ", "")
     safe_filename = ecli_normalized.replace(':', '_') + '.xml'
     file_path = output_folder / safe_filename
     if file_path.exists():
-        return file_path
+        return file_path, False
     resp = SESSION.get(f"{API_BASE}/content", params={"id": ecli_normalized}, timeout=30.0)
     resp.raise_for_status()
     file_path.write_bytes(resp.content)
-    return file_path
+    return file_path, True
     
 
 # step 2: main download process 
@@ -57,9 +62,6 @@ def main():
         if isinstance(ecli_str, str):
             for ref in re.findall(r"ECLI:.*?(?=;ECLI:|$)", ecli_str):
                 ref = ref.strip().rstrip('.,;:)').replace(';', ':')  # Repair malformed separators
-                # Skip LJN references for now
-                if ref.startswith('LJN:'):
-                    continue
                 # Skip non-Dutch courts (CE, EU)
                 if ref.startswith(('ECLI:CE:', 'ECLI:EU:')):
                     continue
@@ -87,20 +89,19 @@ def main():
     
     successful = 0
     failed = 0
+    available_eclis = set()
     
     for i, ecli in enumerate(eclis, 1):
-        # Normalize ECLI by removing spaces
-        ecli_normalized = ecli.replace(" ", "")
-        file_path = OUTPUT_DIR / (ecli_normalized.replace(':', '_') + '.xml')
-        
         try:
-            if file_path.exists():
+            _, downloaded_now = download_ecli(ecli, OUTPUT_DIR)
+            if not downloaded_now:
                 print(f"[{i}/{len(eclis)}] already exists: {ecli}")
+                available_eclis.add(ecli)
                 time.sleep(random.uniform(0.08, 0.12))
             else:
-                download_ecli(ecli, OUTPUT_DIR)
                 print(f"[{i}/{len(eclis)}] saved: {ecli}")
                 successful += 1
+                available_eclis.add(ecli)
                 time.sleep(random.uniform(0.08, 0.12))
         except Exception as e:
             stb_source = ';'.join(sorted(ecli_sources.get(ecli, {'unknown'})))
@@ -112,9 +113,13 @@ def main():
             print(f"[{i}/{len(eclis)}] failed: {ecli} - {e}")
             failed += 1
             time.sleep(random.uniform(0.1, 0.2))
+
+    LINKED_ECLI_CSV.parent.mkdir(parents=True, exist_ok=True)
+    pl.DataFrame({"ecli": sorted(available_eclis)}).write_csv(LINKED_ECLI_CSV)
     
     print("\nDone.")
     print(f"Successful: {successful}, Failed: {failed}")
+    print(f"Saved {len(available_eclis)} ECLI with available XML to {LINKED_ECLI_CSV}")
     print(f"Output: {OUTPUT_DIR}")
     if failed:
         print(f"Failed log: {FAILED_LOG}")
