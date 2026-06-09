@@ -10,6 +10,8 @@ Output:
     processed_data/022_judgement_linked_fulltext.csv
 """
 
+# step 0: import libraries and set up directories
+
 import polars as pl
 from pathlib import Path
 from src.xml_helpers import extract_rdf_metadata, extract_inhoudsindicatie, extract_uitspraak
@@ -20,8 +22,7 @@ OUTPUT_CSV = Path("processed_data", "022_judgement_linked_fulltext.csv")
 
 
 def main():
-    print(f"Extracting text sections from judgement XML files...")
-    
+    print(f"Extracting judgement fulltext from {INPUT_CSV}...")
     if not INPUT_CSV.exists():
         print(f"ERROR: {INPUT_CSV} not found. Run 021_judgement_linked_meta.py first.")
         return
@@ -72,7 +73,7 @@ def main():
     
     OUTPUT_CSV.parent.mkdir(parents=True, exist_ok=True)
     df.write_csv(OUTPUT_CSV)
-    print(f"✓ Saved {len(df)} judgements with text sections to {OUTPUT_CSV}")
+    print(f"✓ Saved {len(df)} judgements to {OUTPUT_CSV}")
 
 
 if __name__ == "__main__":
