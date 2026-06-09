@@ -53,6 +53,7 @@ def find_ecli(root: ET.Element) -> str:
     for ecli in ecli_matches:
         ecli = ecli.upper() #uppercase
         ecli = re.sub(r"\s+", ":", ecli) #remove whitespace with column
+        ecli = ecli.replace(";", ":") #repair malformed separators
         ecli = re.sub(r"(\d{4})-([A-Z0-9])", r"\1:\2", ecli) #replace hyphen 
         ecli = re.sub(r":+", ":", ecli) #remove duplicate
         normalized.add(ecli)
