@@ -40,8 +40,6 @@ judicial_signals/
 │   └── evaluation_helpers.py           # Metrics and reporting for model evaluation
 ├── 010_legislation_download.py
 ├── 011_legislation_find_ecli.py
-├── 012_legislation_wijzig.py
-├── 013_legislation_fulltext.py
 ├── 020_judgement_linked_download.py
 ├── 021_judgement_linked_meta.py
 ├── 022_judgement_linked_fulltext.py
@@ -75,8 +73,6 @@ Download and process Dutch Staatsblad (Officiële bekendmakingen) legislation XM
 |--------|---------|
 | `010_legislation_download.py` | Downloads legislation XML files from officielebekendmakingen.nl |
 | `011_legislation_find_ecli.py` | Finds and saves ECLI court case reference numbers from legislation XMLs |
-| `012_legislation_wijzig.py` | Extracts `wijzig=goed` entries from legislation XML |
-| `013_legislation_fulltext.py` | Extracts full text from legislation XML |
 
 ### Step 2: Court judgements (linked)
 
