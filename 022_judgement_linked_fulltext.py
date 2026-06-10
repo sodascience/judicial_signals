@@ -28,7 +28,7 @@ def main():
         return
     
     df = pl.read_csv(INPUT_CSV)
-    print(f"Loaded {len(df)} judgements from {INPUT_CSV}")
+    print(f"Loaded {len(df)} linked ECLI rows")
     
     # Extract three separate text columns
     rdf_list = []
@@ -55,9 +55,6 @@ def main():
             rdf_list.append(rdf or "")
             inhoud_list.append(inhoud or "")
             uitspraak_list.append(uitspraak or "")
-            
-            if i % 10 == 0:
-                print(f"[{i}/{len(df)}] Processed {ecli}")
         else:
             print(f"Warning: XML not found for {ecli}")
             rdf_list.append("")
