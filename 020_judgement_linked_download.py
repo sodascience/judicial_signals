@@ -11,7 +11,7 @@ Output:
 
 # step 0: set up libraries and directories and configure API
 
-import time, random, re
+import time, random, re, unicodedata
 from pathlib import Path
 import requests, xml.etree.ElementTree as ET
 import polars as pl
@@ -38,7 +38,7 @@ def download_ecli(ecli: str, output_folder: Path) -> tuple[Path, bool]:
     Returns:
         (file_path, downloaded_now)
     """
-    ecli_normalized = ecli.replace(" ", "")
+    ecli_normalized = ''.join(ch for ch in ecli if unicodedata.category(ch)[0] != 'C').replace(" ", "")
     safe_filename = ecli_normalized.replace(':', '_') + '.xml'
     file_path = output_folder / safe_filename
     if file_path.exists():
