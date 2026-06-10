@@ -36,14 +36,13 @@ def main():
     JUDGEMENTS_DIR = judgements_dir_path(seed)
     INPUT_CSV      = input_csv_path(seed)
     OUTPUT_CSV     = output_csv_path(seed)
-    print(f"Extracting text sections from judgement XML files...")
     
     if not INPUT_CSV.exists():
         print(f"ERROR: {INPUT_CSV} not found. Run 033_judgement_notlinked_meta.py first.")
         return
     
     df = pl.read_csv(INPUT_CSV)
-    print(f"Loaded {len(df)} judgements from {INPUT_CSV}")
+    print(f"Sample: {len(df)} judgements from {INPUT_CSV}")
     
     # Extract three separate text columns
     rdf_list = []
@@ -70,9 +69,6 @@ def main():
             rdf_list.append(rdf or "")
             inhoud_list.append(inhoud or "")
             uitspraak_list.append(uitspraak or "")
-            
-            if i % 10 == 0:
-                print(f"[{i}/{len(df)}] Processed {ecli}")
         else:
             print(f"Warning: XML not found for {ecli}")
             rdf_list.append("")
@@ -88,7 +84,7 @@ def main():
     
     OUTPUT_CSV.parent.mkdir(parents=True, exist_ok=True)
     df.write_csv(OUTPUT_CSV)
-    print(f"✓ Saved {len(df)} judgements with text sections to {OUTPUT_CSV}")
+    print(f"✓ Saved {len(df)} judgements to {OUTPUT_CSV}")
 
 
 if __name__ == "__main__":
