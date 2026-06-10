@@ -29,7 +29,7 @@ from pathlib import Path
 import requests
 
 ECLI_LIST    = Path("processed_data/030_judgement_notlinked_all_eclis.txt")
-SAMPLE_SIZE  = 500
+SAMPLE_SIZE  = 309
 DEFAULT_SEED = 42
 
 API_BASE = "https://data.rechtspraak.nl/uitspraken"
