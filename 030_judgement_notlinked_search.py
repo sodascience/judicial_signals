@@ -1,7 +1,7 @@
 """
 Search rechtspraak.nl API for court judgement ECLIs.
 
-Searches selected courts over a set date range and saves
+Searches mapped Dutch courts over a set date range and saves
 all found ECLIs to a text file (one per line), skipping duplicates.
 
 Output:
@@ -10,7 +10,7 @@ Output:
 
 # step 0: set up libraries and directories
 
-import sys, time
+import time
 from pathlib import Path
 import requests, xml.etree.ElementTree as ET
 from src.courts import COURTS
@@ -39,10 +39,7 @@ def search_params(court_uri, start=0):
 
 def search_and_save_eclis():
     """Search target courts's judgement and save ECLIs to TXT file."""
-    target_courts = {
-        uri: info for uri, info in COURTS.items()
-        if info['code'] in ['HR', 'RVS', 'CRVB', 'CBB']
-    }
+    target_courts = COURTS
     
     # Load existing ECLIs to avoid duplicates # check for duplicates ! 
     existing = set()
@@ -69,7 +66,7 @@ def search_and_save_eclis():
             
             # Extract and save new ECLIs
             new = [e.findtext('atom:id', namespaces=NS) or e.findtext('id') for e in entries]
-            new = [e.strip() for e in new if e and f":NL:{info['code']}:" in e and e.strip() not in existing]
+            new = [e.strip() for e in new if e and e.strip().startswith("ECLI:NL:") and e.strip() not in existing]
             if new:
                 with open(ECLI_LIST, 'a') as f:
                     f.write('\n'.join(new) + '\n')
