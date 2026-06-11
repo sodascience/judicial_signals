@@ -35,14 +35,15 @@ OUTPUT_CSV = Path("processed_data", f"050_tfidf_preprocessed_{DEFAULT_SEED}.csv"
 
 # Legal stopwords
 legal_stopwords = {
-    # Courts/institutions
-    "rechtbank", "hof", "instantie",
+    # Courts/institutions/judges
+    "rechtbank", "hof", "instantie", "rechter", "raadsheer","enkelvoudig","voorzieningenrechter", "kantonrechter",
     # Procedure
-    "procedure", "zaak", "vonnis", "uitspraak", "artikel",
+    "procedure", "zaak", "vonnis", "uitspraak", "artikel", "zaaknummer",
     # months
     "januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december",
+    # Procedural parties
+    "verweerder", "gedaagde", "verzoeker", "verzoekster" "appellant", "appellante", "geïntimeerde", "eiser", "eiseres", "eisers"
 }
-# These stopwords are domain-specific and complementary to TF-IDF filtering.
 
 def clean_text(text: str) -> str:
     words = text.split()
@@ -63,11 +64,16 @@ def clean_text(text: str) -> str:
     return ' '.join(filtered)
 
 
+def normalize_text(text: str) -> str:
+    text = text.lower()
+    text = ''.join(ch if (ch.isalpha() or ch.isspace()) else ' ' for ch in text)
+    return re.sub(r'\s+', ' ', text).strip()
+
+
 def main():
     df = pl.read_csv(INPUT_CSV)
-    
-    texts = [text.lower() if isinstance(text, str) else '' for text in df['uitspraak']] # lowercase 
-    texts = [re.sub(r'\s+', ' ', re.sub(r'[^a-z\s]', ' ', text)).strip() for text in texts] # puntualization
+
+    texts = [normalize_text(text) if isinstance(text, str) else '' for text in df['uitspraak']]
     cleaned = [clean_text(text) for text in texts] # above function
     
     output_df = df.select(['ecli', 'linked_to_legislation']).with_columns(
