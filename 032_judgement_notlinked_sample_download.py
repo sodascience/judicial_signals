@@ -27,6 +27,7 @@ from collections import defaultdict
 from pathlib import Path
 
 import requests
+from src.courts import COURTS
 
 ECLI_LIST    = Path("processed_data/030_judgement_notlinked_all_eclis.txt")
 SAMPLE_SIZE  = 309
@@ -35,6 +36,8 @@ DEFAULT_SEED = 42
 API_BASE = "https://data.rechtspraak.nl/uitspraken"
 SESSION = requests.Session()
 SESSION.headers["User-Agent"] = "signal_wendy/1.0"
+
+CODE_TO_TYPE = {info["code"]: info.get("type", "UNKNOWN") for info in COURTS.values()}
 
 # step 1: sampling
 
@@ -47,25 +50,30 @@ def download_dir_path(seed):
 def failed_log_path(seed):
     return Path("logs", f"032_failed_downloads_{seed}.log")
 
+
+def ecli_to_court_type(ecli):
+    parts = ecli.split(":")
+    code = parts[2] if len(parts) == 5 else "UNKNOWN"
+    return CODE_TO_TYPE.get(code, "UNKNOWN")
+
 def stratified_sample(all_eclis, n):
     """
-    Pick n cases from the full list, keeping the same court proportions
+    Pick n cases from the full list, keeping the same court type proportions
     as in the original list.
     """
-    # Group cases by court (the 3rd part of an ECLI)
-    by_court = defaultdict(list)
+    # Group cases by court type
+    by_court_type = defaultdict(list)
     for ecli in all_eclis:
-        parts = ecli.split(":")
-        court = parts[2] if len(parts) == 5 else "UNKNOWN"
-        by_court[court].append(ecli)
+        court_type = ecli_to_court_type(ecli)
+        by_court_type[court_type].append(ecli)
 
     sample = []
 
-    # Draw from each court proportionally
-    for court, court_eclis in by_court.items():
-        court_quota = round(n * len(court_eclis) / len(all_eclis))
-        court_quota = min(court_quota, len(court_eclis))
-        sample.extend(random.sample(court_eclis, court_quota))
+    # Draw from each court type proportionally
+    for court_type, court_type_eclis in by_court_type.items():
+        court_type_quota = round(n * len(court_type_eclis) / len(all_eclis))
+        court_type_quota = min(court_type_quota, len(court_type_eclis))
+        sample.extend(random.sample(court_type_eclis, court_type_quota))
 
     # Top up or trim to reach exactly n
     if len(sample) < n:
@@ -98,16 +106,15 @@ def sample_and_save(seed=DEFAULT_SEED):
     random.seed(seed)
 
     sample = stratified_sample(all_eclis, SAMPLE_SIZE)
-    print(f"Sample:    {len(sample)} cases (proportional to court distribution)")
+    print(f"Sample:    {len(sample)} cases (proportional to court type distribution)")
     print(f"Seed:      {seed}")
 
-    # Show how many cases per court ended up in the sample
-    by_court = defaultdict(int)
+    # Show how many cases per court type ended up in the sample
+    by_court_type = defaultdict(int)
     for ecli in sample:
-        parts = ecli.split(":")
-        by_court[parts[2] if len(parts) == 5 else "UNKNOWN"] += 1
-    for court, count in sorted(by_court.items()):
-        print(f"  {court}: {count}")
+        by_court_type[ecli_to_court_type(ecli)] += 1
+    for court_type, count in sorted(by_court_type.items()):
+        print(f"  {court_type}: {count}")
 
     # Save to file
     sample_list.parent.mkdir(parents=True, exist_ok=True)

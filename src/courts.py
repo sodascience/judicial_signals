@@ -1,81 +1,121 @@
 """
 Court mappings for Rechtspraak.nl
+Maps court URIs to court information (name, code, type)
+Source: https://data.rechtspraak.nl/Waardelijst/Instanties
 
-Maps court URIs to court information (name, code).
-Source: waardenlijsten.md (official courts) + ECLI code analysis
+Instanties excluded:
+- EndDate <= 2012-12-31 
+- Parket bij de Hoge Raad (Advocate General issuing advisory opinions)
 """
 
 COURTS = {
+
+    # Hoge Raad 
     "http://standaarden.overheid.nl/owms/terms/Hoge_Raad_der_Nederlanden": {
         "name": "Hoge Raad",
-        "code": "HR"
+        "code": "HR",
+        "type": "TypeHr",
     },
+
+    # Bijzondere hoogste bestuursrechters 
     "http://standaarden.overheid.nl/owms/terms/Raad_van_State": {
         "name": "Raad van State",
-        "code": "RVS"
+        "code": "RVS",
+        "type": "TypeRvS",
     },
     "http://standaarden.overheid.nl/owms/terms/Centrale_Raad_van_Beroep": {
         "name": "Centrale Raad van Beroep",
-        "code": "CRVB"
+        "code": "CRVB",
+        "type": "TypeCRvB",
     },
     "http://standaarden.overheid.nl/owms/terms/College_van_Beroep_voor_het_bedrijfsleven": {
         "name": "College van Beroep voor het bedrijfsleven",
-        "code": "CBB"
+        "code": "CBB",
+        "type": "TypeCBB",
     },
+
+    # Gerechtshoven (active >2013)
     "http://standaarden.overheid.nl/owms/terms/Gerechtshof_Amsterdam": {
         "name": "Gerechtshof Amsterdam",
-        "code": "GHAMS"
+        "code": "GHAMS",
+        "type": "Gerechtshof",
     },
     "http://standaarden.overheid.nl/owms/terms/Gerechtshof_Arnhem-Leeuwarden": {
         "name": "Gerechtshof Arnhem-Leeuwarden",
-        "code": "GHARL"
+        "code": "GHARL",
+        "type": "Gerechtshof",
     },
     "http://standaarden.overheid.nl/owms/terms/Gerechtshof_Den_Haag": {
         "name": "Gerechtshof Den Haag",
-        "code": "GHDHA"
+        "code": "GHDHA",
+        "type": "Gerechtshof",
     },
+    "http://standaarden.overheid.nl/owms/terms/Gerechtshof_'s-Hertogenbosch": {
+        "name": "Gerechtshof 's-Hertogenbosch",
+        "code": "GHSHE",
+        "type": "Gerechtshof",
+    },
+
+    # Rechtbanken (active 2013+)       
     "http://standaarden.overheid.nl/owms/terms/Rechtbank_Amsterdam": {
         "name": "Rechtbank Amsterdam",
-        "code": "RBAMS"
-    },
-    "http://standaarden.overheid.nl/owms/terms/Rechtbank_Arnhem": {
-        "name": "Rechtbank Arnhem",
-        "code": "RBARN"
+        "code": "RBAMS",
+        "type": "Rechtbank",
     },
     "http://standaarden.overheid.nl/owms/terms/Rechtbank_Den_Haag": {
         "name": "Rechtbank Den Haag",
-        "code": "RBDHA"
+        "code": "RBDHA",
+        "type": "Rechtbank",
     },
     "http://standaarden.overheid.nl/owms/terms/Rechtbank_Gelderland": {
         "name": "Rechtbank Gelderland",
-        "code": "RBGEL"
+        "code": "RBGEL",
+        "type": "Rechtbank",
+    },
+    "http://standaarden.overheid.nl/owms/terms/Rechtbank_Limburg": {
+        "name": "Rechtbank Limburg",
+        "code": "RBLIM",
+        "type": "Rechtbank",
     },
     "http://standaarden.overheid.nl/owms/terms/Rechtbank_Midden-Nederland": {
         "name": "Rechtbank Midden-Nederland",
-        "code": "RBMNE"
+        "code": "RBMNE",
+        "type": "Rechtbank",
     },
     "http://standaarden.overheid.nl/owms/terms/Rechtbank_Noord-Holland": {
         "name": "Rechtbank Noord-Holland",
-        "code": "RBNHO"
+        "code": "RBNHO",
+        "type": "Rechtbank",
     },
     "http://standaarden.overheid.nl/owms/terms/Rechtbank_Noord-Nederland": {
         "name": "Rechtbank Noord-Nederland",
-        "code": "RBNNE"
+        "code": "RBNNE",
+        "type": "Rechtbank",
     },
     "http://standaarden.overheid.nl/owms/terms/Rechtbank_Oost-Brabant": {
         "name": "Rechtbank Oost-Brabant",
-        "code": "RBOBR"
+        "code": "RBOBR",
+        "type": "Rechtbank",
+    },
+    "http://standaarden.overheid.nl/owms/terms/Rechtbank_Overijssel": {
+        "name": "Rechtbank Overijssel",
+        "code": "RBOVE",
+        "type": "Rechtbank",
     },
     "http://standaarden.overheid.nl/owms/terms/Rechtbank_Rotterdam": {
         "name": "Rechtbank Rotterdam",
-        "code": "RBROT"
+        "code": "RBROT",
+        "type": "Rechtbank",
     },
-    "http://standaarden.overheid.nl/owms/terms/Rechtbank_Zwolle": {
-        "name": "Rechtbank Zwolle",
-        "code": "RBZWB"
+    "http://standaarden.overheid.nl/owms/terms/Rechtbank_Zeeland-West-Brabant": {
+        "name": "Rechtbank Zeeland-West-Brabant",
+        "code": "RBZWB",
+        "type": "Rechtbank",
     },
-    "http://standaarden.overheid.nl/owms/terms/Bijzondere_Raad_van_Cassatie": {
-        "name": "Bijzondere Raad van Cassatie",
-        "code": "PHR"
+    # Active Jan-March 2013 only; merged into RBGEL and RBOVE
+    "http://standaarden.overheid.nl/owms/terms/Rechtbank_Oost-Nederland": {
+        "name": "Rechtbank Oost-Nederland",
+        "code": "RBONE",
+        "type": "Rechtbank",
     },
 }
