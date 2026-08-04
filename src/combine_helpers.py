@@ -87,17 +87,3 @@ def create_binary_training_dataset(linked_df: pl.DataFrame,
     
     return full_dataset
 
-# These were the old 040, 041 files for only linked csv (both meta and fulldata); i for now do not need them 
-
-# def combine_linked_meta(legislation_csv_path, judgement_meta_csv_path):
-#     """Combine legislation with linked judgement metadata."""
-#     leg_df = pl.read_csv(legislation_csv_path)
-#     judge_meta_df = pl.read_csv(judgement_meta_csv_path)
-#     return create_legislation_judgement_pairs(leg_df, judge_meta_df, include_fulltext=False)
-
-
-# def combine_linked_fulltext(legislation_csv_path, judgement_fulltext_csv_path):
-#     """Combine legislation with linked judgement fulltext."""
-#     leg_df = pl.read_csv(legislation_csv_path)
-#     judge_fulltext_df = pl.read_csv(judgement_fulltext_csv_path)
-#     return create_legislation_judgement_pairs(leg_df, judge_fulltext_df, include_fulltext=True)
