@@ -26,11 +26,12 @@ import time
 from collections import defaultdict
 from pathlib import Path
 
+import polars as pl
 import requests
 from src.courts import COURTS
 
 ECLI_LIST    = Path("processed_data/030_judgement_not_cited_all_eclis.txt")
-SAMPLE_SIZE  = 309
+CITED_META   = Path("processed_data/021_judgement_cited_meta.csv")
 DEFAULT_SEED = 42
 
 API_BASE = "https://data.rechtspraak.nl/uitspraken"
@@ -39,87 +40,84 @@ SESSION.headers["User-Agent"] = "signal_wendy/1.0"
 
 CODE_TO_TYPE = {info["code"]: info.get("type", "UNKNOWN") for info in COURTS.values()}
 
-# step 1: sampling
+# sampling
 
-def sample_list_path(seed):
-    return Path("processed_data", f"032_judgement_not_cited_sample_{seed}.txt")
-
-def download_dir_path(seed):
-    return Path("raw_data", "03_judgement", f"sample_{seed}")
-
-def failed_log_path(seed):
-    return Path("logs", f"032_failed_downloads_{seed}.log")
-
-
-def ecli_to_court_type(ecli):
+def court_type(ecli):
+    """Get court type from ECLI."""
     parts = ecli.split(":")
-    code = parts[2] if len(parts) == 5 else "UNKNOWN"
-    return CODE_TO_TYPE.get(code, "UNKNOWN")
+    if len(parts) != 5:
+        return "UNKNOWN"
+    return CODE_TO_TYPE.get(parts[2], "UNKNOWN")
 
-def stratified_sample(all_eclis, n):
-    """
-    Pick n cases from the full list, keeping the same court type proportions
-    as in the original list.
-    """
-    # Group cases by court type
-    by_court_type = defaultdict(list)
+def stratified_sample(all_eclis, target_quotas):
+    """Draw stratified sample by court type."""
+    by_type = defaultdict(list)
     for ecli in all_eclis:
-        court_type = ecli_to_court_type(ecli)
-        by_court_type[court_type].append(ecli)
+        by_type[court_type(ecli)].append(ecli)
 
     sample = []
-
-    # Draw from each court type proportionally
-    for court_type, court_type_eclis in by_court_type.items():
-        court_type_quota = round(n * len(court_type_eclis) / len(all_eclis))
-        court_type_quota = min(court_type_quota, len(court_type_eclis))
-        sample.extend(random.sample(court_type_eclis, court_type_quota))
-
-    # Top up or trim to reach exactly n
-    if len(sample) < n:
-        leftover = [e for e in all_eclis if e not in set(sample)]
-        sample.extend(random.sample(leftover, min(n - len(sample), len(leftover))))
-    elif len(sample) > n:
-        sample = random.sample(sample, n)
-
+    for type_name, quota in target_quotas.items():
+        available = by_type.get(type_name, [])
+        sample.extend(random.sample(available, min(quota, len(available))))
     return sample
 
 
 def sample_and_save(seed=DEFAULT_SEED):
-    """Draw a stratified sample and save it. Warns if a sample already exists."""
-    sample_list = sample_list_path(seed)
-    download_dir = download_dir_path(seed)
+    """Draw a stratified sample and save it."""
+    sample_file = Path("processed_data", f"032_judgement_not_cited_sample_{seed}.txt")
+    download_dir = Path("raw_data", "03_judgement", f"sample_{seed}")
 
     if not ECLI_LIST.exists():
         print(f"Error: {ECLI_LIST} not found. Run 030_judgement_not_cited_search.py first.")
         return
 
-    if sample_list.exists():
-        print(f"Warning: {sample_list} already exists and will be overwritten.")
+    if not CITED_META.exists():
+        print(f"Error: {CITED_META} not found. Run 021_judgement_cited_meta.py first.")
+        return
+
+    if sample_file.exists():
+        print(f"Warning: {sample_file} already exists and will be overwritten.")
         print(f"Warning: previously downloaded XMLs in {download_dir} will not be re-downloaded.")
         print()
 
-    # Load all ECLIs and draw the sample
+    # Load all ECLIs
     all_eclis = [line for line in ECLI_LIST.read_text().splitlines() if line]
-    print(f"Full list: {len(all_eclis)} cases")
+    print(f"Full population: {len(all_eclis)} cases")
+
+    # Get cited court type distribution to use as target proportions
+    cited_df = pl.read_csv(CITED_META)
+    name_to_type = {info["name"]: info.get("type", "UNKNOWN") for info in COURTS.values()}
+    cited_df = cited_df.with_columns(
+        pl.col("creator").replace(name_to_type).fill_null("UNKNOWN").alias("court_type")
+    )
+    cited_dist = cited_df.group_by("court_type").agg(pl.len().alias("count"))
+    
+    # Build target quotas: sample exactly the same count per court type as in cited
+    # Exclude UNKNOWN courts
+    target_quotas = {}
+    for row in cited_dist.iter_rows(named=True):
+        ct = row["court_type"]
+        count = row["count"]
+        if ct != "UNKNOWN":
+            target_quotas[ct] = count
 
     random.seed(seed)
 
-    sample = stratified_sample(all_eclis, SAMPLE_SIZE)
-    print(f"Sample:    {len(sample)} cases (proportional to court type distribution)")
+    sample = stratified_sample(all_eclis, target_quotas)
+    print(f"Sample:    {len(sample)} cases (exact court type distribution from cited)")
     print(f"Seed:      {seed}")
 
     # Show how many cases per court type ended up in the sample
-    by_court_type = defaultdict(int)
+    by_type = defaultdict(int)
     for ecli in sample:
-        by_court_type[ecli_to_court_type(ecli)] += 1
-    for court_type, count in sorted(by_court_type.items()):
-        print(f"  {court_type}: {count}")
+        by_type[court_type(ecli)] += 1
+    for type_name, count in sorted(by_type.items()):
+        print(f"  {type_name}: {count}")
 
     # Save to file
-    sample_list.parent.mkdir(parents=True, exist_ok=True)
-    sample_list.write_text("\n".join(sample) + "\n")
-    print(f"\nSaved sample to {sample_list}")
+    sample_file.parent.mkdir(parents=True, exist_ok=True)
+    sample_file.write_text("\n".join(sample) + "\n")
+    print(f"\nSaved sample to {sample_file}")
     print(f"XMLs will be downloaded to {download_dir}")
 
 
@@ -127,15 +125,15 @@ def sample_and_save(seed=DEFAULT_SEED):
 
 def download(seed=DEFAULT_SEED):
     """Download XMLs for the sample, skipping already downloaded files."""
-    sample_list = sample_list_path(seed)
-    download_dir = download_dir_path(seed)
-    failed_log = failed_log_path(seed)
+    sample_file = Path("processed_data", f"032_judgement_not_cited_sample_{seed}.txt")
+    download_dir = Path("raw_data", "03_judgement", f"sample_{seed}")
+    failed_log = Path("logs", f"032_failed_downloads_{seed}.log")
 
-    if not sample_list.exists():
-        print(f"Error: {sample_list} not found. Run the 'sample' step first.")
+    if not sample_file.exists():
+        print(f"Error: {sample_file} not found. Run the 'sample' step first.")
         return
 
-    eclis = [line for line in sample_list.read_text().splitlines() if line]
+    eclis = [line for line in sample_file.read_text().splitlines() if line]
 
     print(f"Downloading to {download_dir}")
     print(f"Seed: {seed}")

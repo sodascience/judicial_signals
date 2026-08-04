@@ -18,10 +18,8 @@ Output:
 from pathlib import Path
 from collections import defaultdict
 import polars as pl
-from src.courts import COURTS
+from src.courts import court_type
 
-CODE_TO_TYPE = {info["code"]: info.get("type", "UNKNOWN") for info in COURTS.values()}
-NAME_TO_TYPE = {info["name"]: info.get("type", "UNKNOWN") for info in COURTS.values()}
 ECLI_TXT     = Path("processed_data/030_judgement_not_cited_all_eclis.txt")
 DEFAULT_SEED = 42
 
@@ -46,7 +44,7 @@ def main():
         parts = ecli.strip().split(":")
         if len(parts) == 5:
             court_code = parts[2]
-            full_counts[CODE_TO_TYPE.get(court_code, "UNKNOWN")] += 1
+            full_counts[court_type("code").get(court_code, "UNKNOWN")] += 1
 
     df_full = pl.DataFrame([
         {"court_type": court_type, "n_full": n}
@@ -62,7 +60,7 @@ def main():
     df_sample = (
         pl.read_csv(SAMPLE_CSV)
         .with_columns(
-            pl.col("creator").replace(NAME_TO_TYPE).fill_null("UNKNOWN").alias("court_type")
+            pl.col("creator").replace(court_type("name")).fill_null("UNKNOWN").alias("court_type")
         )
         .group_by("court_type")
         .agg(pl.len().alias("n_sample"))

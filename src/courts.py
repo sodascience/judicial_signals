@@ -14,7 +14,7 @@ COURTS = {
     "http://standaarden.overheid.nl/owms/terms/Hoge_Raad_der_Nederlanden": {
         "name": "Hoge Raad",
         "code": "HR",
-        "type": "TypeHr",
+        "type": "TypeHR",
     },
 
     # Bijzondere hoogste bestuursrechters 
@@ -118,4 +118,41 @@ COURTS = {
         "code": "RBONE",
         "type": "Rechtbank",
     },
+    
+    # Legacy/merged courts
+    "http://standaarden.overheid.nl/owms/terms/Gerechtshof_Arnhem": {
+        "name": "Gerechtshof Arnhem",
+        "code": "GHARN",
+        "type": "Gerechtshof",
+    },
+    "http://standaarden.overheid.nl/owms/terms/Gerechtshof_s-Gravenhage": {
+        "name": "Gerechtshof 's-Gravenhage",
+        "code": "GHSGR",
+        "type": "Gerechtshof",
+    },
+    "http://standaarden.overheid.nl/owms/terms/Rechtbank_Arnhem": {
+        "name": "Rechtbank Arnhem",
+        "code": "RBARN",
+        "type": "Rechtbank",
+    },
+    "http://standaarden.overheid.nl/owms/terms/Rechtbank_Breda": {
+        "name": "Rechtbank Breda",
+        "code": "RBBRE",
+        "type": "Rechtbank",
+    },
+    "http://standaarden.overheid.nl/owms/terms/Parket_bij_de_Hoge_Raad": {
+        "name": "Parket bij de Hoge Raad",
+        "code": "PAHR",
+        "type": "TypeHR",
+    },
 }
+
+
+# Helper functions
+
+def court_type(by="code"):
+    """Map court code or name to court type."""
+    if by == "code":
+        return {info["code"]: info.get("type", "UNKNOWN") for info in COURTS.values()}
+    return {info["name"]: info.get("type", "UNKNOWN") for info in COURTS.values()}
+
