@@ -16,8 +16,8 @@ from src.combine_helpers import create_binary_training_dataset
 
 DEFAULT_SEED = 42
 
-JUDGEMENT_FULLTEXT_CSV = Path("processed_data", "022_judgement_linked_fulltext.csv")
-JUDGEMENT_NOTLINKED_FULLTEXT_CSV = Path("processed_data", f"034_judgement_notlinked_fulltext_{DEFAULT_SEED}.csv")
+JUDGEMENT_FULLTEXT_CSV = Path("processed_data", "022_judgement_cited_fulltext.csv")
+JUDGEMENT_NOT_CITED_FULLTEXT_CSV = Path("processed_data", f"034_judgement_not_cited_fulltext_{DEFAULT_SEED}.csv")
 OUTPUT_FULL_TRAINING_CSV_TEXT = Path("processed_data", f"041_combine_fulltext_{DEFAULT_SEED}.csv")
 
 
@@ -27,16 +27,16 @@ def main():
     print("Creating binary training dataset (with fulltext)...\n")
     
     # Read judgment data with fulltext
-    judge_linked_fulltext = pl.read_csv(JUDGEMENT_FULLTEXT_CSV)
-    judge_all_fulltext = pl.read_csv(JUDGEMENT_NOTLINKED_FULLTEXT_CSV)
-    
+    judge_cited_fulltext = pl.read_csv(JUDGEMENT_FULLTEXT_CSV)
+    judge_all_fulltext = pl.read_csv(JUDGEMENT_NOT_CITED_FULLTEXT_CSV)
+
     # Create binary dataset with fulltext
-    full_dataset = create_binary_training_dataset(judge_linked_fulltext, judge_all_fulltext)
+    full_dataset = create_binary_training_dataset(judge_cited_fulltext, judge_all_fulltext)
     full_dataset.write_csv(OUTPUT_FULL_TRAINING_CSV_TEXT)
 
     print(f"✓ Created full training dataset with fulltext: {len(full_dataset)} judgments")
-    print(f"  - Linked to legislation (02): {(full_dataset['linked_to_legislation'] == 1).sum()}")
-    print(f"  - Not linked (03): {(full_dataset['linked_to_legislation'] == 0).sum()}")
+    print(f"  - Cited (legislative uptake): {(full_dataset['legislative_uptake'] == 1).sum()}")
+    print(f"  - Not cited: {(full_dataset['legislative_uptake'] == 0).sum()}")
     print(f"✓ Saved to {OUTPUT_FULL_TRAINING_CSV_TEXT}\n")
 
 

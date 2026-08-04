@@ -5,11 +5,11 @@ Shows how many cases each court contributed to the full population (from 030)
 and to the sample (from 033), as counts and percentages by court type.
 
 Input:
-- processed_data/030_judgement_notlinked_all_eclis.txt    → full list of ~136K case IDs
-- processed_data/033_judgement_notlinked_meta_<seed>.csv  → metadata for the sampled cases
+- processed_data/030_judgement_not_cited_all_eclis.txt    → full list of ~136K case IDs
+- processed_data/033_judgement_not_cited_meta_<seed>.csv  → metadata for the sampled cases
 
 Output:
-- processed_data/035_judgement_notlinked_statistics_<seed>.csv
+- processed_data/035_judgement_not_cited_statistics_<seed>.csv
 - Columns: court_type, n_full, n_sample, pct_full, pct_sample
 """
 
@@ -22,16 +22,16 @@ from src.courts import COURTS
 
 CODE_TO_TYPE = {info["code"]: info.get("type", "UNKNOWN") for info in COURTS.values()}
 NAME_TO_TYPE = {info["name"]: info.get("type", "UNKNOWN") for info in COURTS.values()}
-ECLI_TXT     = Path("processed_data/030_judgement_notlinked_all_eclis.txt")
+ECLI_TXT     = Path("processed_data/030_judgement_not_cited_all_eclis.txt")
 DEFAULT_SEED = 42
 
 
 def sample_csv_path(seed: int) -> Path:
-    return Path("processed_data", f"033_judgement_notlinked_meta_{seed}.csv")
+    return Path("processed_data", f"033_judgement_not_cited_meta_{seed}.csv")
 
 
 def output_csv_path(seed: int) -> Path:
-    return Path("processed_data", f"035_judgement_notlinked_statistics_{seed}.csv")
+    return Path("processed_data", f"035_judgement_not_cited_statistics_{seed}.csv")
 
 
 def main():
@@ -56,7 +56,7 @@ def main():
     # Step 2: Count sample by court
 
     if not SAMPLE_CSV.exists():
-        print(f"Error: {SAMPLE_CSV} not found. Run 033_judgement_notlinked_meta.py first.")
+        print(f"Error: {SAMPLE_CSV} not found. Run 033_judgement_not_cited_meta.py first.")
         return
 
     df_sample = (

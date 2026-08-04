@@ -51,18 +51,18 @@ coefficients = model.coef_[0]
 indexed_coeffs = list(enumerate(coefficients))
 sorted_by_coeff = sorted(indexed_coeffs, key=lambda x: x[1])
 top_linked_idx = [idx for idx, _ in sorted_by_coeff[-10:][::-1]]
-top_notlinked_idx = [idx for idx, _ in sorted_by_coeff[:10]]
+top_not_cited_idx = [idx for idx, _ in sorted_by_coeff[:10]]
 
 print("\nTOP PREDICTIVE WORDS:")
 print("-" * 50)
-print("LINKED TO LEGISLATION:")
+print("CITED IN LEGISLATION:")
 for i, idx in enumerate(top_linked_idx, 1):
     word = tfidf_feature_cols[idx] if idx < len(tfidf_feature_cols) else f"feature_{idx}"
     word_display = word.removeprefix("tfidf_")
     print(f"  {i:2d}. {word_display:20s} {coefficients[idx]:+.4f}")
 
-print("\nNOT LINKED TO LEGISLATION:")
-for i, idx in enumerate(top_notlinked_idx, 1):
+print("\nNOT CITED IN LEGISLATION:")
+for i, idx in enumerate(top_not_cited_idx, 1):
     word = tfidf_feature_cols[idx] if idx < len(tfidf_feature_cols) else f"feature_{idx}"
     word_display = word.removeprefix("tfidf_")
     print(f"  {i:2d}. {word_display:20s} {coefficients[idx]:+.4f}")

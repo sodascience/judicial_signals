@@ -3,7 +3,11 @@
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=fff)
 ![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)
 
-How do judicial signals lead to changes in Dutch legislation? This project explores the relationship between judicial signals in Dutch court judgements and legislative amendments. It downloads and processes Dutch legislation (from Staatsblad) and court judgements (from rechtspraak.nl), then fits logistic regression models to estimate associations between case features and legislation linkage.
+How do judicial signals lead to changes in Dutch legislation? This project explores the relationship between Dutch court judgements where a legislative flaw is 'signalled'  
+
+Which characteristics of judicial signals about legislative flaws in Dutch court rulings increase or decrease the likelihood probability of legislative responsiveness
+
+This project explores the relationship between judicial signals in Dutch court judgements and legislative amendments. It downloads and processes Dutch legislation (from Staatsblad) and court judgements (from rechtspraak.nl), then fits logistic regression models to estimate associations between case features and legislation linkage.
 
 ## Installation
 
@@ -40,15 +44,15 @@ judicial_signals/
 │   └── evaluation_helpers.py           # Metrics and reporting for model evaluation
 ├── 010_legislation_download.py
 ├── 011_legislation_find_ecli.py
-├── 020_judgement_linked_download.py
-├── 021_judgement_linked_meta.py
-├── 022_judgement_linked_fulltext.py
-├── 030_judgement_notlinked_search.py
-├── 031_judgement_notlinked_remove_overlap.py
-├── 032_judgement_notlinked_sample_download.py
-├── 033_judgement_notlinked_meta.py
-├── 034_judgement_notlinked_fulltext.py
-├── 035_judgement_notlinked_statistics.py
+├── 020_judgement_cited_download.py
+├── 021_judgement_cited_meta.py
+├── 022_judgement_cited_fulltext.py
+├── 030_judgement_not_cited_search.py
+├── 031_judgement_not_cited_remove_overlap.py
+├── 032_judgement_not_cited_sample_download.py
+├── 033_judgement_not_cited_meta.py
+├── 034_judgement_not_cited_fulltext.py
+├── 035_judgement_not_cited_statistics.py
 ├── 040_combine_meta.py
 ├── 041_combine_fulltext.py
 ├── 050_tfidf_preprocess.py
@@ -74,37 +78,37 @@ Download and process Dutch Staatsblad (Officiële bekendmakingen) legislation XM
 | `010_legislation_download.py` | Downloads legislation XML files from officielebekendmakingen.nl |
 | `011_legislation_find_ecli.py` | Finds and saves ECLI court case reference numbers from legislation XMLs |
 
-### Step 2: Court judgements (linked)
+### Step 2: Court judgements (cited)
 
 Download court judgements that are explicitly cited in legislation.
 
 | Script | Purpose |
 |--------|---------|
-| `020_judgement_linked_download.py` | Downloads court judgements found by 011 - linked judgements |
-| `021_judgement_linked_meta.py` | Extracts metadata (court, date, procedure, etc.) from linked judgements |
-| `022_judgement_linked_fulltext.py` | Extracts full text from linked judgements |
+| `020_judgement_cited_download.py` | Downloads court judgements found by 011 - cited judgements |
+| `021_judgement_cited_meta.py` | Extracts metadata (court, date, procedure, etc.) from cited judgements |
+| `022_judgement_cited_fulltext.py` | Extracts full text from cited judgements |
 
-### Step 3: Court judgements (not linked)
+### Step 3: Court judgements (not_cited)
 
 Download a comparison set of court judgements that are not cited in legislation.
 
 | Script | Purpose |
 |--------|---------|
-| `030_judgement_notlinked_search.py` | Searches rechtspraak.nl API for ECLIs and saves to txt |
-| `031_judgement_notlinked_remove_overlap.py` | Removes judgements that appear in both linked and not-linked datasets (conflicting labels), raw data untouched |
-| `032_judgement_notlinked_sample_download.py` | Downloads a seed-based sample of not-linked judgement XMLs |
-| `033_judgement_notlinked_meta.py` | Extracts metadata from the seed-based not-linked sample |
-| `034_judgement_notlinked_fulltext.py` | Extracts full text from the seed-based not-linked sample |
-| `035_judgement_notlinked_statistics.py` | Descriptive statistics for the seed-based not-linked sample |
+| `030_judgement_not_cited_search.py` | Searches rechtspraak.nl API for ECLIs and saves to txt |
+| `031_judgement_not_cited_remove_overlap.py` | Removes judgements that appear in both cited and not_cited datasets (conflicting labels), raw data untouched |
+| `032_judgement_not_cited_sample_download.py` | Downloads a seed-based sample of not_cited judgement XMLs |
+| `033_judgement_not_cited_meta.py` | Extracts metadata from the seed-based not_cited sample |
+| `034_judgement_not_cited_fulltext.py` | Extracts full text from the seed-based not_cited sample |
+| `035_judgement_not_cited_statistics.py` | Descriptive statistics for the seed-based not_cited sample |
 
 ### Step 4: Combine and preprocess
 
-Build a binary labelled dataset (linked = 1, not linked = 0) and prepare text features.
+Build a binary labelled dataset (legislative_uptake = 1 for cited, 0 for not_cited) and prepare text features.
 
 | Script | Purpose |
-|--------|----------|
-| `040_combine_meta.py` | Combines linked and not linked metadata into a single binary dataset |
-| `041_combine_fulltext.py` | Combines linked and not linked full texts into a binary dataset |
+|----------|----------|
+| `040_combine_meta.py` | Combines cited and not_cited metadata into a single binary dataset |
+| `041_combine_fulltext.py` | Combines cited and not_cited full texts into a binary dataset |
 | `050_tfidf_preprocess.py` | Cleans and preprocesses judgement texts (lowercasing, punctuation removal, etc.) |
 | `051_tfidf_vectorize.py` | Fits a TF-IDF vectorizer (1000 features) and saves the document-term matrix |
 

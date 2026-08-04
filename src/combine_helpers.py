@@ -56,34 +56,34 @@ def create_legislation_judgement_pairs(legislation_df: pl.DataFrame,
     return pl.DataFrame(pairs)
 
 
-def create_binary_training_dataset(linked_df: pl.DataFrame, 
+def create_binary_training_dataset(cited_df: pl.DataFrame,
                                    all_df: pl.DataFrame) -> pl.DataFrame:
     """
-    Create binary classification dataset from linked and unlinked judgments.
-    
+    Create binary classification dataset from cited and not-cited judgments.
+
     Args:
-        linked_df: Judgments linked to legislation (e.g., from 02_judgements)
+        cited_df: Judgments cited by legislation (e.g., from 02_judgements)
         all_df: All judgments (e.g., from 03_judgements)
-    
+
     Returns:
-        DataFrame with all columns from input plus new 'linked_to_legislation' column
-        where 1 = linked to legislation, 0 = not linked
+        DataFrame with all columns from input plus new 'legislative_uptake' column
+        where 1 = cited (uptake), 0 = not cited
     """
-    
-    # Mark linked judgements as 1
-    linked_with_target = linked_df.with_columns(pl.lit(1).alias('linked_to_legislation'))
-    
+
+    # Mark cited judgements as 1 (legislative uptake)
+    cited_with_target = cited_df.with_columns(pl.lit(1).alias('legislative_uptake'))
+
     # Get ECLIs from both sources
-    eclis_linked = set(linked_df['ecli'].to_list())
+    eclis_cited = set(cited_df['ecli'].to_list())
     eclis_all = set(all_df['ecli'].to_list())
-    
-    # Notlinked = in all but not in linked
-    notlinked_eclis = eclis_all - eclis_linked
-    notlinked_df = all_df.filter(pl.col('ecli').is_in(list(notlinked_eclis)))
-    notlinked_with_target = notlinked_df.with_columns(pl.lit(0).alias('linked_to_legislation'))
-    
-    # Combine linked + notlinked
-    full_dataset = pl.concat([linked_with_target, notlinked_with_target])
-    
+
+    # Not-cited = in all but not in cited
+    not_cited_eclis = eclis_all - eclis_cited
+    not_cited_df = all_df.filter(pl.col('ecli').is_in(list(not_cited_eclis)))
+    not_cited_with_target = not_cited_df.with_columns(pl.lit(0).alias('legislative_uptake'))
+
+    # Combine cited + not_cited
+    full_dataset = pl.concat([cited_with_target, not_cited_with_target])
+
     return full_dataset
 

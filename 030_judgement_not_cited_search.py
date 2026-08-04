@@ -5,7 +5,7 @@ Searches mapped Dutch courts over a set date range and saves
 all found ECLIs to a text file (one per line), skipping duplicates.
 
 Output:
-    processed_data/030_judgement_notlinked_all_eclis.txt
+    processed_data/030_judgement_not_cited_all_eclis.txt
 """
 
 # step 0: set up libraries and directories
@@ -15,7 +15,7 @@ from pathlib import Path
 import requests, xml.etree.ElementTree as ET
 from src.courts import COURTS
 
-ECLI_LIST  = Path("processed_data/030_judgement_notlinked_all_eclis.txt")
+ECLI_LIST  = Path("processed_data/030_judgement_not_cited_all_eclis.txt")
 FAILED_LOG = Path("logs/030_failed_downloads.log")
 API_BASE = "https://data.rechtspraak.nl/uitspraken"
 DATE_FROM, DATE_TO = "2013-01-01", "2025-12-31" 

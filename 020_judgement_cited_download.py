@@ -6,7 +6,7 @@ to download full judgement texts.
 
 Output:
     raw_data/02_judgement/*.xml
-    processed_data/020_judgement_linked_eclis.csv
+    processed_data/020_judgement_cited_eclis.csv
 """
 
 # step 0: set up libraries and directories and configure API
@@ -26,7 +26,7 @@ SESSION.headers["User-Agent"] = "signal_wendy/1.0"
 
 LEGISLATION_CSV = Path("processed_data", "011_legislation_find_ecli.csv")
 MANUAL_ECLI_LIST = Path("processed_data", "020_judgement_manual_eclis.txt")
-LINKED_ECLI_CSV = Path("processed_data", "020_judgement_linked_eclis.csv")
+CITED_ECLI_CSV = Path("processed_data", "020_judgement_cited_eclis.csv")
 API_BASE = "https://data.rechtspraak.nl/uitspraken"
 MAX_DOWNLOADS = 1000
 
@@ -114,12 +114,12 @@ def main():
             failed += 1
             time.sleep(random.uniform(0.1, 0.2))
 
-    LINKED_ECLI_CSV.parent.mkdir(parents=True, exist_ok=True)
-    pl.DataFrame({"ecli": sorted(available_eclis)}).write_csv(LINKED_ECLI_CSV)
+    CITED_ECLI_CSV.parent.mkdir(parents=True, exist_ok=True)
+    pl.DataFrame({"ecli": sorted(available_eclis)}).write_csv(CITED_ECLI_CSV)
     
     print("\nDone.")
     print(f"Successful: {successful}, Failed: {failed}")
-    print(f"Saved {len(available_eclis)} ECLI with available XML to {LINKED_ECLI_CSV}")
+    print(f"Saved {len(available_eclis)} ECLI with available XML to {CITED_ECLI_CSV}")
     print(f"Output: {OUTPUT_DIR}")
     if failed:
         print(f"Failed log: {FAILED_LOG}")

@@ -7,11 +7,11 @@ This script removes them from the 030 ECLI list before any XMLs are downloaded,
 so they will not appear in the next analyses.
 
 Input:
-    processed_data/021_judgement_linked_meta.csv → source of linked ECLIs
-    processed_data/030_judgement_notlinked_all_eclis.txt  → ECLI list to clean
+    processed_data/021_judgement_cited_meta.csv → source of cited ECLIs
+    processed_data/030_judgement_not_cited_all_eclis.txt  → ECLI list to clean
 
 Output:
-    processed_data/030_judgement_notlinked_all_eclis.txt (overlapping ECLIs removed)
+    processed_data/030_judgement_not_cited_all_eclis.txt (overlapping ECLIs removed)
 """
 
 # step 0: set up libraries and directories
@@ -19,16 +19,16 @@ Output:
 from pathlib import Path
 import polars as pl
 
-LINKED_META  = Path("processed_data/021_judgement_linked_meta.csv")
-ECLI_LIST    = Path("processed_data/030_judgement_notlinked_all_eclis.txt")
+LINKED_META  = Path("processed_data/021_judgement_cited_meta.csv")
+ECLI_LIST    = Path("processed_data/030_judgement_not_cited_all_eclis.txt")
 
 # Step 1: Load linked ECLIs
 linked_eclis = set(pl.read_csv(LINKED_META)["ecli"].to_list())
-print(f"Linked ECLIs (020): {len(linked_eclis)}")
+print(f"Cited ECLIs (020): {len(linked_eclis)}")
 
 # Step 2: Clean 030 ECLI list
 if not ECLI_LIST.exists():
-    print(f"Error: {ECLI_LIST} not found. Run 030_judgement_notlinked_search.py first.")
+    print(f"Error: {ECLI_LIST} not found. Run 030_judgement_not_cited_search.py first.")
 else:
     all_eclis = [e for e in ECLI_LIST.read_text().splitlines() if e]
     before = len(all_eclis)

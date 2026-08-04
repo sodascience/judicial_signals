@@ -3,10 +3,10 @@ Extract judgement metadata from downloaded XML files and save to CSV.
 
 Reads linked ECLI references from 020 output CSV and corresponding XML files
 from raw_data/02_judgement/, extracts metadata using the
-metadata_extractor helper module (fulltext added by 022_judgement_linked_fulltext.py).
+metadata_extractor helper module (fulltext added by 022_judgement_cited_fulltext.py).
 
 Output:
-    processed_data/021_judgement_linked_meta.csv
+    processed_data/021_judgement_cited_meta.csv
 """
 
 # step 0: import libraries and set up directories
@@ -16,8 +16,8 @@ import polars as pl
 from src.xml_helpers import extract_judgement_metadata
 
 JUDGEMENTS_DIR = Path("raw_data", "02_judgement")
-INPUT_CSV = Path("processed_data", "020_judgement_linked_eclis.csv")
-OUTPUT_CSV = Path("processed_data", "021_judgement_linked_meta.csv")
+INPUT_CSV = Path("processed_data", "020_judgement_cited_eclis.csv")
+OUTPUT_CSV = Path("processed_data", "021_judgement_cited_meta.csv")
 
 
 # step 1: build dataframe
@@ -49,11 +49,11 @@ def build_judgement_dataframe(input_eclis: pl.DataFrame, judgement_xml_dir: Path
 def main():
     print(f"Extracting judgement metadata from {INPUT_CSV}...")
     if not INPUT_CSV.exists():
-        print(f"ERROR: {INPUT_CSV} not found. Run 020_judgement_linked_download.py first.")
+        print(f"ERROR: {INPUT_CSV} not found. Run 020_judgement_cited_download.py first.")
         return
 
     if not JUDGEMENTS_DIR.exists():
-        print(f"ERROR: {JUDGEMENTS_DIR} not found. Run 020_judgement_linked_download.py first.")
+        print(f"ERROR: {JUDGEMENTS_DIR} not found. Run 020_judgement_cited_download.py first.")
         return
 
     input_df = pl.read_csv(INPUT_CSV)

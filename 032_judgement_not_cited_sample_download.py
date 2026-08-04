@@ -4,16 +4,16 @@ Draw a stratified sample of court cases and download their XML files.
 The sample is deterministic: `random.seed(42)` is used before sampling.
 
 This script does two things (run them in order):
-1. uv run 032_judgement_notlinked_sample_download.py sample
+1. uv run 032_judgement_not_cited_sample_download.py sample
 Reads the full list of case IDs (ECLIs), draws a stratified random sample, saves the result.
-2. uv run 032_judgement_notlinked_sample_download.py download
+2. uv run 032_judgement_not_cited_sample_download.py download
 Downloads the XML files for the sample. Skips those already downloaded.
 
 Input:
-- processed_data/030_judgement_notlinked_all_eclis.txt
+- processed_data/030_judgement_not_cited_all_eclis.txt
 
 Output:
-- processed_data/032_judgement_notlinked_sample_<seed>.txt  → sampled ECLIs
+- processed_data/032_judgement_not_cited_sample_<seed>.txt  → sampled ECLIs
 - raw_data/03_judgement/sample_<seed>/*.xml                 → downloaded XMLs
 - logs/032_failed_downloads_<seed>.log                      → log of fail downloads
 """
@@ -29,7 +29,7 @@ from pathlib import Path
 import requests
 from src.courts import COURTS
 
-ECLI_LIST    = Path("processed_data/030_judgement_notlinked_all_eclis.txt")
+ECLI_LIST    = Path("processed_data/030_judgement_not_cited_all_eclis.txt")
 SAMPLE_SIZE  = 309
 DEFAULT_SEED = 42
 
@@ -42,7 +42,7 @@ CODE_TO_TYPE = {info["code"]: info.get("type", "UNKNOWN") for info in COURTS.val
 # step 1: sampling
 
 def sample_list_path(seed):
-    return Path("processed_data", f"032_judgement_notlinked_sample_{seed}.txt")
+    return Path("processed_data", f"032_judgement_not_cited_sample_{seed}.txt")
 
 def download_dir_path(seed):
     return Path("raw_data", "03_judgement", f"sample_{seed}")
@@ -91,7 +91,7 @@ def sample_and_save(seed=DEFAULT_SEED):
     download_dir = download_dir_path(seed)
 
     if not ECLI_LIST.exists():
-        print(f"Error: {ECLI_LIST} not found. Run 030_judgement_notlinked_search.py first.")
+        print(f"Error: {ECLI_LIST} not found. Run 030_judgement_not_cited_search.py first.")
         return
 
     if sample_list.exists():
@@ -180,7 +180,7 @@ def download(seed=DEFAULT_SEED):
 
 if __name__ == "__main__":
     if len(sys.argv) < 2 or sys.argv[1] not in ("sample", "download"):
-        print("Usage: uv run 032_judgement_notlinked_sample_download.py [sample|download]")
+        print("Usage: uv run 032_judgement_not_cited_sample_download.py [sample|download]")
         print(f"Default seed: {DEFAULT_SEED}")
     elif sys.argv[1] == "sample":
         sample_and_save()
