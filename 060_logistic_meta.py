@@ -23,8 +23,8 @@ df = df.to_dummies(columns=["creator", "subject"])
 df = df.with_columns(
     pl.col("issued_date").str.strptime(pl.Date, "%Y-%m-%d").dt.year().alias("issued_year")
 )
-Y = df["legislative_uptake"].to_numpy()
-X = df.drop(["legislative_uptake", "ecli", "references", "procedure", "spatial", "issued_date"]).to_numpy()
+Y = df["legislative_citation"].to_numpy()
+X = df.drop(["legislative_citation", "ecli", "references", "procedure", "spatial", "issued_date"]).to_numpy()
 
 # Step 2: Fit logistic regression model
 

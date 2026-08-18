@@ -103,7 +103,7 @@ Download a comparison set of court judgements that are not cited in legislation.
 
 ### Step 4: Combine and preprocess
 
-Build a binary labelled dataset (legislative_uptake = 1 for cited, 0 for not_cited) and prepare text features.
+Build a binary labelled dataset (legislative_citation = 1 for cited, 0 for not_cited) and prepare text features.
 
 | Script | Purpose |
 |----------|----------|

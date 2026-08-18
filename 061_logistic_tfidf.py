@@ -19,8 +19,8 @@ OUTPUT_CSV = Path("processed_data", f"061_logistic_tfidf_{DEFAULT_SEED}.csv")
 # Step 1: Load and prepare features
 
 df = pl.read_csv(INPUT_CSV)
-Y = df["legislative_uptake"].to_numpy()
-X = df.drop(["legislative_uptake", "ecli"]).to_numpy()
+Y = df["legislative_citation"].to_numpy()
+X = df.drop(["legislative_citation", "ecli"]).to_numpy()
 tfidf_feature_cols = [col for col in df.columns if col.startswith("tfidf_")]
 
 # Step 2: Fit logistic regression model

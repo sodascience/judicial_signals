@@ -21,15 +21,15 @@ OUTPUT_CSV = Path("processed_data", f"070_confusion_matrix_summary_{DEFAULT_SEED
 
 df_meta_input = pl.read_csv(META_CSV)
 df_meta_pred = pl.read_csv(META_PRED)
-Y_meta = df_meta_input["legislative_uptake"].to_numpy()
+Y_meta = df_meta_input["legislative_citation"].to_numpy()
 preds_meta = df_meta_pred["prediction"].to_numpy()
 
 df_tfidf_pred = pl.read_csv(TFIDF_PRED)
-Y_tfidf = df_tfidf_pred["legislative_uptake"].to_numpy()
+Y_tfidf = df_tfidf_pred["legislative_citation"].to_numpy()
 preds_tfidf = df_tfidf_pred["prediction"].to_numpy()
 
 df_combined = pl.read_csv(COMBINED_PRED)
-Y_combined = df_combined["legislative_uptake"].to_numpy()
+Y_combined = df_combined["legislative_citation"].to_numpy()
 preds_combined = df_combined["prediction"].to_numpy()
 
 # Step 2: Calculate metrics for all models
@@ -50,15 +50,19 @@ for model_name, (Y, preds) in models.items():
         "False Positive": metrics["fp"],
         "False Negative": metrics["fn"],
         "True Positive": metrics["tp"],
-        "accuracy": metrics["accuracy"],
-        "precision": metrics["precision"],
-        "recall": metrics["recall"],
-        "f1": metrics["f1"],
+        "Accuracy": metrics["accuracy"],
+        "Precision": metrics["precision"],
+        "Recall": metrics["recall"],
+        "F1": metrics["f1"],
     })
 
 # Step 3: Save to CSV and display
 
 output_df = pl.DataFrame(results)
-output_df.write_csv(OUTPUT_CSV)
+output_df.write_csv(OUTPUT_CSV, separator=";", float_scientific=False)
+csv_text = OUTPUT_CSV.read_text()
+csv_text = csv_text.replace(".", ",")
+OUTPUT_CSV.write_text(csv_text)
+
 print(f"Saved: {OUTPUT_CSV}\n")
 print(output_df)

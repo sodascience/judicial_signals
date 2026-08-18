@@ -6,7 +6,7 @@ What this script does:
 2) Finding the enriched data by using an XML item 'enrichedData' (or: XML file containing full text)
 3) Downloads enriched XML file to raw_data/01_legislation
 
-skips those already saved
+Skips those already saved
 
 Output:
     raw_data/01_legislation/*.xml
@@ -30,7 +30,7 @@ QUERY = (
     'c.product-area=="officielepublicaties" '
     'AND w.publicatienaam=="Staatsblad" '
     'AND cql.textAndIndexes ANY "ECLI" ' #LJN is op 28 juni 2013 vervangen # tried it now without LJN
-    'AND dt.date>="2013-01-01" ' # inwerkingtreding eerste en tweede tranche awb
+    'AND dt.date>="2013-01-01" '
     'AND dt.date<="2025-12-31" ' 
 )
 

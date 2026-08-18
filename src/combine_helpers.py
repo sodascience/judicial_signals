@@ -66,12 +66,12 @@ def create_binary_training_dataset(cited_df: pl.DataFrame,
         all_df: All judgments (e.g., from 03_judgements)
 
     Returns:
-        DataFrame with all columns from input plus new 'legislative_uptake' column
+        DataFrame with all columns from input plus new 'legislative_citation' column
         where 1 = cited (uptake), 0 = not cited
     """
 
     # Mark cited judgements as 1 (legislative uptake)
-    cited_with_target = cited_df.with_columns(pl.lit(1).alias('legislative_uptake'))
+    cited_with_target = cited_df.with_columns(pl.lit(1).alias('legislative_citation'))
 
     # Get ECLIs from both sources
     eclis_cited = set(cited_df['ecli'].to_list())
@@ -80,7 +80,7 @@ def create_binary_training_dataset(cited_df: pl.DataFrame,
     # Not-cited = in all but not in cited
     not_cited_eclis = eclis_all - eclis_cited
     not_cited_df = all_df.filter(pl.col('ecli').is_in(list(not_cited_eclis)))
-    not_cited_with_target = not_cited_df.with_columns(pl.lit(0).alias('legislative_uptake'))
+    not_cited_with_target = not_cited_df.with_columns(pl.lit(0).alias('legislative_citation'))
 
     # Combine cited + not_cited
     full_dataset = pl.concat([cited_with_target, not_cited_with_target])
