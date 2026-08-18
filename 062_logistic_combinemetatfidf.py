@@ -30,8 +30,8 @@ df_tfidf = pl.read_csv(TFIDF_CSV)
 tfidf_cols = ['ecli'] + [col for col in df_tfidf.columns if col.startswith('tfidf_')]
 
 df = df_meta.select(meta_cols).join(df_tfidf.select(tfidf_cols), on='ecli')
-Y = df["linked_to_legislation"].to_numpy()
-X = df.drop(["linked_to_legislation", "ecli"]).to_numpy()
+Y = df["legislative_uptake"].to_numpy()
+X = df.drop(["legislative_uptake", "ecli"]).to_numpy()
 
 # Step 2: Fit logistic regression model
 

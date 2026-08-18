@@ -5,13 +5,10 @@ Output:
     processed_data/070_confusion_matrix_summary_<seed>.csv
 """
 
-# step 0: import libraries and data 
-
 from pathlib import Path
 import polars as pl
 from src.evaluation_helpers import binary_classification_metrics
 
-# Define input files
 DEFAULT_SEED = 42
 
 META_CSV = Path("processed_data", f"040_combine_meta_{DEFAULT_SEED}.csv")
@@ -24,30 +21,29 @@ OUTPUT_CSV = Path("processed_data", f"070_confusion_matrix_summary_{DEFAULT_SEED
 
 df_meta_input = pl.read_csv(META_CSV)
 df_meta_pred = pl.read_csv(META_PRED)
-Y_meta = df_meta_input["linked_to_legislation"].to_numpy()
-preds_050 = df_meta_pred["prediction"].to_numpy()
+Y_meta = df_meta_input["legislative_uptake"].to_numpy()
+preds_meta = df_meta_pred["prediction"].to_numpy()
 
 df_tfidf_pred = pl.read_csv(TFIDF_PRED)
-Y_tfidf = df_tfidf_pred["linked_to_legislation"].to_numpy()
-preds_060 = df_tfidf_pred["prediction"].to_numpy()
+Y_tfidf = df_tfidf_pred["legislative_uptake"].to_numpy()
+preds_tfidf = df_tfidf_pred["prediction"].to_numpy()
 
 df_combined = pl.read_csv(COMBINED_PRED)
-Y_combined = df_combined["linked_to_legislation"].to_numpy()
-preds_070 = df_combined["prediction"].to_numpy()
+Y_combined = df_combined["legislative_uptake"].to_numpy()
+preds_combined = df_combined["prediction"].to_numpy()
 
 # Step 2: Calculate metrics for all models
 
 models = {
-    "060_metadata": (Y_meta, preds_050),
-    "061_tfidf": (Y_tfidf, preds_060),
-    "070_combinemetatfidf": (Y_combined, preds_070)
+    "060_meta": (Y_meta, preds_meta),
+    "061_tfidf": (Y_tfidf, preds_tfidf),
+    "062_combined": (Y_combined, preds_combined)
 }
 
 results = []
 
 for model_name, (Y, preds) in models.items():
     metrics = binary_classification_metrics(Y, preds)
-    
     results.append({
         "model": model_name,
         "True Negative": metrics["tn"],
@@ -57,15 +53,12 @@ for model_name, (Y, preds) in models.items():
         "accuracy": metrics["accuracy"],
         "precision": metrics["precision"],
         "recall": metrics["recall"],
-        "f1_score": metrics["f1"],
+        "f1": metrics["f1"],
     })
 
 # Step 3: Save to CSV and display
 
 output_df = pl.DataFrame(results)
 output_df.write_csv(OUTPUT_CSV)
-print(f"✓ Saved confusion matrix summary to {OUTPUT_CSV}\n")
-
-import os
-os.environ['POLARS_FMT_MAX_COLS'] = '20'
+print(f"Saved: {OUTPUT_CSV}\n")
 print(output_df)

@@ -25,19 +25,24 @@ def main():
     
     texts = df['cleaned_uitspraak'].to_list()
     eclis = df['ecli'].to_list()
-    targets = df['linked_to_legislation'].to_list()
+    targets = df['legislative_uptake'].to_list()
     
     print("Fitting TF-IDF vectorizer...")
-    vectorizer = TfidfVectorizer(max_features=1000, min_df=3, max_df=0.90, ngram_range=(1,1))
+    vectorizer = TfidfVectorizer(
+        max_features=1000,
+        min_df=15,
+        max_df=0.30,
+        ngram_range=(1, 1),
+    )
     tfidf_matrix = vectorizer.fit_transform(texts)
     print(f"✓ Shape: {tfidf_matrix.shape}")
     
     feature_names = vectorizer.get_feature_names_out()
     dense = tfidf_matrix.toarray()
     
-    data = {'ecli': eclis, 'linked_to_legislation': targets}
+    data = {'ecli': eclis, 'legislative_uptake': targets}
     for i, name in enumerate(feature_names):
-        data[f'tfidf_{i}'] = dense[:, i]
+        data[f'tfidf_{name}'] = dense[:, i]
     
     output_df = pl.DataFrame(data)
     output_df.write_csv(OUTPUT_CSV)
