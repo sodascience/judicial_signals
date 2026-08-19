@@ -35,7 +35,7 @@ def main():
     full_dataset.write_csv(OUTPUT_FULL_TRAINING_CSV_TEXT)
 
     print(f"✓ Created full training dataset with fulltext: {len(full_dataset)} judgments")
-    print(f"  - Cited (legislative uptake): {(full_dataset['legislative_citation'] == 1).sum()}")
+    print(f"  - Cited (legislative citation): {(full_dataset['legislative_citation'] == 1).sum()}")
     print(f"  - Not cited: {(full_dataset['legislative_citation'] == 0).sum()}")
     print(f"✓ Saved to {OUTPUT_FULL_TRAINING_CSV_TEXT}\n")
 
