@@ -18,22 +18,31 @@ TFIDF_PRED = Path("processed_data", f"072_logistic_tfidf_{DEFAULT_SEED}.csv")
 COMBINED_PRED = Path("processed_data", f"080_logistic_combined_{DEFAULT_SEED}.csv")
 OUTPUT_CSV = Path("processed_data", f"090_confusion_matrix_summary_{DEFAULT_SEED}.csv")
 
+
+def _normalize_target_column(df: pl.DataFrame) -> pl.DataFrame:
+    """Ensure the target column is named `legislative_citation`."""
+    if "legislative_citation" in df.columns:
+        return df
+    if "legislative_uptake" in df.columns:
+        return df.rename({"legislative_uptake": "legislative_citation"})
+    raise ValueError("Could not find `legislative_citation` or `legislative_uptake` in metadata input.")
+
 # Step 1: Load all predictions and true labels
 
-df_meta_input = pl.read_csv(META_CSV)
-df_meta_pred = pl.read_csv(META_PRED)
+df_meta_input = _normalize_target_column(pl.read_csv(META_CSV))
+df_meta_pred = _normalize_target_column(pl.read_csv(META_PRED))
 Y_meta = df_meta_input["legislative_citation"].to_numpy()
 preds_meta = df_meta_pred["prediction"].to_numpy()
 
-df_stylistic_pred = pl.read_csv(STYLISTIC_PRED)
+df_stylistic_pred = _normalize_target_column(pl.read_csv(STYLISTIC_PRED))
 Y_stylistic = df_stylistic_pred["legislative_citation"].to_numpy()
 preds_stylistic = df_stylistic_pred["prediction"].to_numpy()
 
-df_tfidf_pred = pl.read_csv(TFIDF_PRED)
+df_tfidf_pred = _normalize_target_column(pl.read_csv(TFIDF_PRED))
 Y_tfidf = df_tfidf_pred["legislative_citation"].to_numpy()
 preds_tfidf = df_tfidf_pred["prediction"].to_numpy()
 
-df_combined = pl.read_csv(COMBINED_PRED)
+df_combined = _normalize_target_column(pl.read_csv(COMBINED_PRED))
 Y_combined = df_combined["legislative_citation"].to_numpy()
 preds_combined = df_combined["prediction"].to_numpy()
 

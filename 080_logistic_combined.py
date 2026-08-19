@@ -9,6 +9,7 @@ Output:
 from pathlib import Path
 import polars as pl
 from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import StandardScaler
 from src.evaluation_helpers import binary_classification_metrics, print_confusion_and_metrics
 
 DEFAULT_SEED = 42
@@ -18,9 +19,18 @@ STYLISTIC_CSV = Path("processed_data", f"061_logistic_stylistic_{DEFAULT_SEED}.c
 TFIDF_CSV = Path("processed_data", f"071_tfidf_vectorize_{DEFAULT_SEED}.csv")
 OUTPUT_CSV = Path("processed_data", f"080_logistic_combined_{DEFAULT_SEED}.csv")
 
+
+def _normalize_target_column(df: pl.DataFrame) -> pl.DataFrame:
+    """Ensure the target column is named `legislative_citation`."""
+    if "legislative_citation" in df.columns:
+        return df
+    if "legislative_uptake" in df.columns:
+        return df.rename({"legislative_uptake": "legislative_citation"})
+    raise ValueError("Could not find `legislative_citation` or `legislative_uptake` in metadata input.")
+
 # Step 1: Load and prepare features
 
-df_meta = pl.read_csv(META_CSV)
+df_meta = _normalize_target_column(pl.read_csv(META_CSV))
 df_meta = df_meta.to_dummies(columns=["creator", "subject"])
 df_meta = df_meta.with_columns(
     pl.col("issued_date").str.strptime(pl.Date, "%Y-%m-%d").dt.year().alias("issued_year")
@@ -36,6 +46,7 @@ tfidf_cols = ['ecli'] + [col for col in df_tfidf.columns if col.startswith('tfid
 df = df_meta.select(meta_cols).join(df_stylistic.select(stylistic_cols), on='ecli').join(df_tfidf.select(tfidf_cols), on='ecli')
 Y = df["legislative_citation"].to_numpy()
 X = df.drop(["legislative_citation", "ecli"]).to_numpy()
+X = StandardScaler().fit_transform(X)
 
 # Step 2: Fit logistic regression model
 
