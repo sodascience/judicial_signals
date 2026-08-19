@@ -2,41 +2,37 @@
 Extract stylistic features from raw Dutch court judgement text.
 
 Features are computed on the raw `uitspraak` text without lowercasing,
-stopword removal, or other normalization that would destroy sentence or
-word boundaries.
+stopword removal, or other normalization that would destroy word boundaries.
 
 Output:
-    processed_data/060_stylistic_features.csv
+    processed_data/060_stylistic_extract.csv
 """
 
 from pathlib import Path
 import re
 import polars as pl
 
-INPUT_CSV = Path("processed_data", "041_combine_fulltext_42.csv")
-OUTPUT_CSV = Path("processed_data", "060_stylistic_features.csv")
+DEFAULT_SEED = 42
 
+INPUT_CSV = Path("processed_data", f"041_combine_fulltext_{DEFAULT_SEED}.csv")
+OUTPUT_CSV = Path("processed_data", "060_stylistic_extract.csv")
 
 WORD_PATTERN = re.compile(r"[^\W_]+(?:[-'][^\W_]+)*", flags=re.UNICODE)
 
-
-def extract_stylistic_features(text: str) -> tuple[int, float, float]:
-    """Return length, average sentence length, and average word length."""
+def extract_stylistic_features(text: str) -> tuple[int, float]:
+    """Return length and average word length."""
     normalized_text = re.sub(r"\s+", " ", text).strip()
     if not normalized_text:
-        return 0, 0.0, 0.0
+        return 0, 0.0
 
     words = WORD_PATTERN.findall(normalized_text)
     if not words:
-        return 0, 0.0, 0.0
+        return 0, 0.0
 
-    sentence_chunks = [chunk.strip() for chunk in re.split(r"(?<=[.!?])\s+", normalized_text) if chunk.strip()]
-    sentence_count = max(len(sentence_chunks), 1)
     word_count = len(words)
-    avg_sentence_length = word_count / sentence_count
     avg_word_length = sum(len(word) for word in words) / word_count
 
-    return word_count, avg_sentence_length, avg_word_length
+    return word_count, avg_word_length
 
 
 def main() -> None:
@@ -50,6 +46,7 @@ def main() -> None:
 
     records = []
     skipped = 0
+    skipped_eclis = []
 
     for row in df.iter_rows(named=True):
         ecli = row.get("ecli")
@@ -57,28 +54,22 @@ def main() -> None:
 
         if not ecli or not text.strip():
             skipped += 1
+            skipped_eclis.append((ecli))
             continue
 
-        length, avg_sentence_length, avg_word_length = extract_stylistic_features(text)
+        length, avg_word_length = extract_stylistic_features(text)
         if length == 0:
             skipped += 1
+            skipped_eclis.append((ecli, "no words extracted"))
             continue
 
-        records.append(
-            {
-                "ecli": ecli,
-                "length": length,
-                "avg_sentence_length": avg_sentence_length,
-                "avg_word_length": avg_word_length,
-            }
-        )
+        records.append({"ecli": ecli, "length": length, "avg_word_length": avg_word_length})
 
     output_df = pl.DataFrame(
         records,
         schema={
             "ecli": pl.String,
             "length": pl.Int64,
-            "avg_sentence_length": pl.Float64,
             "avg_word_length": pl.Float64,
         },
     )
@@ -97,9 +88,6 @@ def main() -> None:
                 pl.col("length").min().alias("length_min"),
                 pl.col("length").max().alias("length_max"),
                 pl.col("length").mean().alias("length_mean"),
-                pl.col("avg_sentence_length").min().alias("avg_sentence_length_min"),
-                pl.col("avg_sentence_length").max().alias("avg_sentence_length_max"),
-                pl.col("avg_sentence_length").mean().alias("avg_sentence_length_mean"),
                 pl.col("avg_word_length").min().alias("avg_word_length_min"),
                 pl.col("avg_word_length").max().alias("avg_word_length_max"),
                 pl.col("avg_word_length").mean().alias("avg_word_length_mean"),
@@ -111,15 +99,15 @@ def main() -> None:
             f"  length: min={stats['length_min']:.0f}, max={stats['length_max']:.0f}, mean={stats['length_mean']:.2f}"
         )
         print(
-            "  avg_sentence_length: "
-            f"min={stats['avg_sentence_length_min']:.2f}, max={stats['avg_sentence_length_max']:.2f}, "
-            f"mean={stats['avg_sentence_length_mean']:.2f}"
-        )
-        print(
             "  avg_word_length: "
             f"min={stats['avg_word_length_min']:.2f}, max={stats['avg_word_length_max']:.2f}, "
             f"mean={stats['avg_word_length_mean']:.2f}"
         )
+
+    if skipped_eclis:
+        print(f"\nSkipped ECLIs ({len(skipped_eclis)}):")
+        for ecli in skipped_eclis:
+            print(f"  {ecli}")
 
 
 if __name__ == "__main__":
