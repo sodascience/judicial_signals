@@ -5,7 +5,7 @@ Features are computed on the raw `uitspraak` text without lowercasing,
 stopword removal, or other normalization that would destroy word boundaries.
 
 Output:
-    processed_data/060_stylistic_extract.csv
+    processed_data/060_stylistic_features.csv
 """
 
 from pathlib import Path
@@ -14,8 +14,8 @@ import polars as pl
 
 DEFAULT_SEED = 42
 
-INPUT_CSV = Path("processed_data", f"041_combine_fulltext_{DEFAULT_SEED}.csv")
-OUTPUT_CSV = Path("processed_data", "060_stylistic_extract.csv")
+INPUT_CSV = Path("processed_data", f"040_combine_dataset_{DEFAULT_SEED}.csv")
+OUTPUT_CSV = Path("processed_data", "060_stylistic_features.csv")
 
 WORD_PATTERN = re.compile(r"[^\W_]+(?:[-'][^\W_]+)*", flags=re.UNICODE)
 
@@ -38,7 +38,7 @@ def extract_stylistic_features(text: str) -> tuple[int, float]:
 def main() -> None:
     """Extract stylistic features for all judgments in the full-text dataset."""
     if not INPUT_CSV.exists():
-        print(f"ERROR: {INPUT_CSV} not found. Run 041_combine_fulltext.py first.")
+        print(f"ERROR: {INPUT_CSV} not found. Run 040_combine_meta.py first.")
         return
 
     df = pl.read_csv(INPUT_CSV)

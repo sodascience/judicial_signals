@@ -1,0 +1,57 @@
+"""
+Create one combined binary training dataset with metadata + full text.
+
+Y = legislation downloaded by 010
+x(=1) if court judgements are directly referenced by Y (cited)
+X(=0) if court judgements are not directly referenced by Y (not_cited sample)
+
+Output:
+    processed_data/040_combine_dataset_<seed>.csv
+"""
+
+# step 0: set up libraries and directories
+
+from pathlib import Path
+import polars as pl
+
+DEFAULT_SEED = 42
+
+JUDGEMENT_FULLTEXT_CSV = Path("processed_data", "022_judgement_cited_fulltext.csv")
+JUDGEMENT_NOT_CITED_FULLTEXT_CSV = Path("processed_data", f"034_judgement_not_cited_fulltext_{DEFAULT_SEED}.csv")
+OUTPUT_FULL_TRAINING_CSV = Path("processed_data", f"040_combine_dataset_{DEFAULT_SEED}.csv")
+
+
+def create_binary_training_dataset(cited_df: pl.DataFrame, all_df: pl.DataFrame) -> pl.DataFrame:
+    """Create binary classification dataset from cited and not-cited judgments."""
+    cited_with_target = cited_df.with_columns(pl.lit(1).alias("legislative_citation"))
+
+    eclis_cited = set(cited_df["ecli"].to_list())
+    eclis_all = set(all_df["ecli"].to_list())
+
+    not_cited_eclis = eclis_all - eclis_cited
+    not_cited_df = all_df.filter(pl.col("ecli").is_in(list(not_cited_eclis)))
+    not_cited_with_target = not_cited_df.with_columns(pl.lit(0).alias("legislative_citation"))
+
+    return pl.concat([cited_with_target, not_cited_with_target])
+
+# step 1: main function
+
+def main():
+    print("Creating binary training dataset (metadata + fulltext)...\n")
+    
+    # Read judgment data with full text columns
+    judge_cited = pl.read_csv(JUDGEMENT_FULLTEXT_CSV)
+    judge_not_cited = pl.read_csv(JUDGEMENT_NOT_CITED_FULLTEXT_CSV)
+
+    # Create binary dataset
+    full_dataset = create_binary_training_dataset(judge_cited, judge_not_cited)
+    full_dataset.write_csv(OUTPUT_FULL_TRAINING_CSV)
+
+    print(f"✓ Created full training dataset: {len(full_dataset)} judgments")
+    print(f"  - Cited (legislative citation): {(full_dataset['legislative_citation'] == 1).sum()}")
+    print(f"  - Not cited: {(full_dataset['legislative_citation'] == 0).sum()}")
+    print(f"✓ Saved to {OUTPUT_FULL_TRAINING_CSV}\n")
+
+
+if __name__ == "__main__":
+    main()

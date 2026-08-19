@@ -12,7 +12,7 @@ Document-frequency filtering (`min_df` / `max_df`) is applied in
 Stemming (SnowballStemmer) is not applied yet. 
 
 Input:
-    processed_data/041_combine_fulltext_<seed>.csv
+    processed_data/040_combine_dataset_<seed>.csv
 
 Output:
     processed_data/070_tfidf_preprocessed_<seed>.csv
@@ -27,7 +27,7 @@ import polars as pl
 
 DEFAULT_SEED = 42
 
-INPUT_CSV = Path("processed_data", f"041_combine_fulltext_{DEFAULT_SEED}.csv")
+INPUT_CSV = Path("processed_data", f"040_combine_dataset_{DEFAULT_SEED}.csv")
 OUTPUT_CSV = Path("processed_data", f"070_tfidf_preprocessed_{DEFAULT_SEED}.csv")
 
 # stemmer = SnowballStemmer("dutch")

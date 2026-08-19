@@ -109,8 +109,8 @@ Build a binary labelled dataset (legislative_citation = 1 for cited, 0 for not_c
 
 | Script | Purpose |
 |----------|----------|
-| `040_combine_meta.py` | Combines cited and not_cited metadata into a single binary dataset |
-| `041_combine_fulltext.py` | Combines cited and not_cited full texts into a binary dataset |
+| `040_combine_meta.py` | Combines cited and not_cited metadata + full text into one binary dataset |
+| `041_combine_fulltext.py` | Deprecated compatibility wrapper for the unified combine output |
 
 ### Step 5: Metadata model
 

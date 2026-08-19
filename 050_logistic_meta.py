@@ -13,7 +13,7 @@ from src.evaluation_helpers import binary_classification_metrics, print_confusio
 
 DEFAULT_SEED = 42
 
-INPUT_CSV = Path("processed_data", f"040_combine_meta_{DEFAULT_SEED}.csv")
+INPUT_CSV = Path("processed_data", f"040_combine_dataset_{DEFAULT_SEED}.csv")
 OUTPUT_CSV = Path("processed_data", f"050_logistic_meta_{DEFAULT_SEED}.csv")
 
 # Main function
@@ -26,7 +26,11 @@ def main() -> None:
         pl.col("issued_date").str.strptime(pl.Date, "%Y-%m-%d").dt.year().alias("issued_year")
     )
     Y = df["legislative_citation"].to_numpy()
-    X = df.drop(["legislative_citation", "ecli", "references", "procedure", "spatial", "issued_date"]).to_numpy()
+    drop_cols = [
+        "legislative_citation", "ecli", "references", "procedure", "spatial", "issued_date",
+        "rdf_metadata", "inhoudsindicatie", "uitspraak",
+    ]
+    X = df.drop([col for col in drop_cols if col in df.columns]).to_numpy()
 
     model = LogisticRegression(max_iter=1000)
     model.fit(X, Y)
