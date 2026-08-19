@@ -1,9 +1,9 @@
 """
 Fit logistic regression model to estimate the association between combined features and legislation linkage.
-Combines metadata variables and TF-IDF text features.
+Combines metadata, stylistic elements and TF-IDF text features.
 
 Output:
-    processed_data/062_logistic_combinemetatfidf_<seed>.csv
+    processed_data/063_logistic_combinemetatfidf_<seed>.csv
 """
 
 from pathlib import Path
@@ -14,8 +14,9 @@ from src.evaluation_helpers import binary_classification_metrics, print_confusio
 DEFAULT_SEED = 42
 
 META_CSV = Path("processed_data", f"040_combine_meta_{DEFAULT_SEED}.csv")
+STYLISTIC_CSV = Path("processed_data", f"061_logistic_stylistic_{DEFAULT_SEED}.csv")
 TFIDF_CSV = Path("processed_data", f"051_tfidf_vectorize_{DEFAULT_SEED}.csv")
-OUTPUT_CSV = Path("processed_data", f"062_logistic_combinemetatfidf_{DEFAULT_SEED}.csv")
+OUTPUT_CSV = Path("processed_data", f"063_logistic_combinemetatfidf_{DEFAULT_SEED}.csv")
 
 # Step 1: Load and prepare features
 
@@ -26,10 +27,13 @@ df_meta = df_meta.with_columns(
 )
 meta_cols = [col for col in df_meta.columns if col not in ["references", "procedure", "spatial", "issued_date"]]
 
+df_stylistic = pl.read_csv(STYLISTIC_CSV)
+stylistic_cols = ['ecli'] + [col for col in df_stylistic.columns if col.startswith('stylistic_')]
+
 df_tfidf = pl.read_csv(TFIDF_CSV)
 tfidf_cols = ['ecli'] + [col for col in df_tfidf.columns if col.startswith('tfidf_')]
 
-df = df_meta.select(meta_cols).join(df_tfidf.select(tfidf_cols), on='ecli')
+df = df_meta.select(meta_cols).join(df_stylistic.select(stylistic_cols), on='ecli').join(df_tfidf.select(tfidf_cols), on='ecli')
 Y = df["legislative_citation"].to_numpy()
 X = df.drop(["legislative_citation", "ecli"]).to_numpy()
 

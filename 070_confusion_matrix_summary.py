@@ -1,5 +1,5 @@
 """
-Compile confusion matrices from all three models (060, 061, 062) into one summary CSV.
+Compile confusion matrices from all models (060, 061, 062, 063) into one summary CSV.
 
 Output:
     processed_data/070_confusion_matrix_summary_<seed>.csv
@@ -13,8 +13,9 @@ DEFAULT_SEED = 42
 
 META_CSV = Path("processed_data", f"040_combine_meta_{DEFAULT_SEED}.csv")
 META_PRED = Path("processed_data", f"060_logistic_meta_{DEFAULT_SEED}.csv")
-TFIDF_PRED = Path("processed_data", f"061_logistic_tfidf_{DEFAULT_SEED}.csv")
-COMBINED_PRED = Path("processed_data", f"062_logistic_combinemetatfidf_{DEFAULT_SEED}.csv")
+STYLISTIC_PRED = Path("processed_data", f"061_logistic_stylistic_{DEFAULT_SEED}.csv")
+TFIDF_PRED = Path("processed_data", f"062_logistic_tfidf_{DEFAULT_SEED}.csv")
+COMBINED_PRED = Path("processed_data", f"063_logistic_combinemetatfidf_{DEFAULT_SEED}.csv")
 OUTPUT_CSV = Path("processed_data", f"070_confusion_matrix_summary_{DEFAULT_SEED}.csv")
 
 # Step 1: Load all predictions and true labels
@@ -23,6 +24,10 @@ df_meta_input = pl.read_csv(META_CSV)
 df_meta_pred = pl.read_csv(META_PRED)
 Y_meta = df_meta_input["legislative_citation"].to_numpy()
 preds_meta = df_meta_pred["prediction"].to_numpy()
+
+df_stylistic_pred = pl.read_csv(STYLISTIC_PRED)
+Y_stylistic = df_stylistic_pred["legislative_citation"].to_numpy()
+preds_stylistic = df_stylistic_pred["prediction"].to_numpy()
 
 df_tfidf_pred = pl.read_csv(TFIDF_PRED)
 Y_tfidf = df_tfidf_pred["legislative_citation"].to_numpy()
@@ -36,8 +41,9 @@ preds_combined = df_combined["prediction"].to_numpy()
 
 models = {
     "060_meta": (Y_meta, preds_meta),
-    "061_tfidf": (Y_tfidf, preds_tfidf),
-    "062_combined": (Y_combined, preds_combined)
+    "061_stylistic": (Y_stylistic, preds_stylistic),
+    "062_tfidf": (Y_tfidf, preds_tfidf),
+    "063_combined": (Y_combined, preds_combined)
 }
 
 results = []

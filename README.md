@@ -58,8 +58,9 @@ judicial_signals/
 ├── 050_tfidf_preprocess.py
 ├── 051_tfidf_vectorize.py
 ├── 060_logistic_meta.py
-├── 061_logistic_tfidf.py
-├── 062_logistic_combinemetatfidf.py
+├── 061_logistic_stylistic.py
+├── 062_logistic_tfidf.py
+├── 063_logistic_combinemetatfidf.py
 ├── 070_confusion_matrix_summary.py
 ├── pyproject.toml
 ├── uv.lock
@@ -119,9 +120,10 @@ Fit logistic regression models to estimate associations between features and leg
 | Script | Purpose |
 |--------|----------|
 | `060_logistic_meta.py` | Fit logistic regression on metadata features only (court, subject, year) |
-| `061_logistic_tfidf.py` | Fit logistic regression on TF-IDF text features only |
-| `062_logistic_combinemetatfidf.py` | Fit logistic regression combining metadata and TF-IDF features |
-| `070_confusion_matrix_summary.py` | Compiles metrics and coefficients summary for all three models |
+| `061_logistic_stylistic.py` | Fit logistic regression on stylistic features (length, complexity) — placeholder |
+| `062_logistic_tfidf.py` | Fit logistic regression on TF-IDF text features only |
+| `063_logistic_combinemetatfidf.py` | Fit logistic regression combining metadata and TF-IDF features |
+| `070_confusion_matrix_summary.py` | Compiles metrics and coefficients summary for all models |
 
 ## Contact
 

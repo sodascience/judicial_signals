@@ -3,7 +3,7 @@ Fit logistic regression model to estimate the association between text features 
 Uses only TF-IDF text features from judgment text.
 
 Output:
-    processed_data/061_logistic_tfidf_<seed>.csv
+    processed_data/062_logistic_tfidf_<seed>.csv
 """
 
 from pathlib import Path
@@ -14,7 +14,7 @@ from src.evaluation_helpers import binary_classification_metrics, print_confusio
 DEFAULT_SEED = 42
 
 INPUT_CSV = Path("processed_data", f"051_tfidf_vectorize_{DEFAULT_SEED}.csv")
-OUTPUT_CSV = Path("processed_data", f"061_logistic_tfidf_{DEFAULT_SEED}.csv")
+OUTPUT_CSV = Path("processed_data", f"062_logistic_tfidf_{DEFAULT_SEED}.csv")
 
 # Step 1: Load and prepare features
 
