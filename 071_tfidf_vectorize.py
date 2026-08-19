@@ -4,7 +4,7 @@ Apply TF-IDF vectorization.
 Reads cleaned texts, fits TF-IDF with 1000 features, saves output.
 
 Output:
-    processed_data/051_tfidf_vectorize_<seed>.csv
+    processed_data/071_tfidf_vectorize_<seed>.csv
 """
 
 # step 0 import libraries and set-up directories
@@ -14,8 +14,8 @@ import polars as pl
 from sklearn.feature_extraction.text import TfidfVectorizer
 
 DEFAULT_SEED = 42
-INPUT_CSV = Path("processed_data", f"050_tfidf_preprocessed_{DEFAULT_SEED}.csv")
-OUTPUT_CSV = Path("processed_data", f"051_tfidf_vectorize_{DEFAULT_SEED}.csv")
+INPUT_CSV = Path("processed_data", f"070_tfidf_preprocessed_{DEFAULT_SEED}.csv")
+OUTPUT_CSV = Path("processed_data", f"071_tfidf_vectorize_{DEFAULT_SEED}.csv")
 
 # step 1:  Vectorize texts using TF-IDF.
 

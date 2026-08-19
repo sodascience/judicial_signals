@@ -3,7 +3,7 @@ Fit logistic regression model to estimate the association between metadata varia
 Uses only metadata variables (creator, subject, year).
 
 Output:
-    processed_data/060_logistic_meta_<seed>.csv
+    processed_data/050_logistic_meta_<seed>.csv
 """
 
 from pathlib import Path
@@ -14,7 +14,7 @@ from src.evaluation_helpers import binary_classification_metrics, print_confusio
 DEFAULT_SEED = 42
 
 INPUT_CSV = Path("processed_data", f"040_combine_meta_{DEFAULT_SEED}.csv")
-OUTPUT_CSV = Path("processed_data", f"060_logistic_meta_{DEFAULT_SEED}.csv")
+OUTPUT_CSV = Path("processed_data", f"050_logistic_meta_{DEFAULT_SEED}.csv")
 
 # Step 1: Load and prepare features
 

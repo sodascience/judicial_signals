@@ -1,11 +1,10 @@
 """
 PLACEHOLDER — not yet implemented.
 
-Logistic Regression to estimate the association between stylistic elements of court judgements and legislative citation.
+Fit logistic regression model to estimate the association between stylistic
+elements of court judgements and legislative citation.
 
-Stylistic features to include (TBD):
-    - Text length (words/characters)
-    - Sentence/word complexity
+Reads stylistic features produced by 060_stylistic_extract.py.
 
 Output:
     processed_data/061_logistic_stylistic_<seed>.csv
@@ -18,9 +17,9 @@ from src.evaluation_helpers import binary_classification_metrics, print_confusio
 
 DEFAULT_SEED = 42
 
-INPUT_CSV = Path("processed_data", f"041_combine_fulltext_{DEFAULT_SEED}.csv")
+INPUT_CSV = Path("processed_data", f"060_stylistic_extract_{DEFAULT_SEED}.csv")
 OUTPUT_CSV = Path("processed_data", f"061_logistic_stylistic_{DEFAULT_SEED}.csv")
 
-# TODO: Step 1 - Extract stylistic features (length, complexity)
+# TODO: Step 1 - Load stylistic features and fit logistic regression model
 
-# TODO: Step 2 - Save to CSV
+# TODO: Step 2 - Save predictions to CSV

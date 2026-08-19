@@ -55,13 +55,14 @@ judicial_signals/
 ├── 035_judgement_not_cited_statistics.py
 ├── 040_combine_meta.py
 ├── 041_combine_fulltext.py
-├── 050_tfidf_preprocess.py
-├── 051_tfidf_vectorize.py
-├── 060_logistic_meta.py
+├── 050_logistic_meta.py
+├── 060_stylistic_extract.py
 ├── 061_logistic_stylistic.py
-├── 062_logistic_tfidf.py
-├── 063_logistic_combinemetatfidf.py
-├── 070_confusion_matrix_summary.py
+├── 070_tfidf_preprocess.py
+├── 071_tfidf_vectorize.py
+├── 072_logistic_tfidf.py
+├── 080_logistic_combined.py
+├── 090_confusion_matrix_summary.py
 ├── pyproject.toml
 ├── uv.lock
 ├── LICENSE
@@ -110,20 +111,39 @@ Build a binary labelled dataset (legislative_citation = 1 for cited, 0 for not_c
 |----------|----------|
 | `040_combine_meta.py` | Combines cited and not_cited metadata into a single binary dataset |
 | `041_combine_fulltext.py` | Combines cited and not_cited full texts into a binary dataset |
-| `050_tfidf_preprocess.py` | Cleans and preprocesses judgement texts (lowercasing, punctuation removal, etc.) |
-| `051_tfidf_vectorize.py` | Fits a TF-IDF vectorizer (1000 features) and saves the document-term matrix |
 
-### Step 5: Logistic regression models
-
-Fit logistic regression models to estimate associations between features and legislation linkage.
+### Step 5: Metadata model
 
 | Script | Purpose |
 |--------|----------|
-| `060_logistic_meta.py` | Fit logistic regression on metadata features only (court, subject, year) |
-| `061_logistic_stylistic.py` | Fit logistic regression on stylistic features (length, complexity) — placeholder |
-| `062_logistic_tfidf.py` | Fit logistic regression on TF-IDF text features only |
-| `063_logistic_combinemetatfidf.py` | Fit logistic regression combining metadata and TF-IDF features |
-| `070_confusion_matrix_summary.py` | Compiles metrics and coefficients summary for all models |
+| `050_logistic_meta.py` | Fit logistic regression on metadata features only (court, subject, year) |
+
+### Step 6: Stylistic model
+
+| Script | Purpose |
+|--------|----------|
+| `060_stylistic_extract.py` | Extracts stylistic features (length, complexity) from judgement text — placeholder |
+| `061_logistic_stylistic.py` | Fit logistic regression on stylistic features — placeholder |
+
+### Step 7: TF-IDF model
+
+| Script | Purpose |
+|--------|----------|
+| `070_tfidf_preprocess.py` | Cleans and preprocesses judgement texts (lowercasing, punctuation removal, etc.) |
+| `071_tfidf_vectorize.py` | Fits a TF-IDF vectorizer (1000 features) and saves the document-term matrix |
+| `072_logistic_tfidf.py` | Fit logistic regression on TF-IDF text features only |
+
+### Step 8: Combined model
+
+| Script | Purpose |
+|--------|----------|
+| `080_logistic_combined.py` | Fit logistic regression combining metadata, stylistic, and TF-IDF features |
+
+### Step 9: Summary
+
+| Script | Purpose |
+|--------|----------|
+| `090_confusion_matrix_summary.py` | Compiles metrics and coefficients summary for all models |
 
 ## Contact
 

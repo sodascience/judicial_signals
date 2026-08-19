@@ -7,7 +7,7 @@ Reads the combined fulltext CSV and applies the following cleaning steps:
     3. Remove legal and calendar stopwords
 
 Document-frequency filtering (`min_df` / `max_df`) is applied in
-`051_tfidf_vectorize.py`.
+`071_tfidf_vectorize.py`.
 
 Stemming (SnowballStemmer) is not applied yet. 
 
@@ -15,7 +15,7 @@ Input:
     processed_data/041_combine_fulltext_<seed>.csv
 
 Output:
-    processed_data/050_tfidf_preprocessed_<seed>.csv
+    processed_data/070_tfidf_preprocessed_<seed>.csv
 """
 
 # Step 0 import libraries and set up directories
@@ -28,7 +28,7 @@ import polars as pl
 DEFAULT_SEED = 42
 
 INPUT_CSV = Path("processed_data", f"041_combine_fulltext_{DEFAULT_SEED}.csv")
-OUTPUT_CSV = Path("processed_data", f"050_tfidf_preprocessed_{DEFAULT_SEED}.csv")
+OUTPUT_CSV = Path("processed_data", f"070_tfidf_preprocessed_{DEFAULT_SEED}.csv")
 
 # stemmer = SnowballStemmer("dutch")
 
@@ -36,13 +36,13 @@ OUTPUT_CSV = Path("processed_data", f"050_tfidf_preprocessed_{DEFAULT_SEED}.csv"
 # Legal stopwords
 legal_stopwords = {
     # Courts/institutions/judges
-    "rechtbank", "hof", "instantie", "rechter", "raadsheer","enkelvoudig","voorzieningenrechter", "kantonrechter",
+    "rechtbank","hof","instantie","rechter","raadsheer","enkelvoudig","voorzieningenrechter","kantonrechter",
     # Procedure
-    "procedure", "zaak", "vonnis", "uitspraak", "artikel", "zaaknummer",
+    "procedure","zaak","vonnis","uitspraak","artikel","zaaknummer",
     # months
-    "januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december",
+    "januari", "februari","maart","april", "mei","juni","juli","augustus","september","oktober","november","december",
     # Procedural parties
-    "verweerder", "gedaagde", "verzoeker", "verzoekster" "appellant", "appellante", "geïntimeerde", "eiser", "eiseres", "eisers"
+    "verweerder","gedaagde","verzoeker","verzoekster","appellant","appellante","geïntimeerde","eiser","eiseres","eisers",
 }
 
 def clean_text(text: str) -> str:
@@ -76,7 +76,7 @@ def main():
     texts = [normalize_text(text) if isinstance(text, str) else '' for text in df['uitspraak']]
     cleaned = [clean_text(text) for text in texts] # above function
     
-    output_df = df.select(['ecli', 'linked_to_legislation']).with_columns(
+    output_df = df.select(['ecli', 'legislative_citation']).with_columns(
         pl.Series('cleaned_uitspraak', cleaned)
     )
     
