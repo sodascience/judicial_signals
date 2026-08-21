@@ -40,7 +40,6 @@ judicial_signals/
 ├── src/                                # Utility modules
 │   ├── courts.py                       # Dutch court URI → name/ECLI lookup
 │   ├── xml_helpers.py                  # XML parsing utilities for rechtspraak.nl
-│   ├── combine_helpers.py              # Helpers for linking legislation to judgements
 │   └── evaluation_helpers.py           # Metrics and reporting for model evaluation
 ├── 010_legislation_download.py
 ├── 011_legislation_find_ecli.py
@@ -49,12 +48,12 @@ judicial_signals/
 ├── 022_judgement_cited_fulltext.py
 ├── 030_judgement_not_cited_search.py
 ├── 031_judgement_not_cited_remove_overlap.py
-├── 032_judgement_not_cited_sample_download.py
+├── 032_judgement_not_cited_sample_strat.py
+├── 032_judgement_not_cited_sample_random.py
 ├── 033_judgement_not_cited_meta.py
 ├── 034_judgement_not_cited_fulltext.py
-├── 035_judgement_not_cited_statistics.py
-├── 040_combine_meta.py
-├── 041_combine_fulltext.py
+├── 041_distribution_summary.py
+├── 040_combine_dataset.py
 ├── 050_logistic_meta.py
 ├── 060_stylistic_extract.py
 ├── 061_logistic_stylistic.py
@@ -98,10 +97,11 @@ Download a comparison set of court judgements that are not cited in legislation.
 |--------|---------|
 | `030_judgement_not_cited_search.py` | Searches rechtspraak.nl API for ECLIs and saves to txt |
 | `031_judgement_not_cited_remove_overlap.py` | Removes judgements that appear in both cited and not_cited datasets (conflicting labels), raw data untouched |
-| `032_judgement_not_cited_sample_download.py` | Downloads a seed-based sample of not_cited judgement XMLs |
+| `032_judgement_not_cited_sample_strat.py` | Creates/downloads a stratified seed-based not_cited sample |
+| `032_judgement_not_cited_sample_random.py` | Creates/downloads a uniform random seed-based not_cited sample |
 | `033_judgement_not_cited_meta.py` | Extracts metadata from the seed-based not_cited sample |
 | `034_judgement_not_cited_fulltext.py` | Extracts full text from the seed-based not_cited sample |
-| `035_judgement_not_cited_statistics.py` | Descriptive statistics for the seed-based not_cited sample |
+| `041_distribution_summary.py` | Distribution summaries for court_type, year, and subfield across cited/sample/full populations |
 
 ### Step 4: Combine and preprocess
 
@@ -109,8 +109,7 @@ Build a binary labelled dataset (legislative_citation = 1 for cited, 0 for not_c
 
 | Script | Purpose |
 |----------|----------|
-| `040_combine_meta.py` | Combines cited and not_cited metadata + full text into one binary dataset |
-| `041_combine_fulltext.py` | Deprecated compatibility wrapper for the unified combine output |
+| `040_combine_dataset.py` | Combines cited and not_cited metadata + full text into one binary dataset |
 
 ### Step 5: Metadata model
 
@@ -122,8 +121,49 @@ Build a binary labelled dataset (legislative_citation = 1 for cited, 0 for not_c
 
 | Script | Purpose |
 |--------|----------|
-| `060_stylistic_extract.py` | Extracts stylistic features (length, complexity) from judgement text — placeholder |
-| `061_logistic_stylistic.py` | Fit logistic regression on stylistic features — placeholder |
+| `060_stylistic_extract.py` | Extracts stylistic features from judgement text |
+| `061_logistic_stylistic.py` | Fit logistic regression on stylistic features only |
+
+## Pipeline branches (important)
+
+The project now has three practical branches:
+
+1. **Fixed cited branch** (always the same source)
+	- `020` → `021` → `022`
+	- Outputs: `021_judgement_cited_meta.csv`, `022_judgement_cited_fulltext.csv`
+
+2. **Not-cited stratified branch** (kept for comparison)
+	- `032_judgement_not_cited_sample_strat.py` (+ optional downstream runs you explicitly point to strat files)
+	- Outputs are tagged with `_strat_<seed>`
+
+3. **Not-cited random branch** (current modeling branch)
+	- `032_judgement_not_cited_sample_random.py` → `033` → `034` → `041` → `040` → `050/060/061/070/071/072/080/090`
+	- Outputs are tagged with `_random_<seed>` and are the files consumed by current model scripts.
+
+If scripts appear mixed, that is usually because old non-random CSVs are still present in `processed_data/`.
+
+## Archive old non-random outputs
+
+Use this to move legacy not-cited/model outputs (without `_random_`/`_strat_`) into an archive folder.
+
+```zsh
+mkdir -p processed_data/archive_legacy
+for f in processed_data/{033,034,035,040,041,050,060,061,070,071,072,080,090}_*.csv; do
+  [[ -e "$f" ]] || continue
+  [[ "$f" == *_random_* || "$f" == *_strat_* ]] && continue
+  mv "$f" processed_data/archive_legacy/
+done
+```
+
+Preview first (no move):
+
+```zsh
+for f in processed_data/{033,034,035,040,041,050,060,061,070,071,072,080,090}_*.csv; do
+  [[ -e "$f" ]] || continue
+  [[ "$f" == *_random_* || "$f" == *_strat_* ]] && continue
+  echo "$f"
+done
+```
 
 ### Step 7: TF-IDF model
 

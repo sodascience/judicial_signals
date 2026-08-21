@@ -14,8 +14,8 @@ import polars as pl
 from sklearn.feature_extraction.text import TfidfVectorizer
 
 DEFAULT_SEED = 42
-INPUT_CSV = Path("processed_data", f"070_tfidf_preprocessed_{DEFAULT_SEED}.csv")
-OUTPUT_CSV = Path("processed_data", f"071_tfidf_vectorize_{DEFAULT_SEED}.csv")
+INPUT_CSV = Path("processed_data", f"070_tfidf_preprocessed_random_{DEFAULT_SEED}.csv")
+OUTPUT_CSV = Path("processed_data", f"071_tfidf_vectorize_random_{DEFAULT_SEED}.csv")
 
 # step 1:  Vectorize texts using TF-IDF.
 

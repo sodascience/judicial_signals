@@ -6,7 +6,7 @@ x(=1) if court judgements are directly referenced by Y (cited)
 X(=0) if court judgements are not directly referenced by Y (not_cited sample)
 
 Output:
-    processed_data/040_combine_dataset_<seed>.csv
+    processed_data/040_combine_dataset_random_<seed>.csv
 """
 
 # step 0: set up libraries and directories
@@ -17,8 +17,8 @@ import polars as pl
 DEFAULT_SEED = 42
 
 JUDGEMENT_FULLTEXT_CSV = Path("processed_data", "022_judgement_cited_fulltext.csv")
-JUDGEMENT_NOT_CITED_FULLTEXT_CSV = Path("processed_data", f"034_judgement_not_cited_fulltext_{DEFAULT_SEED}.csv")
-OUTPUT_FULL_TRAINING_CSV = Path("processed_data", f"040_combine_dataset_{DEFAULT_SEED}.csv")
+JUDGEMENT_NOT_CITED_FULLTEXT_CSV = Path("processed_data", f"034_judgement_not_cited_fulltext_random_{DEFAULT_SEED}.csv")
+OUTPUT_FULL_TRAINING_CSV = Path("processed_data", f"040_combine_dataset_random_{DEFAULT_SEED}.csv")
 
 
 def create_binary_training_dataset(cited_df: pl.DataFrame, all_df: pl.DataFrame) -> pl.DataFrame:
@@ -47,7 +47,7 @@ def main():
     full_dataset = create_binary_training_dataset(judge_cited, judge_not_cited)
     full_dataset.write_csv(OUTPUT_FULL_TRAINING_CSV)
 
-    print(f"✓ Created full training dataset: {len(full_dataset)} judgments")
+    print(f"✓ Created dataset: {len(full_dataset)} judgments")
     print(f"  - Cited (legislative citation): {(full_dataset['legislative_citation'] == 1).sum()}")
     print(f"  - Not cited: {(full_dataset['legislative_citation'] == 0).sum()}")
     print(f"✓ Saved to {OUTPUT_FULL_TRAINING_CSV}\n")

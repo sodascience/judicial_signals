@@ -13,8 +13,8 @@ from src.evaluation_helpers import binary_classification_metrics, print_confusio
 
 DEFAULT_SEED = 42
 
-INPUT_CSV = Path("processed_data", f"040_combine_dataset_{DEFAULT_SEED}.csv")
-OUTPUT_CSV = Path("processed_data", f"050_logistic_meta_{DEFAULT_SEED}.csv")
+INPUT_CSV = Path("processed_data", f"040_combine_dataset_random_{DEFAULT_SEED}.csv")
+OUTPUT_CSV = Path("processed_data", f"050_logistic_meta_random_{DEFAULT_SEED}.csv")
 
 # Main function
 

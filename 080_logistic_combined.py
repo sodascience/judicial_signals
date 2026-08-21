@@ -13,10 +13,10 @@ from src.evaluation_helpers import binary_classification_metrics, print_confusio
 
 DEFAULT_SEED = 42
 
-META_CSV = Path("processed_data", f"040_combine_dataset_{DEFAULT_SEED}.csv")
-STYLISTIC_CSV = Path("processed_data", "060_stylistic_features.csv")
-TFIDF_CSV = Path("processed_data", f"071_tfidf_vectorize_{DEFAULT_SEED}.csv")
-OUTPUT_CSV = Path("processed_data", f"080_logistic_combined_{DEFAULT_SEED}.csv")
+META_CSV = Path("processed_data", f"040_combine_dataset_random_{DEFAULT_SEED}.csv")
+STYLISTIC_CSV = Path("processed_data", f"060_stylistic_features_random_{DEFAULT_SEED}.csv")
+TFIDF_CSV = Path("processed_data", f"071_tfidf_vectorize_random_{DEFAULT_SEED}.csv")
+OUTPUT_CSV = Path("processed_data", f"080_logistic_combined_random_{DEFAULT_SEED}.csv")
 
 
 def main() -> None:

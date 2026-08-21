@@ -7,7 +7,7 @@ Reads 033_judgement_not_cited_meta.csv, adds three columns from XML files:
 - uitspraak: full judgment text
 
 Output:
-    processed_data/034_judgement_not_cited_fulltext_<seed>.csv
+    processed_data/034_judgement_not_cited_fulltext_random_<seed>.csv
 """
 
 # step 0: import libraries and set up directories
@@ -20,15 +20,15 @@ DEFAULT_SEED = 42
 
 
 def judgements_dir_path(seed: int) -> Path:
-    return Path("raw_data", "03_judgement", f"sample_{seed}")
+    return Path("raw_data", "03_judgement", f"sample_random_{seed}")
 
 
 def input_csv_path(seed: int) -> Path:
-    return Path("processed_data", f"033_judgement_not_cited_meta_{seed}.csv")
+    return Path("processed_data", f"033_judgement_not_cited_meta_random_{seed}.csv")
 
 
 def output_csv_path(seed: int) -> Path:
-    return Path("processed_data", f"034_judgement_not_cited_fulltext_{seed}.csv")
+    return Path("processed_data", f"034_judgement_not_cited_fulltext_random_{seed}.csv")
 
 
 def main():

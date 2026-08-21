@@ -4,18 +4,18 @@ Draw a stratified sample of court cases and download their XML files.
 The sample is deterministic: `random.seed(42)` is used before sampling.
 
 This script does two things (run them in order):
-1. uv run 032_judgement_not_cited_sample_download.py sample
+1. uv run 032_judgement_not_cited_sample_strat.py sample
 Reads the full list of case IDs (ECLIs), draws a stratified random sample, saves the result.
-2. uv run 032_judgement_not_cited_sample_download.py download
+2. uv run 032_judgement_not_cited_sample_strat.py download
 Downloads the XML files for the sample. Skips those already downloaded.
 
 Input:
 - processed_data/030_judgement_not_cited_all_eclis.txt
 
 Output:
-- processed_data/032_judgement_not_cited_sample_<seed>.txt  → sampled ECLIs
-- raw_data/03_judgement/sample_<seed>/*.xml                 → downloaded XMLs
-- logs/032_failed_downloads_<seed>.log                      → log of fail downloads
+- processed_data/032_judgement_not_cited_sample_strat_<seed>.txt  → sampled ECLIs
+- raw_data/03_judgement/sample_strat_<seed>/*.xml                 → downloaded XMLs
+- logs/032_failed_downloads_strat_<seed>.log                      → log of fail downloads
 """
 
 # step 0: set up libraries and directories
@@ -33,9 +33,9 @@ from src.courts import COURTS
 ECLI_LIST = Path("processed_data/030_judgement_not_cited_all_eclis.txt")
 CITED_META = Path("processed_data/021_judgement_cited_meta.csv")
 DEFAULT_SEED = 42
-SAMPLE_FILE = Path("processed_data", f"032_judgement_not_cited_sample_{DEFAULT_SEED}.txt")
-DOWNLOAD_DIR = Path("raw_data", "03_judgement", f"sample_{DEFAULT_SEED}")
-FAILED_LOG = Path("logs", f"032_failed_downloads_{DEFAULT_SEED}.log")
+SAMPLE_FILE = Path("processed_data", f"032_judgement_not_cited_sample_strat_{DEFAULT_SEED}.txt")
+DOWNLOAD_DIR = Path("raw_data", "03_judgement", f"sample_strat_{DEFAULT_SEED}")
+FAILED_LOG = Path("logs", f"032_failed_downloads_strat_{DEFAULT_SEED}.log")
 
 CODE_TO_TYPE = {}
 NAME_TO_TYPE = {}
@@ -132,7 +132,7 @@ def download():
 
 if __name__ == "__main__":
     if len(sys.argv) < 2 or sys.argv[1] not in ("sample", "download"):
-        print("Usage: uv run 032_judgement_not_cited_sample_download.py [sample|download]")
+        print("Usage: uv run 032_judgement_not_cited_sample_strat.py [sample|download]")
     elif sys.argv[1] == "sample":
         sample()
     else:

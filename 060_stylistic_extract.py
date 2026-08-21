@@ -5,7 +5,7 @@ Features are computed on the raw `uitspraak` text without lowercasing,
 stopword removal, or other normalization that would destroy word boundaries.
 
 Output:
-    processed_data/060_stylistic_features.csv
+    processed_data/060_stylistic_features_random_<seed>.csv
 """
 
 from pathlib import Path
@@ -14,8 +14,8 @@ import polars as pl
 
 DEFAULT_SEED = 42
 
-INPUT_CSV = Path("processed_data", f"040_combine_dataset_{DEFAULT_SEED}.csv")
-OUTPUT_CSV = Path("processed_data", "060_stylistic_features.csv")
+INPUT_CSV = Path("processed_data", f"040_combine_dataset_random_{DEFAULT_SEED}.csv")
+OUTPUT_CSV = Path("processed_data", f"060_stylistic_features_random_{DEFAULT_SEED}.csv")
 
 WORD_PATTERN = re.compile(r"[^\W_]+(?:[-'][^\W_]+)*", flags=re.UNICODE)
 

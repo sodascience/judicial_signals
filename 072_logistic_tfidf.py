@@ -13,8 +13,8 @@ from src.evaluation_helpers import binary_classification_metrics, print_confusio
 
 DEFAULT_SEED = 42
 
-INPUT_CSV = Path("processed_data", f"071_tfidf_vectorize_{DEFAULT_SEED}.csv")
-OUTPUT_CSV = Path("processed_data", f"072_logistic_tfidf_{DEFAULT_SEED}.csv")
+INPUT_CSV = Path("processed_data", f"071_tfidf_vectorize_random_{DEFAULT_SEED}.csv")
+OUTPUT_CSV = Path("processed_data", f"072_logistic_tfidf_random_{DEFAULT_SEED}.csv")
 
 # Step 1: Load and prepare features
 

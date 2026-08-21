@@ -11,12 +11,12 @@ from src.evaluation_helpers import binary_classification_metrics
 
 DEFAULT_SEED = 42
 
-META_CSV = Path("processed_data", f"040_combine_dataset_{DEFAULT_SEED}.csv")
-META_PRED = Path("processed_data", f"050_logistic_meta_{DEFAULT_SEED}.csv")
-STYLISTIC_PRED = Path("processed_data", f"061_logistic_stylistic_{DEFAULT_SEED}.csv")
-TFIDF_PRED = Path("processed_data", f"072_logistic_tfidf_{DEFAULT_SEED}.csv")
-COMBINED_PRED = Path("processed_data", f"080_logistic_combined_{DEFAULT_SEED}.csv")
-OUTPUT_CSV = Path("processed_data", f"090_confusion_matrix_summary_{DEFAULT_SEED}.csv")
+META_CSV = Path("processed_data", f"040_combine_dataset_random_{DEFAULT_SEED}.csv")
+META_PRED = Path("processed_data", f"050_logistic_meta_random_{DEFAULT_SEED}.csv")
+STYLISTIC_PRED = Path("processed_data", f"061_logistic_stylistic_random_{DEFAULT_SEED}.csv")
+TFIDF_PRED = Path("processed_data", f"072_logistic_tfidf_random_{DEFAULT_SEED}.csv")
+COMBINED_PRED = Path("processed_data", f"080_logistic_combined_random_{DEFAULT_SEED}.csv")
+OUTPUT_CSV = Path("processed_data", f"090_confusion_matrix_summary_random_{DEFAULT_SEED}.csv")
 
 
 def _normalize_target_column(df: pl.DataFrame) -> pl.DataFrame:

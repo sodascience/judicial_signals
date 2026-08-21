@@ -1,16 +1,16 @@
 """
 Extract judgement metadata from downloaded XML files (from general court search).
 
-Reads the ECLI sample list written by 032_judgement_not_cited_sample_download.py
+Reads the ECLI sample list written by 032_judgement_not_cited_sample_random.py
 and extracts metadata only for those XMLs.
-Similar to 021_judgement_cited_meta.py but for judgements from 032_judgement_not_cited_sample_download.py.
+Similar to 021_judgement_cited_meta.py but for judgements from 032_judgement_not_cited_sample_random.py.
 
 Input:
-    processed_data/032_judgement_not_cited_sample_<seed>.txt → sampled ECLIs from 032
-    raw_data/03_judgement/sample_<seed>/*.xml                → downloaded XMLs
+    processed_data/032_judgement_not_cited_sample_random_<seed>.txt → sampled ECLIs from 032
+    raw_data/03_judgement/sample_random_<seed>/*.xml                → downloaded XMLs
 
 Output:
-    processed_data/033_judgement_not_cited_meta_<seed>.csv
+    processed_data/033_judgement_not_cited_meta_random_<seed>.csv
 """
 
 # step 0: import libraries and set up directories
@@ -24,11 +24,11 @@ JUDGEMENTS_BASE = Path("raw_data", "03_judgement")
 
 
 def sample_list_path(seed: int) -> Path:
-    return Path("processed_data", f"032_judgement_not_cited_sample_{seed}.txt")
+    return Path("processed_data", f"032_judgement_not_cited_sample_random_{seed}.txt")
 
 
 def output_csv_path(seed: int) -> Path:
-    return Path("processed_data", f"033_judgement_not_cited_meta_{seed}.csv")
+    return Path("processed_data", f"033_judgement_not_cited_meta_random_{seed}.csv")
 
 
 def build_judgement_dataframe(judgement_xml_dir: Path, eclis: list[str]) -> pl.DataFrame:
@@ -59,13 +59,13 @@ def main():
     output_csv  = output_csv_path(seed)
 
     if not sample_list.exists():
-        print(f"ERROR: {sample_list} not found. Run 032_judgement_not_cited_sample_download.py first.")
+        print(f"ERROR: {sample_list} not found. Run 032_judgement_not_cited_sample_random.py first.")
         return
 
     eclis = [e for e in sample_list.read_text().splitlines() if e]
     print(f"Sample: {len(eclis)} ECLIs from {sample_list}")
 
-    judgements_dir = JUDGEMENTS_BASE / f"sample_{seed}"
+    judgements_dir = JUDGEMENTS_BASE / f"sample_random_{seed}"
 
     if not judgements_dir.exists():
         print(f"ERROR: {judgements_dir} not found.")
