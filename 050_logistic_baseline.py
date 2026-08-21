@@ -1,9 +1,10 @@
 """
-Fit logistic regression model to estimate the association between metadata variables and legislation linkage.
-Uses only metadata variables (creator, subject, year).
+Fit baseline logistic regression model for legislation linkage.
+
+This baseline model uses only metadata variables (creator, subject, year).
 
 Output:
-    processed_data/050_logistic_meta_<seed>.csv
+    processed_data/050_logistic_baseline_random_<seed>.csv
 """
 
 from pathlib import Path
@@ -14,12 +15,12 @@ from src.evaluation_helpers import binary_classification_metrics, print_confusio
 DEFAULT_SEED = 42
 
 INPUT_CSV = Path("processed_data", f"040_combine_dataset_random_{DEFAULT_SEED}.csv")
-OUTPUT_CSV = Path("processed_data", f"050_logistic_meta_random_{DEFAULT_SEED}.csv")
+OUTPUT_CSV = Path("processed_data", f"050_logistic_baseline_random_{DEFAULT_SEED}.csv")
 
 # Main function
 
 def main() -> None:
-    """Fit logistic regression on metadata features and save predictions."""
+    """Fit baseline logistic regression on metadata features and save predictions."""
     df = pl.read_csv(INPUT_CSV)
     df = df.to_dummies(columns=["creator", "subject"])
     df = df.with_columns(

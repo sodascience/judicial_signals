@@ -11,8 +11,8 @@ from src.evaluation_helpers import binary_classification_metrics
 
 DEFAULT_SEED = 42
 
-META_CSV = Path("processed_data", f"040_combine_dataset_random_{DEFAULT_SEED}.csv")
-META_PRED = Path("processed_data", f"050_logistic_meta_random_{DEFAULT_SEED}.csv")
+BASELINE_INPUT_CSV = Path("processed_data", f"040_combine_dataset_random_{DEFAULT_SEED}.csv")
+BASELINE_PRED = Path("processed_data", f"050_logistic_baseline_random_{DEFAULT_SEED}.csv")
 STYLISTIC_PRED = Path("processed_data", f"061_logistic_stylistic_random_{DEFAULT_SEED}.csv")
 TFIDF_PRED = Path("processed_data", f"072_logistic_tfidf_random_{DEFAULT_SEED}.csv")
 COMBINED_PRED = Path("processed_data", f"080_logistic_combined_random_{DEFAULT_SEED}.csv")
@@ -29,10 +29,10 @@ def _normalize_target_column(df: pl.DataFrame) -> pl.DataFrame:
 
 # Step 1: Load all predictions and true labels
 
-df_meta_input = _normalize_target_column(pl.read_csv(META_CSV))
-df_meta_pred = _normalize_target_column(pl.read_csv(META_PRED))
-Y_meta = df_meta_input["legislative_citation"].to_numpy()
-preds_meta = df_meta_pred["prediction"].to_numpy()
+df_baseline_input = _normalize_target_column(pl.read_csv(BASELINE_INPUT_CSV))
+df_baseline_pred = _normalize_target_column(pl.read_csv(BASELINE_PRED))
+Y_baseline = df_baseline_input["legislative_citation"].to_numpy()
+preds_baseline = df_baseline_pred["prediction"].to_numpy()
 
 df_stylistic_pred = _normalize_target_column(pl.read_csv(STYLISTIC_PRED))
 Y_stylistic = df_stylistic_pred["legislative_citation"].to_numpy()
@@ -49,7 +49,7 @@ preds_combined = df_combined["prediction"].to_numpy()
 # Step 2: Calculate metrics for all models
 
 models = {
-    "050_meta": (Y_meta, preds_meta),
+    "050_baseline": (Y_baseline, preds_baseline),
     "061_stylistic": (Y_stylistic, preds_stylistic),
     "072_tfidf": (Y_tfidf, preds_tfidf),
     "080_combined": (Y_combined, preds_combined)

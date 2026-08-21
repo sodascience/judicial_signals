@@ -54,7 +54,7 @@ judicial_signals/
 ├── 034_judgement_not_cited_fulltext.py
 ├── 041_distribution_summary.py
 ├── 040_combine_dataset.py
-├── 050_logistic_meta.py
+├── 050_logistic_baseline.py
 ├── 060_stylistic_extract.py
 ├── 061_logistic_stylistic.py
 ├── 070_tfidf_preprocess.py
@@ -111,11 +111,11 @@ Build a binary labelled dataset (legislative_citation = 1 for cited, 0 for not_c
 |----------|----------|
 | `040_combine_dataset.py` | Combines cited and not_cited metadata + full text into one binary dataset |
 
-### Step 5: Metadata model
+### Step 5: Baseline model
 
 | Script | Purpose |
 |--------|----------|
-| `050_logistic_meta.py` | Fit logistic regression on metadata features only (court, subject, year) |
+| `050_logistic_baseline.py` | Fit baseline logistic regression on metadata features only (court, subject, year) |
 
 ### Step 6: Stylistic model
 
