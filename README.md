@@ -3,11 +3,9 @@
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=fff)
 ![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)
 
-How do judicial signals lead to changes in Dutch legislation? This project explores the relationship between Dutch court judgements where a legislative flaw is 'signalled'  
+This project explores the relationship between judicial signals in Dutch court judgements and legislative amendments. To be more precise: This research seeks to understand what textual characteristics of Dutch court decisions are associated with legislative uptake that go beyond contextual characteristics such as court type and lega (sub)lfield? 
 
-Which characteristics of judicial signals about legislative flaws in Dutch court rulings increase or decrease the likelihood probability of legislative responsiveness
-
-This project explores the relationship between judicial signals in Dutch court judgements and legislative amendments. It downloads and processes Dutch legislation (from Staatsblad) and court judgements (from rechtspraak.nl), then fits logistic regression models to estimate associations between case features and legislation linkage.
+This project downloads and processes Dutch legislation (from Staatsblad) and court judgements (from rechtspraak.nl), then fits logistic regression models to estimate those associations.
 
 ## Installation
 
@@ -123,47 +121,6 @@ Build a binary labelled dataset (legislative_citation = 1 for cited, 0 for not_c
 |--------|----------|
 | `060_stylistic_extract.py` | Extracts stylistic features from judgement text |
 | `061_logistic_stylistic.py` | Fit logistic regression on stylistic features only |
-
-## Pipeline branches (important)
-
-The project now has three practical branches:
-
-1. **Fixed cited branch** (always the same source)
-	- `020` → `021` → `022`
-	- Outputs: `021_judgement_cited_meta.csv`, `022_judgement_cited_fulltext.csv`
-
-2. **Not-cited stratified branch** (kept for comparison)
-	- `032_judgement_not_cited_sample_strat.py` (+ optional downstream runs you explicitly point to strat files)
-	- Outputs are tagged with `_strat_<seed>`
-
-3. **Not-cited random branch** (current modeling branch)
-	- `032_judgement_not_cited_sample_random.py` → `033` → `034` → `041` → `040` → `050/060/061/070/071/072/080/090`
-	- Outputs are tagged with `_random_<seed>` and are the files consumed by current model scripts.
-
-If scripts appear mixed, that is usually because old non-random CSVs are still present in `processed_data/`.
-
-## Archive old non-random outputs
-
-Use this to move legacy not-cited/model outputs (without `_random_`/`_strat_`) into an archive folder.
-
-```zsh
-mkdir -p processed_data/archive_legacy
-for f in processed_data/{033,034,035,040,041,050,060,061,070,071,072,080,090}_*.csv; do
-  [[ -e "$f" ]] || continue
-  [[ "$f" == *_random_* || "$f" == *_strat_* ]] && continue
-  mv "$f" processed_data/archive_legacy/
-done
-```
-
-Preview first (no move):
-
-```zsh
-for f in processed_data/{033,034,035,040,041,050,060,061,070,071,072,080,090}_*.csv; do
-  [[ -e "$f" ]] || continue
-  [[ "$f" == *_random_* || "$f" == *_strat_* ]] && continue
-  echo "$f"
-done
-```
 
 ### Step 7: TF-IDF model
 
