@@ -3,7 +3,9 @@
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=fff)
 ![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)
 
-This project explores the relationship between judicial signals in Dutch court judgements and legislative amendments. To be more precise: This research seeks to understand what textual characteristics of Dutch court decisions are associated with legislative uptake that go beyond contextual characteristics such as court type and lega (sub)lfield? 
+This project explores the relationship between judicial signals in Dutch court judgements and legislative amendments. The research question guiding the project is: 
+
+To what extend are what textual characteristics of Dutch court decisions are associated with legislative uptake that go beyond contextual characteristics such as court type and lega (sub)lfield. 
 
 This project downloads and processes Dutch legislation (from Staatsblad) and court judgements (from rechtspraak.nl), then fits logistic regression models to estimate those associations.
 
