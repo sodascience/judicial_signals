@@ -53,15 +53,15 @@ judicial_signals/
 ├── 032_judgement_not_cited_sample_random.py
 ├── 033_judgement_not_cited_meta.py
 ├── 034_judgement_not_cited_fulltext.py
-├── 041_distribution_summary.py
 ├── 040_combine_dataset.py
+├── 041_distribution_summary.py
 ├── 050_meta_logistic.py
 ├── 060_stylistic_extract.py
 ├── 061_stylistic_logistic.py
 ├── 070_tfidf_preprocess.py
 ├── 071_tfidf_vectorize.py
-├── 073_tfidf_logistic.py
 ├── 072_tfidf_lasso_glmnet.R
+├── 073_tfidf_logistic.py
 ├── 080_combined_logistic.py
 ├── 090_confusion_matrix_summary.py
 ├── pyproject.toml
@@ -102,15 +102,16 @@ Download a comparison set of court judgements that are not cited in legislation.
 | `032_judgement_not_cited_sample_random.py` | Creates/downloads a uniform random seed-based not_cited sample |
 | `033_judgement_not_cited_meta.py` | Extracts metadata from the seed-based not_cited sample |
 | `034_judgement_not_cited_fulltext.py` | Extracts full text from the seed-based not_cited sample |
-| `041_distribution_summary.py` | Distribution summaries for court_type, year, and subfield across cited/sample/full populations |
 
-### Step 4: Combine and preprocess
+### Step 4: Combine and summarize
 
 Build a binary labelled dataset (legislative_citation = 1 for cited, 0 for not_cited) and prepare text features.
 
 | Script | Purpose |
 |----------|----------|
 | `040_combine_dataset.py` | Combines cited and not_cited metadata + full text into one binary dataset |
+| `041_distribution_summary.py` | Compares cited, sampled not-cited and full not-cited population based upon court type, year and subfield of law |
+
 
 ### Step 5: Baseline model
 
@@ -131,8 +132,8 @@ Build a binary labelled dataset (legislative_citation = 1 for cited, 0 for not_c
 |--------|----------|
 | `070_tfidf_preprocess.py` | Cleans and preprocesses judgement texts (lowercasing, punctuation removal, etc.) |
 | `071_tfidf_vectorize.py` | Fits a TF-IDF vectorizer (1000 features) and saves the document-term matrix |
-| `073_tfidf_logistic.py` | Fit logistic regression on TF-IDF text features only |
-| `072_tfidf_lasso_glmnet.R` | Optional R-based LASSO logistic model on TF-IDF features |
+| `072_tfidf_lasso_glmnet.R` | LASSO logistic model on TF-IDF features |
+| `073_tfidf_logistic.py` | Fit logistic regression on TF-IDF features kept by LASSO |
 
 ### Step 8: Combined model
 
