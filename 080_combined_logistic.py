@@ -3,7 +3,7 @@ Fit logistic regression model to estimate the association between combined featu
 Combines metadata, stylistic elements and TF-IDF text features.
 
 Output:
-    processed_data/080_logistic_combined_<seed>.csv
+    processed_data/080_combined_logistic_<seed>.csv
 """
 
 from pathlib import Path
@@ -17,10 +17,10 @@ from src.statsmodels_helpers import (
 
 DEFAULT_SEED = 42
 
-META_CSV = Path("processed_data", f"040_combine_dataset_random_{DEFAULT_SEED}.csv")
-STYLISTIC_CSV = Path("processed_data", f"060_stylistic_features_random_{DEFAULT_SEED}.csv")
-TFIDF_CSV = Path("processed_data", f"071_tfidf_vectorize_random_{DEFAULT_SEED}.csv")
-OUTPUT_CSV = Path("processed_data", f"080_logistic_combined_random_{DEFAULT_SEED}.csv")
+META_CSV = Path("processed_data", f"040_combine_dataset_{DEFAULT_SEED}.csv")
+STYLISTIC_CSV = Path("processed_data", f"060_stylistic_features_{DEFAULT_SEED}.csv")
+TFIDF_CSV = Path("processed_data", f"071_tfidf_vectorize_{DEFAULT_SEED}.csv")
+OUTPUT_CSV = Path("processed_data", f"080_combined_logistic_{DEFAULT_SEED}.csv")
 
 
 def main() -> None:

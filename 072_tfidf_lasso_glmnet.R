@@ -1,8 +1,8 @@
 # This script performs LASSO logistic analysis with glmnet.
 # Input:
-#   processed_data/071_vectorize_random_<seed>.csv
+#   processed_data/071_tfidf_vectorize_<seed>.csv
 # Output:
-#   processed_data/072_lasso_tfidf_<seed>.csv
+#   processed_data/072_tfidf_lasso_glmnet_<seed>.csv
 
 # step 0 import libraries and set-up directories
 
@@ -10,8 +10,8 @@ library(glmnet)
 library(readr)
 
 seed <- 42
-input_csv <- paste0("processed_data/071_tfidf_vectorize_random_", seed, ".csv")
-output_csv <- paste0("processed_data/072_lasso_tfidf_", seed, ".csv")
+input_csv <- paste0("processed_data/071_tfidf_vectorize_", seed, ".csv")
+output_csv <- paste0("processed_data/072_tfidf_lasso_glmnet_", seed, ".csv")
 
 set.seed(seed)
 
@@ -54,4 +54,4 @@ coef_names <- rownames(coef_1se)
 keep_idx <- which(coef_vec != 0 & coef_names != "(Intercept)")
 cat("Features kept by LASSO (lambda.1se):", length(keep_idx), "\n")
 
-# 5 Run the script by using: Rscript 072_lasso_tfidf.R
+# 5 Run the script by using: Rscript 072_tfidf_lasso_glmnet.R

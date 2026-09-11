@@ -5,7 +5,7 @@ The model uses stylistic features from `060_stylistic_features.csv`, which are
 extracted from raw `uitspraak` text.
 
 Output:
-    processed_data/061_logistic_stylistic_random_42.csv
+    processed_data/061_stylistic_logistic_42.csv
 """
 
 from pathlib import Path
@@ -20,9 +20,9 @@ from src.statsmodels_helpers import (
 
 DEFAULT_SEED = 42
 
-META_CSV = Path("processed_data", f"040_combine_dataset_random_{DEFAULT_SEED}.csv")
-STYLISTIC_CSV = Path("processed_data", f"060_stylistic_features_random_{DEFAULT_SEED}.csv")
-OUTPUT_CSV = Path("processed_data", f"061_logistic_stylistic_random_{DEFAULT_SEED}.csv")
+META_CSV = Path("processed_data", f"040_combine_dataset_{DEFAULT_SEED}.csv")
+STYLISTIC_CSV = Path("processed_data", f"060_stylistic_features_{DEFAULT_SEED}.csv")
+OUTPUT_CSV = Path("processed_data", f"061_stylistic_logistic_{DEFAULT_SEED}.csv")
 
 def main() -> None:
     """Join labels to stylistic features and fit the logistic model."""

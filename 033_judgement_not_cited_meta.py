@@ -10,7 +10,7 @@ Input:
     raw_data/03_judgement/sample_random_<seed>/*.xml                → downloaded XMLs
 
 Output:
-    processed_data/033_judgement_not_cited_meta_random_<seed>.csv
+    processed_data/033_judgement_not_cited_meta_<seed>.csv
 """
 
 # step 0: import libraries and set up directories
@@ -28,7 +28,7 @@ def sample_list_path(seed: int) -> Path:
 
 
 def output_csv_path(seed: int) -> Path:
-    return Path("processed_data", f"033_judgement_not_cited_meta_random_{seed}.csv")
+    return Path("processed_data", f"033_judgement_not_cited_meta_{seed}.csv")
 
 
 def build_judgement_dataframe(judgement_xml_dir: Path, eclis: list[str]) -> pl.DataFrame:

@@ -50,20 +50,19 @@ judicial_signals/
 ├── 022_judgement_cited_fulltext.py
 ├── 030_judgement_not_cited_search.py
 ├── 031_judgement_not_cited_remove_overlap.py
-├── 032_judgement_not_cited_sample_strat.py
 ├── 032_judgement_not_cited_sample_random.py
 ├── 033_judgement_not_cited_meta.py
 ├── 034_judgement_not_cited_fulltext.py
 ├── 041_distribution_summary.py
 ├── 040_combine_dataset.py
-├── 050_logistic_baseline.py
+├── 050_meta_logistic.py
 ├── 060_stylistic_extract.py
-├── 061_logistic_stylistic.py
+├── 061_stylistic_logistic.py
 ├── 070_tfidf_preprocess.py
 ├── 071_tfidf_vectorize.py
-├── 072_logistic_tfidf.py
-├── 072_lasso_tfidf.R
-├── 080_logistic_combined.py
+├── 073_tfidf_logistic.py
+├── 072_tfidf_lasso_glmnet.R
+├── 080_combined_logistic.py
 ├── 090_confusion_matrix_summary.py
 ├── pyproject.toml
 ├── uv.lock
@@ -100,7 +99,6 @@ Download a comparison set of court judgements that are not cited in legislation.
 |--------|---------|
 | `030_judgement_not_cited_search.py` | Searches rechtspraak.nl API for ECLIs and saves to txt |
 | `031_judgement_not_cited_remove_overlap.py` | Removes judgements that appear in both cited and not_cited datasets (conflicting labels), raw data untouched |
-| `032_judgement_not_cited_sample_strat.py` | Creates/downloads a stratified seed-based not_cited sample |
 | `032_judgement_not_cited_sample_random.py` | Creates/downloads a uniform random seed-based not_cited sample |
 | `033_judgement_not_cited_meta.py` | Extracts metadata from the seed-based not_cited sample |
 | `034_judgement_not_cited_fulltext.py` | Extracts full text from the seed-based not_cited sample |
@@ -118,14 +116,14 @@ Build a binary labelled dataset (legislative_citation = 1 for cited, 0 for not_c
 
 | Script | Purpose |
 |--------|----------|
-| `050_logistic_baseline.py` | Fit baseline logistic regression on metadata features only (court, subject, year) |
+| `050_meta_logistic.py` | Fit baseline logistic regression on metadata features only (court, subject, year) |
 
 ### Step 6: Stylistic model
 
 | Script | Purpose |
 |--------|----------|
 | `060_stylistic_extract.py` | Extracts stylistic features from judgement text |
-| `061_logistic_stylistic.py` | Fit logistic regression on stylistic features only |
+| `061_stylistic_logistic.py` | Fit logistic regression on stylistic features only |
 
 ### Step 7: TF-IDF model
 
@@ -133,14 +131,14 @@ Build a binary labelled dataset (legislative_citation = 1 for cited, 0 for not_c
 |--------|----------|
 | `070_tfidf_preprocess.py` | Cleans and preprocesses judgement texts (lowercasing, punctuation removal, etc.) |
 | `071_tfidf_vectorize.py` | Fits a TF-IDF vectorizer (1000 features) and saves the document-term matrix |
-| `072_logistic_tfidf.py` | Fit logistic regression on TF-IDF text features only |
-| `072_lasso_tfidf.R` | Optional R-based LASSO logistic model on TF-IDF features |
+| `073_tfidf_logistic.py` | Fit logistic regression on TF-IDF text features only |
+| `072_tfidf_lasso_glmnet.R` | Optional R-based LASSO logistic model on TF-IDF features |
 
 ### Step 8: Combined model
 
 | Script | Purpose |
 |--------|----------|
-| `080_logistic_combined.py` | Fit logistic regression combining metadata, stylistic, and TF-IDF features |
+| `080_combined_logistic.py` | Fit logistic regression combining metadata, stylistic, and TF-IDF features |
 
 ### Step 9: Summary
 

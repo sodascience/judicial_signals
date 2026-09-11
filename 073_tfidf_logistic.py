@@ -1,7 +1,10 @@
 """Fit a TF-IDF-only statsmodels logistic model.
 
+Input:
+    processed_data/072_tfidf_lasso_glmnet_42.csv
+
 Output:
-    processed_data/072_logistic_tfidf_random_42.csv
+    processed_data/073_tfidf_logistic_42.csv
 """
 
 from pathlib import Path
@@ -18,8 +21,8 @@ from src.statsmodels_helpers import (
 
 DEFAULT_SEED = 42
 
-INPUT_CSV = Path("processed_data", f"071_tfidf_vectorize_random_{DEFAULT_SEED}.csv")
-OUTPUT_CSV = Path("processed_data", f"072_logistic_tfidf_random_{DEFAULT_SEED}.csv")
+INPUT_CSV = Path("processed_data", f"072_tfidf_lasso_glmnet_{DEFAULT_SEED}.csv")
+OUTPUT_CSV = Path("processed_data", f"073_tfidf_logistic_{DEFAULT_SEED}.csv")
 
 
 def print_top_words(coefficients: np.ndarray, feature_names: list[str], top_n: int = 10) -> None:
@@ -43,11 +46,14 @@ def print_top_words(coefficients: np.ndarray, feature_names: list[str], top_n: i
 
 def main() -> None:
     """Train, evaluate, and save TF-IDF logistic predictions."""
-    df = pl.read_csv(INPUT_CSV)
+    df = pl.read_csv(INPUT_CSV, infer_schema_length=10000)
+
+    feature_names = [col for col in df.columns if col.startswith("tfidf_")]
+    if not feature_names:
+        raise ValueError(f"No TF-IDF columns found in {INPUT_CSV}")
 
     labels = df["legislative_citation"].to_numpy()
-    features = df.drop(["legislative_citation", "ecli"]).to_numpy()
-    feature_names = [col for col in df.columns if col.startswith("tfidf_")]
+    features = df.select(feature_names).to_numpy()
 
     fitted_model = fit_statsmodels_logistic(features, labels, maxiter=1000)
     probabilities = predict_statsmodels_probabilities(fitted_model, features)

@@ -1,5 +1,5 @@
 """
-Compile confusion matrices from all models (050, 061, 072, 080) into one summary CSV.
+Compile confusion matrices from all models (050, 061, 073, 080) into one summary CSV.
 
 Output:
     processed_data/090_confusion_matrix_summary_<seed>.csv
@@ -11,12 +11,12 @@ from src.evaluation_helpers import binary_classification_metrics
 
 DEFAULT_SEED = 42
 
-BASELINE_INPUT_CSV = Path("processed_data", f"040_combine_dataset_random_{DEFAULT_SEED}.csv")
-BASELINE_PRED = Path("processed_data", f"050_logistic_baseline_random_{DEFAULT_SEED}.csv")
-STYLISTIC_PRED = Path("processed_data", f"061_logistic_stylistic_random_{DEFAULT_SEED}.csv")
-TFIDF_PRED = Path("processed_data", f"072_logistic_tfidf_random_{DEFAULT_SEED}.csv")
-COMBINED_PRED = Path("processed_data", f"080_logistic_combined_random_{DEFAULT_SEED}.csv")
-OUTPUT_CSV = Path("processed_data", f"090_confusion_matrix_summary_random_{DEFAULT_SEED}.csv")
+BASELINE_INPUT_CSV = Path("processed_data", f"040_combine_dataset_{DEFAULT_SEED}.csv")
+BASELINE_PRED = Path("processed_data", f"050_meta_logistic_{DEFAULT_SEED}.csv")
+STYLISTIC_PRED = Path("processed_data", f"061_stylistic_logistic_{DEFAULT_SEED}.csv")
+TFIDF_PRED = Path("processed_data", f"073_tfidf_logistic_{DEFAULT_SEED}.csv")
+COMBINED_PRED = Path("processed_data", f"080_combined_logistic_{DEFAULT_SEED}.csv")
+OUTPUT_CSV = Path("processed_data", f"090_confusion_matrix_summary_{DEFAULT_SEED}.csv")
 
 
 def _normalize_target_column(df: pl.DataFrame) -> pl.DataFrame:
@@ -49,9 +49,9 @@ preds_combined = df_combined["prediction"].to_numpy()
 # Step 2: Calculate metrics for all models
 
 models = {
-    "050_baseline": (Y_baseline, preds_baseline),
+    "050_meta": (Y_baseline, preds_baseline),
     "061_stylistic": (Y_stylistic, preds_stylistic),
-    "072_tfidf": (Y_tfidf, preds_tfidf),
+    "073_tfidf": (Y_tfidf, preds_tfidf),
     "080_combined": (Y_combined, preds_combined)
 }
 

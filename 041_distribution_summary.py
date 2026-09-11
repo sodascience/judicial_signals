@@ -9,12 +9,12 @@ Builds three separate distribution tables:
 Input:
 - processed_data/021_judgement_cited_meta.csv                  → cited metadata
 - processed_data/030_judgement_not_cited_all_eclis.txt         → full list of not-cited ECLIs
-- processed_data/033_judgement_not_cited_meta_random_<seed>.csv → sampled not-cited metadata
+- processed_data/033_judgement_not_cited_meta_<seed>.csv → sampled not-cited metadata
 
 Output:
-- processed_data/041_distribution_court_type_random_<seed>.csv
-- processed_data/041_distribution_year_random_<seed>.csv
-- processed_data/041_distribution_subfield_random_<seed>.csv
+- processed_data/041_distribution_court_type_<seed>.csv
+- processed_data/041_distribution_year_<seed>.csv
+- processed_data/041_distribution_subfield_<seed>.csv
 """
 
 from pathlib import Path
@@ -25,15 +25,14 @@ from src.courts import court_type
 CITED_CSV = Path("processed_data/021_judgement_cited_meta.csv")
 ECLI_TXT = Path("processed_data/030_judgement_not_cited_all_eclis.txt")
 DEFAULT_SEED = 42
-SAMPLE_KIND = "random"
 
 
 def sample_csv_path(seed: int) -> Path:
-    return Path("processed_data", f"033_judgement_not_cited_meta_{SAMPLE_KIND}_{seed}.csv")
+    return Path("processed_data", f"033_judgement_not_cited_meta_{seed}.csv")
 
 
 def output_csv_path(variable: str, seed: int) -> Path:
-    return Path("processed_data", f"041_distribution_{variable}_{SAMPLE_KIND}_{seed}.csv")
+    return Path("processed_data", f"041_distribution_{variable}_{seed}.csv")
 
 
 def add_distribution_columns(df: pl.DataFrame) -> pl.DataFrame:

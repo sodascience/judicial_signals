@@ -4,7 +4,7 @@ Fit baseline logistic regression model for legislation linkage.
 This baseline model uses only metadata variables (creator, subject, year).
 
 Output:
-    processed_data/050_logistic_baseline_random_<seed>.csv
+    processed_data/050_meta_logistic_<seed>.csv
 """
 
 from pathlib import Path
@@ -18,8 +18,8 @@ from src.statsmodels_helpers import (
 
 DEFAULT_SEED = 42
 
-INPUT_CSV = Path("processed_data", f"040_combine_dataset_random_{DEFAULT_SEED}.csv")
-OUTPUT_CSV = Path("processed_data", f"050_logistic_baseline_random_{DEFAULT_SEED}.csv")
+INPUT_CSV = Path("processed_data", f"040_combine_dataset_{DEFAULT_SEED}.csv")
+OUTPUT_CSV = Path("processed_data", f"050_meta_logistic_{DEFAULT_SEED}.csv")
 
 # Main function
 
