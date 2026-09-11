@@ -38,7 +38,7 @@ def extract_stylistic_features(text: str) -> tuple[int, float]:
 def main() -> None:
     """Extract stylistic features for all judgments in the full-text dataset."""
     if not INPUT_CSV.exists():
-        print(f"ERROR: {INPUT_CSV} not found. Run 040_combine_meta.py first.")
+        print(f"ERROR: {INPUT_CSV} not found. Run 040_combine_dataset.py first.")
         return
 
     df = pl.read_csv(INPUT_CSV)

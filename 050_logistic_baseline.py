@@ -9,8 +9,12 @@ Output:
 
 from pathlib import Path
 import polars as pl
-from sklearn.linear_model import LogisticRegression
 from src.evaluation_helpers import binary_classification_metrics, print_confusion_and_metrics
+from src.statsmodels_helpers import (
+    fit_statsmodels_logistic,
+    predict_statsmodels_probabilities,
+    predict_binary_labels,
+)
 
 DEFAULT_SEED = 42
 
@@ -26,27 +30,24 @@ def main() -> None:
     df = df.with_columns(
         pl.col("issued_date").str.strptime(pl.Date, "%Y-%m-%d").dt.year().alias("issued_year")
     )
-    Y = df["legislative_citation"].to_numpy()
+    labels = df["legislative_citation"].to_numpy()
     drop_cols = [
         "legislative_citation", "ecli", "references", "procedure", "spatial", "issued_date",
         "rdf_metadata", "inhoudsindicatie", "uitspraak",
     ]
-    X = df.drop([col for col in drop_cols if col in df.columns]).to_numpy()
-
-    model = LogisticRegression(max_iter=1000)
-    model.fit(X, Y)
-
-    probs = model.predict_proba(X)
-    preds = model.predict(X)
+    features = df.drop([col for col in drop_cols if col in df.columns]).to_numpy()
+    fitted_model = fit_statsmodels_logistic(features, labels, maxiter=1000)
+    probabilities = predict_statsmodels_probabilities(fitted_model, features)
+    predictions = predict_binary_labels(probabilities)
 
     df_output = df.with_columns([
-        pl.Series("prob_linked", probs[:, 1]),
-        pl.Series("prediction", preds)
+        pl.Series("prob_linked", probabilities),
+        pl.Series("prediction", predictions)
     ])
     df_output.write_csv(OUTPUT_CSV)
     print(f"✓ Saved {len(df_output)} predictions to {OUTPUT_CSV}\n")
 
-    metrics = binary_classification_metrics(Y, preds)
+    metrics = binary_classification_metrics(labels, predictions)
     print_confusion_and_metrics(metrics)
 
 

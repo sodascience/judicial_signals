@@ -10,9 +10,13 @@ Output:
 
 from pathlib import Path
 import polars as pl
-from sklearn.linear_model import LogisticRegression
-from sklearn.preprocessing import StandardScaler
 from src.evaluation_helpers import binary_classification_metrics, print_confusion_and_metrics
+from src.statsmodels_helpers import (
+    fit_statsmodels_logistic,
+    predict_statsmodels_probabilities,
+    predict_binary_labels,
+    standardize_features,
+)
 
 DEFAULT_SEED = 42
 
@@ -23,7 +27,7 @@ OUTPUT_CSV = Path("processed_data", f"061_logistic_stylistic_random_{DEFAULT_SEE
 def main() -> None:
     """Join labels to stylistic features and fit the logistic model."""
     if not META_CSV.exists():
-        print(f"ERROR: {META_CSV} not found. Run 040_combine_meta.py first.")
+        print(f"ERROR: {META_CSV} not found. Run 040_combine_dataset.py first.")
         return
 
     if not STYLISTIC_CSV.exists():
@@ -42,27 +46,24 @@ def main() -> None:
     print(f"Rows before join: {len(df_labels)} (labels), {len(df_stylistic)} (stylistic) → after join: {len(df)}")
 
     label_col = "legislative_citation"
-    Y = df[label_col].to_numpy()
+    labels = df[label_col].to_numpy()
     drop_cols = [label_col, "ecli"]
-    X = df.drop([col for col in drop_cols if col in df.columns]).to_numpy()
-    X = StandardScaler().fit_transform(X)
-
-    model = LogisticRegression(max_iter=5000)
-    model.fit(X, Y)
-
-    probs = model.predict_proba(X)
-    preds = model.predict(X)
+    features = df.drop([col for col in drop_cols if col in df.columns]).to_numpy()
+    features = standardize_features(features)
+    fitted_model = fit_statsmodels_logistic(features, labels, maxiter=5000)
+    probabilities = predict_statsmodels_probabilities(fitted_model, features)
+    predictions = predict_binary_labels(probabilities)
 
     df_output = df.with_columns(
         [
-            pl.Series("prob_linked", probs[:, 1]),
-            pl.Series("prediction", preds),
+            pl.Series("prob_linked", probabilities),
+            pl.Series("prediction", predictions),
         ]
     )
     df_output.write_csv(OUTPUT_CSV)
     print(f"✓ Saved {len(df_output)} predictions to {OUTPUT_CSV}\n")
 
-    metrics = binary_classification_metrics(Y, preds)
+    metrics = binary_classification_metrics(labels, predictions)
     print_confusion_and_metrics(metrics)
 
 

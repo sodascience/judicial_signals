@@ -5,7 +5,7 @@
 
 This project explores the relationship between judicial signals in Dutch court judgements and legislative amendments. The research question guiding the project is: 
 
-To what extend are what textual characteristics of Dutch court decisions are associated with legislative uptake that go beyond contextual characteristics such as court type and lega (sub)lfield. 
+To what extent are textual characteristics of Dutch court decisions associated with legislative uptake, beyond contextual characteristics such as court type and legal subfield?
 
 This project downloads and processes Dutch legislation (from Staatsblad) and court judgements (from rechtspraak.nl), then fits logistic regression models to estimate those associations.
 
@@ -25,7 +25,8 @@ Now you can start running the data pipelines!
 
 - [`polars`](https://pola.rs/) — fast dataframe processing
 - [`requests`](https://docs.python-requests.org/) — HTTP downloads
-- [`scikit-learn`](https://scikit-learn.org/) — TF-IDF vectorization and logistic regression
+- [`scikit-learn`](https://scikit-learn.org/) — TF-IDF preprocessing/vectorization
+- [`statsmodels`](https://www.statsmodels.org/) — logistic regression models
 
 ## Directory Structure
 
@@ -40,7 +41,8 @@ judicial_signals/
 ├── src/                                # Utility modules
 │   ├── courts.py                       # Dutch court URI → name/ECLI lookup
 │   ├── xml_helpers.py                  # XML parsing utilities for rechtspraak.nl
-│   └── evaluation_helpers.py           # Metrics and reporting for model evaluation
+│   ├── evaluation_helpers.py           # Metrics and reporting for model evaluation
+│   └── statsmodels_helpers.py          # Shared helpers for statsmodels logistic models
 ├── 010_legislation_download.py
 ├── 011_legislation_find_ecli.py
 ├── 020_judgement_cited_download.py
@@ -60,6 +62,7 @@ judicial_signals/
 ├── 070_tfidf_preprocess.py
 ├── 071_tfidf_vectorize.py
 ├── 072_logistic_tfidf.py
+├── 072_lasso_tfidf.R
 ├── 080_logistic_combined.py
 ├── 090_confusion_matrix_summary.py
 ├── pyproject.toml
@@ -131,6 +134,7 @@ Build a binary labelled dataset (legislative_citation = 1 for cited, 0 for not_c
 | `070_tfidf_preprocess.py` | Cleans and preprocesses judgement texts (lowercasing, punctuation removal, etc.) |
 | `071_tfidf_vectorize.py` | Fits a TF-IDF vectorizer (1000 features) and saves the document-term matrix |
 | `072_logistic_tfidf.py` | Fit logistic regression on TF-IDF text features only |
+| `072_lasso_tfidf.R` | Optional R-based LASSO logistic model on TF-IDF features |
 
 ### Step 8: Combined model
 
@@ -142,7 +146,7 @@ Build a binary labelled dataset (legislative_citation = 1 for cited, 0 for not_c
 
 | Script | Purpose |
 |--------|----------|
-| `090_confusion_matrix_summary.py` | Compiles metrics and coefficients summary for all models |
+| `090_confusion_matrix_summary.py` | Compiles confusion matrices and metrics summary for all models |
 
 ## Contact
 
