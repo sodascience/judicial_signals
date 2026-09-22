@@ -9,6 +9,19 @@ To what extent are textual characteristics of Dutch court decisions associated w
 
 This project downloads and processes Dutch legislation (from Staatsblad) and court judgements (from rechtspraak.nl), then fits logistic regression models to estimate those associations.
 
+## Planned survival analysis
+
+The [cohort and outcome specification](analysis/cohort_and_outcome.md) defines
+eligibility, first explicit legislative citation, follow-up, censoring, and date
+exceptions for the planned survival analysis. Its versioned design is stored in
+[cohort_spec.json](analysis/cohort_spec.json), with an executable CSV contract in
+[src/cohort_schema.py](src/cohort_schema.py). This is Step 1 of the transition;
+the existing pipeline below still builds binary datasets and logistic models.
+
+Validate a future survival table with
+`python -m src.cohort_schema processed_data/cohort_survival.csv`.
+Run the contract tests with `python -m unittest discover -s tests -v`.
+
 ## Installation
 
 1. Clone this repository
