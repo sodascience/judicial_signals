@@ -1,0 +1,17 @@
+{
+  "spec_version": "1.0",
+  "judgment_start": "2013-01-01",
+  "judgment_end": "2025-12-31",
+  "citation_coverage_start": "2013-01-01",
+  "observation_end": "2025-12-31",
+  "judgment_source": "Rechtspraak.nl",
+  "judgment_type": "Uitspraak",
+  "citation_series": "Staatsblad",
+  "citation_method": "explicit_ecli",
+  "eligible_court_codes": [
+    "HR", "RVS", "CRVB", "CBB", "GHAMS", "GHARL", "GHDHA", "GHSHE",
+    "RBAMS", "RBDHA", "RBGEL", "RBLIM", "RBMNE", "RBNHO", "RBNNE",
+    "RBOBR", "RBOVE", "RBROT", "RBZWB", "RBONE", "GHARN", "GHSGR",
+    "RBARN", "RBBRE"
+  ]
+}
