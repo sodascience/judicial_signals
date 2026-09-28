@@ -1,17 +1,22 @@
 """
-Remove overlapping ECLIs from the 030 ECLI list.
+Remove citation events from the 030 ECLI list, producing the case-cohort
+subcohort sampling frame.
 
-Some judgements appear in both the linked (020) and not-linked (030) datasets.
-These cannot be used as not-linked examples since they are in fact linked.
-This script removes them from the 030 ECLI list before any XMLs are downloaded,
-so they will not appear in the next analyses.
+032 draws its random subcohort from this cleaned list. Citation events
+(cited ECLIs) are excluded from the sampling frame - rather than possibly
+being drawn into the subcohort by chance - because full text for all of
+them is already available via 020/022, and 040 (cohort table build) adds
+them back in separately with their own case-cohort weight (see
+docs/survival_migration.md, Phase 2). This is the same computation this
+script always did; only the rationale changed with the move from a 1:1
+matched classification sample to a case-cohort survival design.
 
 Input:
     processed_data/021_judgement_cited_meta.csv → source of cited ECLIs
     processed_data/030_judgement_not_cited_all_eclis.txt  → ECLI list to clean
 
 Output:
-    processed_data/030_judgement_not_cited_all_eclis.txt (overlapping ECLIs removed)
+    processed_data/030_judgement_not_cited_all_eclis.txt (citation events removed)
 """
 
 # step 0: set up libraries and directories

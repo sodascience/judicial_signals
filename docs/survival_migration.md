@@ -37,6 +37,39 @@ from), via `src/text_eligibility.py`, so it's applied once and reported.
   `STUDY_END_DATE` for censoring - that naturally belongs with the cohort
   table build (full-vs-case-cohort decision below), not this step.
 
+## Phase 2 - Case-cohort subcohort sampling (branch: feat/case-cohort-sampling)
+
+Resolved the full-vs-case-cohort question empirically instead of guessing:
+`data.rechtspraak.nl`'s search API returns a total-result count per query
+without needing to paginate (`Aantal gevonden ECLI's: N` in the Atom feed
+subtitle), so a cheap single request per court (24 requests total, no bulk
+scrape) gave a real population count: **~596,000 judgements** across the
+target courts and 2013-2025 window, versus a few hundred citation events.
+Full-text download + processing for the whole population is not a
+reasonable default (hundreds of thousands of API calls, far beyond what
+this pipeline currently does), so case-cohort is not just the documented
+fallback - it's what "computationally feasible" concretely means here.
+
+Asked the user for the subcohort size tradeoff (this is a statistical
+power vs. compute cost call, not something to infer from the code); they
+chose "medium" (3,000-5,000). Picked **4,000** as the midpoint, set as
+`src/cohort_config.SUBCOHORT_SIZE` - a single shared constant rather than
+duplicating it, given `DEFAULT_SEED`-style constant duplication across
+scripts was already flagged as a maintainability issue in the original
+audit.
+
+- `031_judgement_not_cited_remove_overlap.py`: docstring only. Its existing
+  computation (full population minus cited ECLIs) was already exactly the
+  correct case-cohort subcohort sampling frame - cases are excluded from
+  the random draw (rather than risking being drawn in and needing separate
+  bookkeeping) because their full text already exists via `020`/`022`, and
+  they're added back in at the cohort-table-build stage with their own
+  case-cohort weight. Code unchanged; only the stated rationale was wrong.
+- `032_judgement_not_cited_sample_random.py`: samples `SUBCOHORT_SIZE` from
+  the population instead of matching the cited count 1:1. Dropped the now-
+  unused `CITED_META`/polars read that only existed to compute the old
+  target size.
+
 ### Open items
 
 - **Manual-sourced ECLIs have no citation date.** ECLIs added via
@@ -46,6 +79,12 @@ from), via `src/text_eligibility.py`, so it's applied once and reported.
   `n_total_sources = 0`). Deferred - needs a decision (exclude from the
   survival cohort? date them by hand?) before the cohort table is
   finalized.
-- **Full cohort vs case-cohort design** (see original audit) is still open -
-  needs actual population counts from `030`'s full search output before
-  deciding what's computationally feasible.
+- **Cohort table build not yet done.** Need to join the subcohort (`032`-
+  `034`) and cited (`020`-`022`, `025`) data into one table, compute
+  `time`/`event` columns against `STUDY_END_DATE`
+  (`src/cohort_config.STUDY_END_DATE`, currently `2025-12-31` - matches the
+  window already used by `010`/`030`'s queries, not a new decision), and
+  compute Barlow case-cohort weights (weight = 1 for all citation events;
+  weight = 1 / sampling_fraction for subcohort non-events, where
+  `sampling_fraction = SUBCOHORT_SIZE / len(031's cleaned population)`).
+  This is the next phase.

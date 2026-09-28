@@ -1,7 +1,13 @@
 """
-Draw a random sample of court cases and download their XML files.
+Draw the case-cohort subcohort (a random sample from the full eligible
+population) and download their XML files.
 
 The sample is deterministic: `random.seed(42)` is used before sampling.
+Subcohort size is fixed (src.cohort_config.SUBCOHORT_SIZE), not matched 1:1
+to the cited-judgement count - the full population (~596,000, see
+docs/survival_migration.md) makes full-cohort processing infeasible, and a
+case-cohort design adds all citation events back in separately at the
+cohort-table-build stage rather than via this sample.
 
 This script does two things (run them in order):
 1. uv run 032_judgement_not_cited_sample_random.py sample
@@ -10,7 +16,7 @@ Reads the full list of case IDs (ECLIs), draws a random sample, saves the result
 Downloads the XML files for the sample. Skips those already downloaded.
 
 Input:
-- processed_data/030_judgement_not_cited_all_eclis.txt
+- processed_data/030_judgement_not_cited_all_eclis.txt (citation events already excluded by 031)
 
 Output:
 - processed_data/032_judgement_not_cited_sample_random_<seed>.txt  → sampled ECLIs
@@ -25,11 +31,11 @@ import sys
 import time
 from pathlib import Path
 
-import polars as pl
 import requests
 
+from src.cohort_config import SUBCOHORT_SIZE
+
 ECLI_LIST = Path("processed_data/030_judgement_not_cited_all_eclis.txt")
-CITED_META = Path("processed_data/021_judgement_cited_meta.csv")
 DEFAULT_SEED = 42
 SAMPLE_FILE = Path("processed_data", f"032_judgement_not_cited_sample_random_{DEFAULT_SEED}.txt")
 DOWNLOAD_DIR = Path("raw_data", "03_judgement", f"sample_random_{DEFAULT_SEED}")
@@ -41,14 +47,11 @@ SESSION.headers["User-Agent"] = "signal_wendy/1.0"
 
 
 def sample():
-    """Draw random sample equal in size to cited judgement count."""
+    """Draw random subcohort of size SUBCOHORT_SIZE from the full population."""
     all_eclis = [e for e in ECLI_LIST.read_text().splitlines() if e]
-    cited_df = pl.read_csv(CITED_META)
-
-    target_size = len(cited_df)
 
     random.seed(42)
-    sample_eclis = random.sample(all_eclis, min(target_size, len(all_eclis)))
+    sample_eclis = random.sample(all_eclis, min(SUBCOHORT_SIZE, len(all_eclis)))
 
     SAMPLE_FILE.parent.mkdir(parents=True, exist_ok=True)
     SAMPLE_FILE.write_text("\n".join(sample_eclis) + "\n")
