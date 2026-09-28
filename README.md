@@ -67,6 +67,7 @@ judicial_signals/
 ├── 040_combine_dataset.py
 ├── 041_distribution_summary.py
 ├── 042_build_survival_cohort.py
+├── 044_theory_constructs_placeholder.py
 ├── 050_context_cox.R
 ├── 060_stylistic_extract.py
 ├── 061_stylistic_logistic.py
@@ -125,6 +126,7 @@ Two parallel outputs currently exist during the survival-analysis migration (see
 | `040_combine_dataset.py` | *(legacy)* Combines cited and not_cited metadata + full text into one balanced binary classification dataset |
 | `041_distribution_summary.py` | Compares cited, sampled not-cited and full not-cited population based upon court type, year and subfield of law |
 | `042_build_survival_cohort.py` | Builds the case-cohort survival table: cited + subcohort judgements tagged with `event`/`time_days`/`weight` columns |
+| `044_theory_constructs_placeholder.py` | *(placeholder, not real)* Generates random `theory_*` presence flags per ECLI so model 3 (context + style + theory) can be built and tested before a validated annotation pipeline exists. See script docstring. |
 
 
 ### Step 5: Context model (Cox model 1 of the cumulative structure)

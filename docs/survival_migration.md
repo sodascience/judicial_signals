@@ -171,13 +171,40 @@ replaced with a hazard-ratio/concordance summary in a later phase.
 
 ### Open items
 
-- **Next: Model 2 (context + style).** Needs stylistic features (`length`,
-  `avg_word_length`) computed against `042`'s cohort - `060_stylistic_extract.py`
-  currently only serves the legacy `040`-based pipeline (still needed by
-  `080`, not yet retired) and can't simply be repointed at `042` without
-  breaking that. Plan: extract the shared word-counting logic
-  (`WORD_PATTERN`/`extract_stylistic_features`) out of `060` into
-  `src/stylistic_features.py` (mirroring how `text_eligibility.py` was
-  split out in Phase 0), so both the legacy script and a new
-  survival-cohort version can use it without duplicating the regex.
+- **Model 2 (context + style) not yet built.** Deprioritized by request in
+  favor of theory-construct extraction (below) - the plan to build it is
+  unchanged (needs `060`'s word-counting logic split into
+  `src/stylistic_features.py` first, since `060` still serves the
+  not-yet-retired legacy `080` pipeline and can't simply be repointed at
+  `042`).
 - Manual-sourced ECLIs still undated (see above) - unchanged.
+
+## Phase 4 - Theory-construct annotations: placeholder (branch: feat/theory-construct-extraction)
+
+Real theory-driven construct extraction (explicit calls for legislative
+intervention, legislative gaps, ambiguity, inconsistency, unintended
+consequences, signal strength, necessity language, systemic scope) needs a
+validated annotation pipeline that doesn't exist yet and wasn't scoped by
+this migration. Rather than block model 3's code from being built and
+tested until that's designed, added `044_theory_constructs_placeholder.py`:
+one random 0/1 `theory_*` presence flag per construct per ECLI, keyed to
+`042`'s cohort. Explicitly and repeatedly labeled as fake in the script's
+docstring, its print output, and here - these values carry no information
+about the actual judgement text and must be replaced before any real
+inference is drawn from model 3. Deterministic (fixed seed) only so
+repeated runs are diffable during testing, not because reproducibility
+makes the values meaningful.
+
+Verified end-to-end against a synthetic 300-row cohort (same one used to
+test `050_context_cox.R`): row count matches the input cohort 1:1, and
+output is byte-identical across repeated runs with the same seed.
+
+### Open items
+
+- **Real annotation pipeline still unscoped.** When this gets designed
+  (manual annotation? LLM-based extraction? some validation/reliability
+  step against a gold subset?), `044` gets replaced outright, not extended
+  - nothing downstream should be written to depend on `044`'s specific
+    values, only on the `theory_*` column shape.
+- Model 2 (context + style) and the manual-ECLI dating gap - both
+  unchanged, see above.
