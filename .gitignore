@@ -212,4 +212,11 @@ __marimo__/
 *.csv
 *.txt
 
+# Committed synthetic sample data (see README "Testing with synthetic data").
+# Precise negations, not a blanket !/sample_data/** - that would also
+# un-ignore __pycache__/*.pyc and similar generated under this directory.
+!/sample_data/*.py
+!/sample_data/*.csv
+!/sample_data/*.txt
+
 test.py
