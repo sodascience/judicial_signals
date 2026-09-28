@@ -84,7 +84,7 @@ judicial_signals/
 ├── 072_tfidf_lasso_glmnet.R
 ├── 073_tfidf_logistic.py
 ├── 080_combined_logistic.py
-├── 090_confusion_matrix_summary.py
+├── 090_survival_results_summary.R
 ├── pyproject.toml
 ├── uv.lock
 ├── LICENSE
@@ -198,9 +198,11 @@ Two parallel outputs currently exist during the survival-analysis migration (see
 
 ### Step 9: Summary
 
+`090_confusion_matrix_summary.py` has been retired - accuracy/precision/recall/F1 are the wrong lens for an explanatory survival design. Its replacement reads each model script's own saved outputs (nothing is refit) and reports what the brief asks for instead: hazard ratios + 95% CI for models 1-3, concordance for all four, `cox.zph` PH diagnostics (flagging any placeholder/`theory_*` term separately, since a PH "violation" there isn't a real finding), and model 4's penalized coefficients + bootstrap lexical stability - deliberately kept in a separate table from models 1-3's HR/CI table rather than merged, since it has no CI or p-value at all (that absence is the point of the exploratory/penalized framing, not a gap to paper over).
+
 | Script | Purpose |
 |--------|----------|
-| `090_confusion_matrix_summary.py` | *(legacy, partially broken)* Compiles confusion matrices and metrics summary for all models. Its `050_meta_logistic_<seed>.csv` input can no longer be regenerated now that `050` is a Cox model - expected during the migration (see `docs/survival_migration.md`), fixed when `090` is replaced with a hazard-ratio/concordance summary in a later phase. |
+| `090_survival_results_summary.R` | Compiles HR/CI (models 1-3), concordance (all 4), PH diagnostics, and model 4's penalized coefficients + lexical stability into `processed_data/090_*.csv` |
 
 ## Contact
 

@@ -398,10 +398,64 @@ bootstrap's case/subcohort split, not after.
 ### Open items
 
 - Manual-sourced ECLIs still undated - unchanged.
-- **All four cumulative-structure models now exist and are code-complete.**
-  Models 3 and 4's `theory_*` terms remain scientifically inert until the
-  real annotation pipeline replaces `044` (still unscoped). What's left:
-  the results-reporting phase replacing `090` (HR tables, concordance,
-  `cox.zph`, lexical stability - not accuracy/F1), and eventually retiring
-  the remaining legacy scripts (`061`, `070`-`073`, `080`, `090` itself)
-  once the new pipeline is trusted to fully replace them.
+
+## Phase 8 - Results-reporting phase, replacing 090 (branch: feat/survival-results-summary)
+
+Deleted `090_confusion_matrix_summary.py`. New `090_survival_results_summary.R`
+reads each model script's own saved outputs (refits nothing) and compiles
+HR/CI (models 1-3), concordance (all 4), `cox.zph` diagnostics, and model
+4's penalized coefficients + lexical stability - what the brief asks the
+Results section to emphasize, not accuracy/precision/recall/F1.
+
+Extended `050`/`051`/`052` to each save a small `*_summary_<seed>.csv`
+(n, events, concordance) - they only printed concordance via `cat()`
+before, nothing machine-readable. Each model script now owns persisting
+its own summary stats (single source of truth), rather than `090`
+re-deriving or re-fitting anything.
+
+**A real, verified bug: `glmnet` Cox objects have no `$concordance` like
+`coxph` does**, so model 4's concordance had to be computed manually via
+`survival::concordance()` on the linear predictor. Cross-checked against
+`coxph`'s own trusted concordance on an identical linear predictor before
+trusting the manual approach at all - and the naive version was wrong:
+`concordance(y ~ lp)` without `reverse=TRUE` returned 0.31 against a
+known-correct 0.69 from `coxph$concordance` on the *same* predictor
+(`concordance()`'s formula interface uses the opposite sign convention
+from `coxph`'s internal calculation). Without this cross-check, model 4
+would have been reported as substantially worse than random when it was
+not - the single most consequential bug caught in this migration, and it
+would not have been caught by reading the code, only by testing against a
+known-correct reference. Fixed with `reverse=TRUE`, verified to match
+`coxph`'s value exactly on the cross-check data.
+
+A second, smaller correctness issue: combining all four models' HR tables
+into one file (`090_hazard_ratios_combined`) doesn't actually work, and
+more importantly *shouldn't* - `050`/`051`/`052` all have CI/p-value
+columns (coxph fits), model 4 deliberately has neither (that absence is
+the point of "exploratory penalized coefficients, not inferential ones").
+An early draft tried to `rbind` all four into one schema and hit a real R
+error (mismatched columns) before hitting the more important issue: even
+with padding, forcing model 4's estimates into the same table as models
+1-3's would misleadingly imply they're the same kind of number. Split into
+two separate outputs instead - `090_hazard_ratios_combined` (models 1-3
+only) and a dedicated console section + existing `053` files for model 4.
+
+Also cross-references the placeholder flag into the PH diagnostics report,
+not just the HR tables: running the full report on test data flagged
+`theory_necessity_language` (Phase 4's fake data) as violating the PH
+assumption at p=0.016 - a concrete instance of exactly the kind of false
+alarm the placeholder warnings exist to prevent, caught by actually running
+the combined report rather than assumed hypothetical. The violations table
+now carries its own `placeholder` column and an explicit note when a
+flagged term is fake data.
+
+### Open items
+
+- Manual-sourced ECLIs still undated - unchanged.
+- **All four cumulative-structure models exist, are code-complete, and now
+  have a working results-reporting layer.** Models 3-4's `theory_*` terms
+  remain scientifically inert until the real annotation pipeline replaces
+  `044` (still unscoped - the main substantive gap left). Secondary:
+  eventually retiring the remaining legacy scripts (`040`, `060`-`061`,
+  `070`-`073`, `080`) once the new pipeline is trusted to fully replace
+  them - not urgent, since they're additive and don't block anything.

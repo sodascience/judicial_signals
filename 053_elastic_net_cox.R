@@ -63,6 +63,7 @@ library(survival)
 library(glmnet)
 
 seed <- 42
+model_name <- "053_elastic_net"
 set.seed(seed)
 
 alpha <- 0.5
@@ -74,6 +75,7 @@ theory_csv <- paste0("processed_data/044_theory_constructs_placeholder_", seed, 
 tfidf_csv <- paste0("processed_data/046_tfidf_vectorize_survival_", seed, ".csv")
 hr_output_csv <- paste0("processed_data/053_elastic_net_cox_hr_", seed, ".csv")
 stability_output_csv <- paste0("processed_data/053_elastic_net_cox_stability_", seed, ".csv")
+summary_output_csv <- paste0("processed_data/053_elastic_net_cox_summary_", seed, ".csv")
 
 for (path in c(cohort_csv, style_csv, theory_csv, tfidf_csv)) {
   if (!file.exists(path)) {
@@ -153,6 +155,29 @@ hr_table$penalized <- hr_table$term %in% tfidf_cols
 hr_table$placeholder <- hr_table$term %in% theory_cols
 write.csv(hr_table, hr_output_csv, row.names = FALSE)
 cat(sprintf("Saved coefficient/HR table to %s\n", hr_output_csv))
+
+# glmnet objects have no $concordance like coxph does. Computed manually via
+# survival::concordance() on the linear predictor - reverse=TRUE is REQUIRED
+# here: concordance()'s formula interface uses the opposite sign convention
+# from coxph's own internal concordance (verified directly - without
+# reverse=TRUE this returned 0.31 on test data where the trusted coxph
+# concordance on the identical linear predictor was 0.69 = 1 - 0.31; the
+# omission would have silently reported a model as worse than random when
+# it was not). See docs/survival_migration.md.
+lp <- as.numeric(predict(cvfit, newx = X, s = "lambda.1se", type = "link"))
+conc <- survival::concordance(y ~ lp, weights = w, reverse = TRUE)
+cat(sprintf("Concordance: %.4f (se = %.4f)\n", conc$concordance, sqrt(conc$var)))
+
+model_summary <- data.frame(
+  model = model_name,
+  n_total = n_total,
+  n_used = nrow(df),
+  n_events = sum(df$event),
+  concordance = conc$concordance,
+  concordance_se = sqrt(conc$var)
+)
+write.csv(model_summary, summary_output_csv, row.names = FALSE)
+cat(sprintf("Saved model summary to %s\n", summary_output_csv))
 cat(sprintf(
   "  %d of %d tfidf_ terms nonzero at lambda.1se (single-fit result, not the stability estimate below)\n",
   sum(hr_table$penalized & hr_table$coef != 0), length(tfidf_cols)
