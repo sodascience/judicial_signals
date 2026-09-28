@@ -304,3 +304,42 @@ by independently corrupting each input file.
   style/theory unpenalized) and the results-reporting phase (`090`
   replacement: HR tables, concordance, `cox.zph`, lexical stability -
   not accuracy/F1).
+
+## Phase 7a - Model 4 groundwork: TF-IDF for the survival cohort (branch: feat/tfidf-survival-cohort)
+
+Model 4 needs TF-IDF features computed on the survival cohort, not the
+legacy balanced sample `070`/`071` compute theirs from. Split `070`'s
+cleaning logic into `src/tfidf_preprocessing.py` (same pattern as Phases 0
+and 5), verified byte-for-byte identical output from `070` afterward since
+it still feeds the not-yet-retired `080`. New `045_tfidf_preprocess_survival.py`
+and `046_tfidf_vectorize_survival.py` mirror `070`/`071` pointed at `042`,
+same vectorizer settings (`max_features=1000, min_df=15, max_df=0.30`) kept
+identical for now rather than retuned - no evidence-based reason yet to
+change them.
+
+**A genuinely confirmed risk, not just a caveat.** The docstring already
+noted `min_df=15` is an absolute count calibrated against the old ~600-row
+sample, and would behave differently on the larger survival cohort. Testing
+this directly (not just reasoning about it) actually triggered it: an early
+synthetic test corpus produced sklearn's `"After pruning, no terms remain"`
+error - every word was either too rare or (after `legal_stopwords` removed
+several of the intended common words) too common, leaving nothing in the
+`[min_df, max_df]` band. Root-caused before assuming it was a script bug:
+it traced to the *test data*, not the pipeline (digit-suffixed placeholder
+words like `onderwerp7` all collapsed to the single word `onderwerp` once
+`normalize_text` correctly stripped the digits, an artifact of lazy test
+data, not a real failure). But since the failure mode itself is real and
+plausible on actual data too, not just badly-designed test data, added a
+clearer, actionable error message in `046` (wrapping sklearn's ValueError)
+pointing at the two tunable parameters - verified it actually fires with a
+deliberately-too-small corpus.
+
+### Open items
+
+- Manual-sourced ECLIs still undated - unchanged.
+- **Next: Phase 7b, the elastic-net Cox fit itself** - `glmnet(family="cox")`
+  on `046`'s TF-IDF features joined with context/style/theory, with
+  `penalty.factor` leaving the low-dimensional block unpenalized and only
+  TF-IDF penalized, plus bootstrap resampling for lexical stability instead
+  of naive refit p-values (the `072`/`073` pattern explicitly rejected in
+  the original brief).
