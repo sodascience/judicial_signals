@@ -50,7 +50,8 @@ judicial_signals/
 │   ├── evaluation_helpers.py           # Metrics and reporting for model evaluation
 │   ├── statsmodels_helpers.py          # Shared helpers for statsmodels logistic models
 │   ├── text_eligibility.py             # Shared "has extractable text" check (used by 040, 042)
-│   └── cohort_config.py                # Shared case-cohort constants (SUBCOHORT_SIZE, STUDY_END_DATE)
+│   ├── cohort_config.py                # Shared case-cohort constants (SUBCOHORT_SIZE, STUDY_END_DATE)
+│   └── stylistic_features.py           # Shared word-count/avg-word-length extraction (used by 043, 060)
 ├── docs/
 │   └── survival_migration.md           # Log of the classification -> Cox pivot, phase by phase
 ├── 010_legislation_download.py
@@ -67,8 +68,10 @@ judicial_signals/
 ├── 040_combine_dataset.py
 ├── 041_distribution_summary.py
 ├── 042_build_survival_cohort.py
+├── 043_stylistic_extract_survival.py
 ├── 044_theory_constructs_placeholder.py
 ├── 050_context_cox.R
+├── 051_context_style_cox.R
 ├── 060_stylistic_extract.py
 ├── 061_stylistic_logistic.py
 ├── 070_tfidf_preprocess.py
@@ -126,6 +129,7 @@ Two parallel outputs currently exist during the survival-analysis migration (see
 | `040_combine_dataset.py` | *(legacy)* Combines cited and not_cited metadata + full text into one balanced binary classification dataset |
 | `041_distribution_summary.py` | Compares cited, sampled not-cited and full not-cited population based upon court type, year and subfield of law |
 | `042_build_survival_cohort.py` | Builds the case-cohort survival table: cited + subcohort judgements tagged with `event`/`time_days`/`weight` columns |
+| `043_stylistic_extract_survival.py` | Computes `length`/`avg_word_length` for every row in the survival cohort (0 where `has_usable_text` is false; not dropped) |
 | `044_theory_constructs_placeholder.py` | *(placeholder, not real)* Generates random `theory_*` presence flags per ECLI so model 3 (context + style + theory) can be built and tested before a validated annotation pipeline exists. See script docstring. |
 
 
@@ -137,7 +141,15 @@ Two parallel outputs currently exist during the survival-analysis migration (see
 |--------|----------|
 | `050_context_cox.R` | Weighted Cox model (court, legal subject only) on the case-cohort survival table; outputs a hazard ratio table and `cox.zph` PH diagnostics |
 
-### Step 6: Stylistic model
+### Step 5b: Context + style model (Cox model 2)
+
+| Script | Purpose |
+|--------|----------|
+| `051_context_style_cox.R` | Weighted Cox model adding `043`'s stylistic features on top of model 1's covariates; excludes rows with no extractable text (a style model needs text to have a style) |
+
+### Step 6: Stylistic model *(legacy)*
+
+`060_stylistic_extract.py` still serves the not-yet-retired legacy `080_combined_logistic.py` path; its word-counting logic is now shared with `043` via `src/stylistic_features.py` rather than duplicated.
 
 | Script | Purpose |
 |--------|----------|
