@@ -31,7 +31,7 @@ Python (managed by `uv sync`, see `pyproject.toml`):
 
 R (install separately - not managed by `uv sync`; scripts are run with `Rscript <file>.R`):
 - `survival` — ships with base R, no install needed. Cox models (`050_context_cox.R`) and PH diagnostics.
-- [`glmnet`](https://glmnet.stanford.edu/) — elastic-net regularization (`072_tfidf_lasso_glmnet.R`; `install.packages("glmnet")`)
+- [`glmnet`](https://glmnet.stanford.edu/) — elastic-net regularization (`072_tfidf_lasso_glmnet.R`, `053_elastic_net_cox.R`; `install.packages("glmnet")`)
 - `readr` — CSV I/O in `072_tfidf_lasso_glmnet.R` (`install.packages("readr")`)
 
 ## Directory Structure
@@ -76,6 +76,7 @@ judicial_signals/
 ├── 050_context_cox.R
 ├── 051_context_style_cox.R
 ├── 052_context_style_theory_cox.R
+├── 053_elastic_net_cox.R
 ├── 060_stylistic_extract.py
 ├── 061_stylistic_logistic.py
 ├── 070_tfidf_preprocess.py
@@ -172,7 +173,7 @@ Two parallel outputs currently exist during the survival-analysis migration (see
 
 ### Step 7: TF-IDF model *(legacy)*
 
-`070`'s text-cleaning logic is now shared with `045` via `src/tfidf_preprocessing.py` rather than duplicated. The LASSO-then-refit approach in `072`/`073` (select features via LASSO, then report ordinary-regression p-values on the same data) is exactly what model 4's elastic-net Cox model (not yet built) will not do - see `docs/survival_migration.md`.
+`070`'s text-cleaning logic is now shared with `045` via `src/tfidf_preprocessing.py` rather than duplicated. The LASSO-then-refit approach in `072`/`073` below (select features via LASSO, then report ordinary-regression p-values on the same data) is exactly what model 4 (Step 7b) does *not* do.
 
 | Script | Purpose |
 |--------|----------|
@@ -180,6 +181,14 @@ Two parallel outputs currently exist during the survival-analysis migration (see
 | `071_tfidf_vectorize.py` | Fits a TF-IDF vectorizer (1000 features) and saves the document-term matrix |
 | `072_tfidf_lasso_glmnet.R` | LASSO logistic model on TF-IDF features |
 | `073_tfidf_logistic.py` | Fit logistic regression on TF-IDF features kept by LASSO |
+
+### Step 7b: Exploratory penalized lexical model (Cox model 4)
+
+`theory_*` terms are still placeholder data (see Step 5c) - the `placeholder` flag column applies here too. `tfidf_*` coefficients from the single lambda.1se fit are not the primary result: **`selection_frequency` in the stability table is** - the fraction of stratified bootstrap replicates where each term was selected, reported instead of p-values (per the brief, exploratory lexical results get stability, not conventional inference).
+
+| Script | Purpose |
+|--------|----------|
+| `053_elastic_net_cox.R` | Elastic-net Cox (`glmnet family="cox"`): context/style/theory unpenalized (`penalty.factor=0`), TF-IDF penalized; outputs a coefficient/HR table and a bootstrap-based lexical stability table |
 
 ### Step 8: Combined model
 
