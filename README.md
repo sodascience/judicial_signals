@@ -7,7 +7,7 @@ This project explores the relationship between judicial signals in Dutch court j
 
 To what extent are textual characteristics of Dutch court decisions associated with legislative uptake, beyond contextual characteristics such as court type and legal subfield?
 
-This project downloads and processes Dutch legislation (from Staatsblad) and court judgements (from rechtspraak.nl), then fits logistic regression models to estimate those associations.
+This project downloads and processes Dutch legislation (from Staatsblad) and court judgements (from rechtspraak.nl). The analysis is migrating from an early logistic-classification approach to an explanatory Cox proportional-hazards design (time from judgement to first legislative citation); see `docs/survival_migration.md` for the in-progress rationale and status.
 
 ## Installation
 
@@ -23,10 +23,16 @@ Now you can start running the data pipelines!
 
 ## Dependencies
 
+Python (managed by `uv sync`, see `pyproject.toml`):
 - [`polars`](https://pola.rs/) — fast dataframe processing
 - [`requests`](https://docs.python-requests.org/) — HTTP downloads
 - [`scikit-learn`](https://scikit-learn.org/) — TF-IDF preprocessing/vectorization
-- [`statsmodels`](https://www.statsmodels.org/) — logistic regression models
+- [`statsmodels`](https://www.statsmodels.org/) — legacy logistic regression models (being phased out, see `docs/survival_migration.md`)
+
+R (install separately - not managed by `uv sync`; scripts are run with `Rscript <file>.R`):
+- `survival` — ships with base R, no install needed. Cox models (`050_context_cox.R`) and PH diagnostics.
+- [`glmnet`](https://glmnet.stanford.edu/) — elastic-net regularization (`072_tfidf_lasso_glmnet.R`; `install.packages("glmnet")`)
+- `readr` — CSV I/O in `072_tfidf_lasso_glmnet.R` (`install.packages("readr")`)
 
 ## Directory Structure
 
@@ -61,7 +67,8 @@ judicial_signals/
 ├── 040_combine_dataset.py
 ├── 041_distribution_summary.py
 ├── 042_build_survival_cohort.py
-├── 050_meta_logistic.py
+├── 044_theory_constructs_placeholder.py
+├── 050_context_cox.R
 ├── 060_stylistic_extract.py
 ├── 061_stylistic_logistic.py
 ├── 070_tfidf_preprocess.py
@@ -119,13 +126,16 @@ Two parallel outputs currently exist during the survival-analysis migration (see
 | `040_combine_dataset.py` | *(legacy)* Combines cited and not_cited metadata + full text into one balanced binary classification dataset |
 | `041_distribution_summary.py` | Compares cited, sampled not-cited and full not-cited population based upon court type, year and subfield of law |
 | `042_build_survival_cohort.py` | Builds the case-cohort survival table: cited + subcohort judgements tagged with `event`/`time_days`/`weight` columns |
+| `044_theory_constructs_placeholder.py` | *(placeholder, not real)* Generates random `theory_*` presence flags per ECLI so model 3 (context + style + theory) can be built and tested before a validated annotation pipeline exists. See script docstring. |
 
 
-### Step 5: Baseline model
+### Step 5: Context model (Cox model 1 of the cumulative structure)
+
+`050_meta_logistic.py` (legacy logistic baseline) has been retired and replaced. Run with `Rscript 050_context_cox.R`.
 
 | Script | Purpose |
 |--------|----------|
-| `050_meta_logistic.py` | Fit baseline logistic regression on metadata features only (court, subject, year) |
+| `050_context_cox.R` | Weighted Cox model (court, legal subject only) on the case-cohort survival table; outputs a hazard ratio table and `cox.zph` PH diagnostics |
 
 ### Step 6: Stylistic model
 
@@ -153,7 +163,7 @@ Two parallel outputs currently exist during the survival-analysis migration (see
 
 | Script | Purpose |
 |--------|----------|
-| `090_confusion_matrix_summary.py` | Compiles confusion matrices and metrics summary for all models |
+| `090_confusion_matrix_summary.py` | *(legacy, partially broken)* Compiles confusion matrices and metrics summary for all models. Its `050_meta_logistic_<seed>.csv` input can no longer be regenerated now that `050` is a Cox model - expected during the migration (see `docs/survival_migration.md`), fixed when `090` is replaced with a hazard-ratio/concordance summary in a later phase. |
 
 ## Contact
 

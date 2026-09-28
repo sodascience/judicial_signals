@@ -117,7 +117,94 @@ the script as correct.
   `event`/`time_days = null`, so they're excluded from any weighted Cox fit
   by construction (filter on `event.is_not_null()`) without being lost from
   the table.
-- **Next phase: the low-dimensional Cox models** (context; context+style).
-  Needs the R-vs-Python tooling decision from the original audit (leaning
-  R `survival`/`glmnet` for the differential-penalization requirement in
-  the later elastic-net phase) - not yet asked.
+
+## Phase 3 - Model 1: context only (branch: feat/cox-context-model)
+
+Tooling decision made: R `survival`/`glmnet`, not Python `lifelines` -
+`glmnet`'s Cox family supports per-variable `penalty.factor` (needed to
+leave context/style/theory unpenalized in the later elastic-net TF-IDF
+model), which `lifelines` doesn't support as cleanly. `survival` ships with
+base R (no install needed); `glmnet` was already a dependency via `072`.
+
+This is the point in the plan where the old classification scripts start
+getting retired rather than left alongside the new ones (per the original
+plan: additive until the Cox models actually exist, destructive from here).
+`050_meta_logistic.py` deleted; `050_context_cox.R` added in its place -
+same pipeline slot, same "baseline/context model" role, completely
+different implementation (language and methodology both changed), so this
+was a plain delete+add rather than a `git mv`-tracked rename.
+
+`050_context_cox.R`:
+- Weighted Cox model, `Surv(time_days, event) ~ factor(creator) + factor(subject)`,
+  weights from `042`'s `weight` column, `robust = TRUE` (sandwich variance) -
+  the standard Barlow-style approximation for a case-cohort design fit via
+  ordinary weighted partial likelihood, chosen specifically because it's
+  the same weighting scheme `glmnet`'s penalized Cox will need later
+  (`cch()`'s pseudo-likelihood estimators aren't available in penalized
+  form), keeping the low-dimensional and elastic-net models consistent.
+- No calendar year covariate, per the brief: survival analysis handles
+  follow-up time directly, so year would only belong in the model to
+  capture a secular trend, which hasn't been justified.
+- `factor()` in the model formula has R pick a reference category per
+  variable automatically - the dummy-variable-trap issue from the old
+  Python pipeline's `to_dummies()` (flagged in the original audit) doesn't
+  arise here structurally, nothing had to be specially handled.
+- Rows with `event` unresolved (the manual-ECLI gap) are filtered out
+  before fitting, with the excluded count printed.
+- Outputs a tidy hazard-ratio table (term, HR, robust SE, 95% CI, p-value)
+  and `cox.zph` PH diagnostics, both saved to CSV - not accuracy/F1.
+
+Verified by actually running the script (not just reading it) against a
+synthetic 300-row cohort with realistic court/subject/event/weight
+variation, checked the printed model summary, HR table, and `cox.zph`
+output were all sensible, and separately verified the `event == NA`
+exclusion path triggers correctly by injecting one unresolved row.
+
+### Consequence of retiring 050 now, not later
+
+`090_confusion_matrix_summary.py` (still legacy, not yet replaced) reads
+`050_meta_logistic_<seed>.csv` as its baseline input. That file can no
+longer be regenerated, so running the old pipeline through `090` now fails
+at that one input. This is expected during the migration, not a
+regression - flagged in the README, and resolved when `090` itself is
+replaced with a hazard-ratio/concordance summary in a later phase.
+
+### Open items
+
+- **Model 2 (context + style) not yet built.** Deprioritized by request in
+  favor of theory-construct extraction (below) - the plan to build it is
+  unchanged (needs `060`'s word-counting logic split into
+  `src/stylistic_features.py` first, since `060` still serves the
+  not-yet-retired legacy `080` pipeline and can't simply be repointed at
+  `042`).
+- Manual-sourced ECLIs still undated (see above) - unchanged.
+
+## Phase 4 - Theory-construct annotations: placeholder (branch: feat/theory-construct-extraction)
+
+Real theory-driven construct extraction (explicit calls for legislative
+intervention, legislative gaps, ambiguity, inconsistency, unintended
+consequences, signal strength, necessity language, systemic scope) needs a
+validated annotation pipeline that doesn't exist yet and wasn't scoped by
+this migration. Rather than block model 3's code from being built and
+tested until that's designed, added `044_theory_constructs_placeholder.py`:
+one random 0/1 `theory_*` presence flag per construct per ECLI, keyed to
+`042`'s cohort. Explicitly and repeatedly labeled as fake in the script's
+docstring, its print output, and here - these values carry no information
+about the actual judgement text and must be replaced before any real
+inference is drawn from model 3. Deterministic (fixed seed) only so
+repeated runs are diffable during testing, not because reproducibility
+makes the values meaningful.
+
+Verified end-to-end against a synthetic 300-row cohort (same one used to
+test `050_context_cox.R`): row count matches the input cohort 1:1, and
+output is byte-identical across repeated runs with the same seed.
+
+### Open items
+
+- **Real annotation pipeline still unscoped.** When this gets designed
+  (manual annotation? LLM-based extraction? some validation/reliability
+  step against a gold subset?), `044` gets replaced outright, not extended
+  - nothing downstream should be written to depend on `044`'s specific
+    values, only on the `theory_*` column shape.
+- Model 2 (context + style) and the manual-ECLI dating gap - both
+  unchanged, see above.
