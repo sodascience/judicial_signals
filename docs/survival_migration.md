@@ -337,9 +337,71 @@ deliberately-too-small corpus.
 ### Open items
 
 - Manual-sourced ECLIs still undated - unchanged.
-- **Next: Phase 7b, the elastic-net Cox fit itself** - `glmnet(family="cox")`
-  on `046`'s TF-IDF features joined with context/style/theory, with
-  `penalty.factor` leaving the low-dimensional block unpenalized and only
-  TF-IDF penalized, plus bootstrap resampling for lexical stability instead
-  of naive refit p-values (the `072`/`073` pattern explicitly rejected in
-  the original brief).
+
+## Phase 7b - Model 4: elastic-net Cox with bootstrap lexical stability (branch: feat/elastic-net-cox-model)
+
+New `053_elastic_net_cox.R`: `glmnet(family="cox")` on context+style+theory
+(unpenalized, `penalty.factor=0`) plus TF-IDF (penalized, `penalty.factor=1`).
+`glmnet` was not installed in this environment - installed it (v5.1) to
+actually run and verify this script, same standard applied to every other
+script in this migration.
+
+Several deliberate choices, each verified rather than assumed:
+
+- **`alpha = 0.5`** (elastic net, not pure LASSO or ridge) - TF-IDF
+  features are highly correlated (co-occurring words); elastic net's ridge
+  component handles that better than LASSO alone while still giving
+  sparsity. Matches the brief's stated reasoning; the exact value is a
+  judgement call, not tuned here.
+- **`cox.ties = "efron"`, pinned explicitly.** `glmnet` 5.1 warned that its
+  Cox tie-handling default is changing from `breslow` to `efron` in a
+  future version - and `survival::coxph` (models 1-3) already defaults to
+  Efron. Rather than silence the warning either way, pinned to match
+  models 1-3, for consistency across all four models in the cumulative
+  structure. Confirmed the warning disappears with the explicit setting
+  and the fit is otherwise unchanged.
+- **`lambda.1se`, not `lambda.min`** - the more conservative, sparser
+  choice, matching the brief's framing of this model as exploratory, not
+  confirmatory.
+- **Coefficients/HRs at `lambda.1se` are reported directly - no p-values,
+  no LASSO-then-refit.** This is the specific pattern (`072`/`073`) the
+  brief said not to repeat for the lexical block.
+- **Stability via stratified bootstrap**, not a plain one-pool bootstrap:
+  cases and subcohort rows are resampled separately (same size as the
+  original in each stratum), preserving the case-cohort design's structure
+  rather than risking a resample with a degenerate case:subcohort ratio -
+  cases are already a small fraction of rows (in test data, 29 of 194).
+  Each of the `N_BOOTSTRAP` (100, adjustable) replicates refits `glmnet`
+  at the *same* `lambda.1se` from the full-data fit, not re-tuned per
+  replicate - a documented simplification (full Meinshausen-Buhlmann
+  stability selection varies lambda too); tractable and still answers the
+  question that matters here (how often does this word survive
+  resampling, at a fixed sparsity level).
+- `selection_frequency` (fraction of replicates with a nonzero
+  coefficient) is the number to report for a lexical term, not the single-
+  fit coefficient's size - made explicit in the script's own printed
+  output, not just the header comment.
+
+Runtime measured directly on the 194-row/29-feature synthetic test data:
+under 1 second for the full script including all 100 bootstrap replicates
+- real data will be roughly an order of magnitude larger on both rows and
+TF-IDF features, but `glmnet`'s coordinate descent scales well; worth
+re-timing once run on the real cohort, not assumed fine by extrapolation.
+
+Same join-integrity guard pattern as `051`/`052` (now a three-way join:
+cohort + style + theory + tfidf), verified to trigger on a corrupted
+`046` input. `is_case` turned out to be a second polars-written boolean
+column needing the same `== "true"` conversion as `has_usable_text`
+(Phase 5's finding) - caught before it silently broke the stratified
+bootstrap's case/subcohort split, not after.
+
+### Open items
+
+- Manual-sourced ECLIs still undated - unchanged.
+- **All four cumulative-structure models now exist and are code-complete.**
+  Models 3 and 4's `theory_*` terms remain scientifically inert until the
+  real annotation pipeline replaces `044` (still unscoped). What's left:
+  the results-reporting phase replacing `090` (HR tables, concordance,
+  `cox.zph`, lexical stability - not accuracy/F1), and eventually retiring
+  the remaining legacy scripts (`061`, `070`-`073`, `080`, `090` itself)
+  once the new pipeline is trusted to fully replace them.
