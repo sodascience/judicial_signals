@@ -266,6 +266,41 @@ variation and getting a clean fit).
 ### Open items
 
 - Manual-sourced ECLIs still undated - unchanged, see above.
-- **Next: Model 3 (context + style + theory)**, using `044`'s placeholder
-  columns. Straightforward extension of `051`'s pattern once reached -
-  join `044` in alongside `043`, extend the model formula.
+
+## Phase 6 - Model 3: context + style + theory (branch: feat/cox-context-style-theory-model)
+
+Extension of `051`'s pattern, as anticipated: new `052_context_style_theory_cox.R`
+three-way joins `042` + `043` + `044` and adds `044`'s `theory_*` columns to
+model 2's formula. Picked up dynamically via `grep("^theory_", names(df))`
+rather than hardcoded, matching how `072_tfidf_lasso_glmnet.R` already
+handles its `tfidf_` columns - so this script doesn't need editing if `044`
+is ever replaced with a different set of named constructs.
+
+**`theory_*` results from this model are not interpretable and must not be
+reported** - `044`'s columns are still placeholder data (Phase 4). This
+isn't just a docstring warning: running `052` against synthetic data
+produced `theory_signal_strength` at p=0.01 and `theory_ambiguity` at
+p=0.07, purely from random noise on 8 extra covariates - a concrete,
+verified demonstration of exactly the misleading-result risk the Phase 4
+warnings exist to prevent, not a hypothetical one. Because the console
+warning is easy to miss once a table is copied out of a terminal, the
+saved hazard-ratio CSV also carries a `placeholder` boolean column so the
+artifact itself flags which rows are fake, not just the run that produced
+it - verified this column is set correctly for all 8 `theory_*` rows and
+only those rows.
+
+Same join-integrity guard pattern as `051` (errors if either merge changes
+the row count), verified to trigger on both the style and the theory join
+by independently corrupting each input file.
+
+### Open items
+
+- Manual-sourced ECLIs still undated - unchanged.
+- **Model 3 is code-complete but scientifically inert** until the real
+  annotation pipeline (still unscoped, Phase 4) replaces `044`. The
+  cumulative structure's models 1-3 all exist now; what's left of the
+  low-dimensional plan is Model 4 (exploratory penalized lexical/TF-IDF,
+  needs `glmnet(family="cox")` with `penalty.factor` to leave context/
+  style/theory unpenalized) and the results-reporting phase (`090`
+  replacement: HR tables, concordance, `cox.zph`, lexical stability -
+  not accuracy/F1).
