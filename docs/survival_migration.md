@@ -208,3 +208,64 @@ output is byte-identical across repeated runs with the same seed.
     values, only on the `theory_*` column shape.
 - Model 2 (context + style) and the manual-ECLI dating gap - both
   unchanged, see above.
+
+## Phase 5 - Model 2: context + style (branch: feat/cox-context-style-model)
+
+Built the Model 2 groundwork flagged as pending since Phase 3:
+
+- Split `060_stylistic_extract.py`'s word-counting logic
+  (`WORD_PATTERN`/`extract_stylistic_features`) into
+  `src/stylistic_features.py`, mirroring how `text_eligibility.py` was
+  split out in Phase 0. `060` now imports from it - verified byte-for-byte
+  identical behavior on synthetic data before treating the refactor as
+  safe, since `060` still serves the not-yet-retired legacy `080` pipeline
+  and any behavior change there would be a silent regression, not a
+  refactor.
+- New `043_stylistic_extract_survival.py`: computes `length`/
+  `avg_word_length` for every row in `042`'s cohort, including rows with no
+  extractable text (which get `(0, 0.0)`, same as the shared function
+  already returns for empty input) - not dropped, consistent with `042`'s
+  `has_usable_text`-as-a-column design from Phase 2.
+- New `051_context_style_cox.R`: Model 1's covariates plus `length` and
+  `avg_word_length`, same weighted/robust Cox approach as `050`. Rows with
+  no extractable text are excluded here, at the point that actually needs
+  it - a style model needs text to have a style - rather than upstream.
+
+### A real cross-language bug, caught by running the script, not reading it
+
+Polars writes boolean columns as lowercase `true`/`false` strings. R's
+`read.csv` does not recognize these as logical (R's own literals are
+`TRUE`/`FALSE`) - it reads the column as plain character. Confirmed
+directly: `class(df$has_usable_text)` was `"character"`, not `"logical"`,
+after a plain `read.csv`. In this particular script the mistake wouldn't
+have stayed silent for long - using a character vector with `&` in the row
+filter throws `"operations are possible only for numeric, logical or
+complex types"` immediately - so this specific bug would have surfaced the
+first time anyone actually ran the script. It's flagged here anyway
+because the fix (`df$has_usable_text <- df$has_usable_text == "true"`)
+generalizes: a *numeric* or *count*-based column written the same way, or
+a boolean used somewhere that doesn't error on a character vector (e.g.
+`if` on a single value, or via implicit coercion elsewhere), could fail
+silently instead. `050_context_cox.R` is unaffected (it never reads that
+column), but any future R script reading a polars-written boolean column
+should convert it explicitly rather than assume `read.csv` did it.
+
+Also added a join-integrity guard: `051` errors out if merging `042` and
+`043` on `ecli` changes the row count (every cohort ECLI should have a
+style row from `043`, no more, no less) - verified this actually triggers
+by deliberately dropping a row from the style CSV and confirming the
+script halts with a clear message rather than silently modeling on a
+mismatched join.
+
+Verified `051` against a synthetic cohort with realistic text-length
+variation (an earlier attempt reusing only 2 fixed text strings produced a
+`coxph` quasi-separation warning - correctly diagnosed as a property of
+that synthetic data, not the script, by re-testing with more natural
+variation and getting a clean fit).
+
+### Open items
+
+- Manual-sourced ECLIs still undated - unchanged, see above.
+- **Next: Model 3 (context + style + theory)**, using `044`'s placeholder
+  columns. Straightforward extension of `051`'s pattern once reached -
+  join `044` in alongside `043`, extend the model formula.

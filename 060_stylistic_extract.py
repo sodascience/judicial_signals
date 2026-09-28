@@ -9,30 +9,14 @@ Output:
 """
 
 from pathlib import Path
-import re
 import polars as pl
+
+from src.stylistic_features import extract_stylistic_features
 
 DEFAULT_SEED = 42
 
 INPUT_CSV = Path("processed_data", f"040_combine_dataset_{DEFAULT_SEED}.csv")
 OUTPUT_CSV = Path("processed_data", f"060_stylistic_features_{DEFAULT_SEED}.csv")
-
-WORD_PATTERN = re.compile(r"[^\W_]+(?:[-'][^\W_]+)*", flags=re.UNICODE)
-
-def extract_stylistic_features(text: str) -> tuple[int, float]:
-    """Return length and average word length."""
-    normalized_text = re.sub(r"\s+", " ", text).strip()
-    if not normalized_text:
-        return 0, 0.0
-
-    words = WORD_PATTERN.findall(normalized_text)
-    if not words:
-        return 0, 0.0
-
-    word_count = len(words)
-    avg_word_length = sum(len(word) for word in words) / word_count
-
-    return word_count, avg_word_length
 
 
 def main() -> None:
