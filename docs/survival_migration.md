@@ -117,7 +117,67 @@ the script as correct.
   `event`/`time_days = null`, so they're excluded from any weighted Cox fit
   by construction (filter on `event.is_not_null()`) without being lost from
   the table.
-- **Next phase: the low-dimensional Cox models** (context; context+style).
-  Needs the R-vs-Python tooling decision from the original audit (leaning
-  R `survival`/`glmnet` for the differential-penalization requirement in
-  the later elastic-net phase) - not yet asked.
+
+## Phase 3 - Model 1: context only (branch: feat/cox-context-model)
+
+Tooling decision made: R `survival`/`glmnet`, not Python `lifelines` -
+`glmnet`'s Cox family supports per-variable `penalty.factor` (needed to
+leave context/style/theory unpenalized in the later elastic-net TF-IDF
+model), which `lifelines` doesn't support as cleanly. `survival` ships with
+base R (no install needed); `glmnet` was already a dependency via `072`.
+
+This is the point in the plan where the old classification scripts start
+getting retired rather than left alongside the new ones (per the original
+plan: additive until the Cox models actually exist, destructive from here).
+`050_meta_logistic.py` deleted; `050_context_cox.R` added in its place -
+same pipeline slot, same "baseline/context model" role, completely
+different implementation (language and methodology both changed), so this
+was a plain delete+add rather than a `git mv`-tracked rename.
+
+`050_context_cox.R`:
+- Weighted Cox model, `Surv(time_days, event) ~ factor(creator) + factor(subject)`,
+  weights from `042`'s `weight` column, `robust = TRUE` (sandwich variance) -
+  the standard Barlow-style approximation for a case-cohort design fit via
+  ordinary weighted partial likelihood, chosen specifically because it's
+  the same weighting scheme `glmnet`'s penalized Cox will need later
+  (`cch()`'s pseudo-likelihood estimators aren't available in penalized
+  form), keeping the low-dimensional and elastic-net models consistent.
+- No calendar year covariate, per the brief: survival analysis handles
+  follow-up time directly, so year would only belong in the model to
+  capture a secular trend, which hasn't been justified.
+- `factor()` in the model formula has R pick a reference category per
+  variable automatically - the dummy-variable-trap issue from the old
+  Python pipeline's `to_dummies()` (flagged in the original audit) doesn't
+  arise here structurally, nothing had to be specially handled.
+- Rows with `event` unresolved (the manual-ECLI gap) are filtered out
+  before fitting, with the excluded count printed.
+- Outputs a tidy hazard-ratio table (term, HR, robust SE, 95% CI, p-value)
+  and `cox.zph` PH diagnostics, both saved to CSV - not accuracy/F1.
+
+Verified by actually running the script (not just reading it) against a
+synthetic 300-row cohort with realistic court/subject/event/weight
+variation, checked the printed model summary, HR table, and `cox.zph`
+output were all sensible, and separately verified the `event == NA`
+exclusion path triggers correctly by injecting one unresolved row.
+
+### Consequence of retiring 050 now, not later
+
+`090_confusion_matrix_summary.py` (still legacy, not yet replaced) reads
+`050_meta_logistic_<seed>.csv` as its baseline input. That file can no
+longer be regenerated, so running the old pipeline through `090` now fails
+at that one input. This is expected during the migration, not a
+regression - flagged in the README, and resolved when `090` itself is
+replaced with a hazard-ratio/concordance summary in a later phase.
+
+### Open items
+
+- **Next: Model 2 (context + style).** Needs stylistic features (`length`,
+  `avg_word_length`) computed against `042`'s cohort - `060_stylistic_extract.py`
+  currently only serves the legacy `040`-based pipeline (still needed by
+  `080`, not yet retired) and can't simply be repointed at `042` without
+  breaking that. Plan: extract the shared word-counting logic
+  (`WORD_PATTERN`/`extract_stylistic_features`) out of `060` into
+  `src/stylistic_features.py` (mirroring how `text_eligibility.py` was
+  split out in Phase 0), so both the legacy script and a new
+  survival-cohort version can use it without duplicating the regex.
+- Manual-sourced ECLIs still undated (see above) - unchanged.
