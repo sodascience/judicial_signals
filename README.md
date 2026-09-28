@@ -43,7 +43,8 @@ judicial_signals/
 │   ├── xml_helpers.py                  # XML parsing utilities for rechtspraak.nl
 │   ├── evaluation_helpers.py           # Metrics and reporting for model evaluation
 │   ├── statsmodels_helpers.py          # Shared helpers for statsmodels logistic models
-│   └── text_eligibility.py             # Shared "has extractable text" check (used by 040)
+│   ├── text_eligibility.py             # Shared "has extractable text" check (used by 040, 042)
+│   └── cohort_config.py                # Shared case-cohort constants (SUBCOHORT_SIZE, STUDY_END_DATE)
 ├── docs/
 │   └── survival_migration.md           # Log of the classification -> Cox pivot, phase by phase
 ├── 010_legislation_download.py
@@ -59,6 +60,7 @@ judicial_signals/
 ├── 034_judgement_not_cited_fulltext.py
 ├── 040_combine_dataset.py
 ├── 041_distribution_summary.py
+├── 042_build_survival_cohort.py
 ├── 050_meta_logistic.py
 ├── 060_stylistic_extract.py
 ├── 061_stylistic_logistic.py
@@ -103,19 +105,20 @@ Download a comparison set of court judgements that are not cited in legislation.
 | Script | Purpose |
 |--------|---------|
 | `030_judgement_not_cited_search.py` | Searches rechtspraak.nl API for ECLIs and saves to txt |
-| `031_judgement_not_cited_remove_overlap.py` | Removes judgements that appear in both cited and not_cited datasets (conflicting labels), raw data untouched |
-| `032_judgement_not_cited_sample_random.py` | Creates/downloads a uniform random seed-based not_cited sample |
-| `033_judgement_not_cited_meta.py` | Extracts metadata from the seed-based not_cited sample |
-| `034_judgement_not_cited_fulltext.py` | Extracts full text from the seed-based not_cited sample |
+| `031_judgement_not_cited_remove_overlap.py` | Removes cited ECLIs from the not_cited pool, producing the case-cohort subcohort sampling frame |
+| `032_judgement_not_cited_sample_random.py` | Draws the case-cohort subcohort (`src.cohort_config.SUBCOHORT_SIZE`, not matched 1:1 to cited count) and downloads it |
+| `033_judgement_not_cited_meta.py` | Extracts metadata from the subcohort sample |
+| `034_judgement_not_cited_fulltext.py` | Extracts full text from the subcohort sample |
 
 ### Step 4: Combine and summarize
 
-Build a binary labelled dataset (legislative_citation = 1 for cited, 0 for not_cited) and prepare text features.
+Two parallel outputs currently exist during the survival-analysis migration (see `docs/survival_migration.md`): the original balanced classification dataset (`040`), kept until the Cox models fully replace the logistic ones, and the new case-cohort survival table (`042`).
 
 | Script | Purpose |
 |----------|----------|
-| `040_combine_dataset.py` | Combines cited and not_cited metadata + full text into one binary dataset |
+| `040_combine_dataset.py` | *(legacy)* Combines cited and not_cited metadata + full text into one balanced binary classification dataset |
 | `041_distribution_summary.py` | Compares cited, sampled not-cited and full not-cited population based upon court type, year and subfield of law |
+| `042_build_survival_cohort.py` | Builds the case-cohort survival table: cited + subcohort judgements tagged with `event`/`time_days`/`weight` columns |
 
 
 ### Step 5: Baseline model
