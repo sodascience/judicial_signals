@@ -70,21 +70,54 @@ audit.
   unused `CITED_META`/polars read that only existed to compute the old
   target size.
 
+## Phase 2 (continued) - Cohort table build (branch: feat/survival-cohort-table)
+
+New `042_build_survival_cohort.py` unions cited (`022`+`025`) and subcohort
+(`034`) judgements into one table with `event`, `time_days`, and `weight`
+columns, computed exactly as planned above.
+
+Two correctness points that only showed up once this was actually written
+out and tested against synthetic edge cases (not obvious from the plan
+text alone):
+
+- The manual-ECLI gap needed careful handling in the `time_days` logic, not
+  just the `event` column. An early version computed `time_days` against
+  `STUDY_END_DATE` for *any* row without a known citation date - which is
+  wrong for a known-but-undated case (it wasn't censored, the date is just
+  missing), only correct for an actual non-case. Fixed so `time_days` is
+  null wherever `event` is null, not just where `first_citation_date` is
+  null. Caught by testing the manual-ECLI row through the full expression
+  before writing the final script, not by inspection.
+- `has_usable_text` (from `040`/`060`'s eligibility fix) is included as a
+  **column** on every row, not applied as a filter. Under the old balanced
+  classification design this eligibility rule reasonably applied to
+  every model, but the new cumulative model structure starts with a
+  context-only model (court/subject, no text needed at all) - filtering the
+  whole cohort table on text availability would have reintroduced a
+  version of the Phase 0 bug (silently shrinking a model that doesn't need
+  the excluded rows). Style/theory/lexical models should filter on this
+  column themselves when they're built.
+
+Also added: an explicit check that no ECLI appears in both the cited set
+and the subcohort (should be structurally impossible given `031`'s
+exclusion, but asserted rather than assumed), and a sanity check flagging
+(not silently dropping) any row where the citation date precedes the
+judgement's own issued date, which would indicate a data problem rather
+than a real result.
+
+Verified `build_survival_cohort` end-to-end against synthetic data covering
+every case discussed above (normal case, undated case, non-case, a
+corrupted negative-duration case, and the overlap check) before treating
+the script as correct.
+
 ### Open items
 
-- **Manual-sourced ECLIs have no citation date.** ECLIs added via
-  `020_judgement_manual_eclis.txt` get `sources = "manual"`, which has no
-  `publication_id` to look up in `010_legislation_dates.csv`, so no citation
-  date can be computed for them (`025`'s output flags these with
-  `n_total_sources = 0`). Deferred - needs a decision (exclude from the
-  survival cohort? date them by hand?) before the cohort table is
-  finalized.
-- **Cohort table build not yet done.** Need to join the subcohort (`032`-
-  `034`) and cited (`020`-`022`, `025`) data into one table, compute
-  `time`/`event` columns against `STUDY_END_DATE`
-  (`src/cohort_config.STUDY_END_DATE`, currently `2025-12-31` - matches the
-  window already used by `010`/`030`'s queries, not a new decision), and
-  compute Barlow case-cohort weights (weight = 1 for all citation events;
-  weight = 1 / sampling_fraction for subcohort non-events, where
-  `sampling_fraction = SUBCOHORT_SIZE / len(031's cleaned population)`).
-  This is the next phase.
+- **Manual-sourced ECLIs have no citation date.** Still open (see Phase 1
+  continued, above). `042`'s output keeps these rows but with
+  `event`/`time_days = null`, so they're excluded from any weighted Cox fit
+  by construction (filter on `event.is_not_null()`) without being lost from
+  the table.
+- **Next phase: the low-dimensional Cox models** (context; context+style).
+  Needs the R-vs-Python tooling decision from the original audit (leaning
+  R `survival`/`glmnet` for the differential-penalization requirement in
+  the later elastic-net phase) - not yet asked.
