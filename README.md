@@ -72,6 +72,7 @@ judicial_signals/
 ├── 044_theory_constructs_placeholder.py
 ├── 050_context_cox.R
 ├── 051_context_style_cox.R
+├── 052_context_style_theory_cox.R
 ├── 060_stylistic_extract.py
 ├── 061_stylistic_logistic.py
 ├── 070_tfidf_preprocess.py
@@ -146,6 +147,14 @@ Two parallel outputs currently exist during the survival-analysis migration (see
 | Script | Purpose |
 |--------|----------|
 | `051_context_style_cox.R` | Weighted Cox model adding `043`'s stylistic features on top of model 1's covariates; excludes rows with no extractable text (a style model needs text to have a style) |
+
+### Step 5c: Context + style + theory model (Cox model 3)
+
+`theory_*` covariates are currently placeholder data (see `044`) - this model's coefficients for those terms are not interpretable until a real annotation pipeline replaces `044`. The saved hazard-ratio table flags which rows are placeholders.
+
+| Script | Purpose |
+|--------|----------|
+| `052_context_style_theory_cox.R` | Weighted Cox model adding `044`'s (placeholder) theory-construct columns on top of model 2's covariates, picked up dynamically by the `theory_` column prefix |
 
 ### Step 6: Stylistic model *(legacy)*
 
