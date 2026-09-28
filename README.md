@@ -51,7 +51,8 @@ judicial_signals/
 │   ├── statsmodels_helpers.py          # Shared helpers for statsmodels logistic models
 │   ├── text_eligibility.py             # Shared "has extractable text" check (used by 040, 042)
 │   ├── cohort_config.py                # Shared case-cohort constants (SUBCOHORT_SIZE, STUDY_END_DATE)
-│   └── stylistic_features.py           # Shared word-count/avg-word-length extraction (used by 043, 060)
+│   ├── stylistic_features.py           # Shared word-count/avg-word-length extraction (used by 043, 060)
+│   └── tfidf_preprocessing.py          # Shared text-cleaning rules for TF-IDF (used by 045, 070)
 ├── docs/
 │   └── survival_migration.md           # Log of the classification -> Cox pivot, phase by phase
 ├── 010_legislation_download.py
@@ -70,6 +71,8 @@ judicial_signals/
 ├── 042_build_survival_cohort.py
 ├── 043_stylistic_extract_survival.py
 ├── 044_theory_constructs_placeholder.py
+├── 045_tfidf_preprocess_survival.py
+├── 046_tfidf_vectorize_survival.py
 ├── 050_context_cox.R
 ├── 051_context_style_cox.R
 ├── 052_context_style_theory_cox.R
@@ -132,6 +135,8 @@ Two parallel outputs currently exist during the survival-analysis migration (see
 | `042_build_survival_cohort.py` | Builds the case-cohort survival table: cited + subcohort judgements tagged with `event`/`time_days`/`weight` columns |
 | `043_stylistic_extract_survival.py` | Computes `length`/`avg_word_length` for every row in the survival cohort (0 where `has_usable_text` is false; not dropped) |
 | `044_theory_constructs_placeholder.py` | *(placeholder, not real)* Generates random `theory_*` presence flags per ECLI so model 3 (context + style + theory) can be built and tested before a validated annotation pipeline exists. See script docstring. |
+| `045_tfidf_preprocess_survival.py` | Cleans judgement text for the survival cohort (same rules as legacy `070`, shared via `src/tfidf_preprocessing.py`) |
+| `046_tfidf_vectorize_survival.py` | Fits TF-IDF (max 1000 features) for the survival cohort; feeds model 4's elastic-net Cox fit |
 
 
 ### Step 5: Context model (Cox model 1 of the cumulative structure)
@@ -165,7 +170,9 @@ Two parallel outputs currently exist during the survival-analysis migration (see
 | `060_stylistic_extract.py` | Extracts stylistic features from judgement text |
 | `061_stylistic_logistic.py` | Fit logistic regression on stylistic features only |
 
-### Step 7: TF-IDF model
+### Step 7: TF-IDF model *(legacy)*
+
+`070`'s text-cleaning logic is now shared with `045` via `src/tfidf_preprocessing.py` rather than duplicated. The LASSO-then-refit approach in `072`/`073` (select features via LASSO, then report ordinary-regression p-values on the same data) is exactly what model 4's elastic-net Cox model (not yet built) will not do - see `docs/survival_migration.md`.
 
 | Script | Purpose |
 |--------|----------|
