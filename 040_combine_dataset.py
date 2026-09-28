@@ -5,6 +5,12 @@ Y = legislation downloaded by 010
 x(=1) if court judgements are directly referenced by Y (cited)
 X(=0) if court judgements are not directly referenced by Y (not_cited sample)
 
+Judgements with no extractable `uitspraak` text are dropped here, before any
+downstream script reads this file. This is the single point where that
+eligibility rule is applied, so every downstream model (050, 060, 070-073,
+080) works from the same row set instead of silently diverging depending on
+whether it happens to join against text-derived features.
+
 Output:
     processed_data/040_combine_dataset_<seed>.csv
 """
@@ -13,6 +19,7 @@ Output:
 
 from pathlib import Path
 import polars as pl
+from src.text_eligibility import has_usable_text
 
 DEFAULT_SEED = 42
 
@@ -45,9 +52,17 @@ def main():
 
     # Create binary dataset
     full_dataset = create_binary_training_dataset(judge_cited, judge_not_cited)
+
+    # Drop judgements with no extractable full text (see module docstring)
+    n_before = len(full_dataset)
+    eligible = [has_usable_text(text) for text in full_dataset["uitspraak"]]
+    full_dataset = full_dataset.filter(pl.Series(eligible))
+    n_excluded = n_before - len(full_dataset)
+
     full_dataset.write_csv(OUTPUT_FULL_TRAINING_CSV)
 
-    print(f"✓ Created dataset: {len(full_dataset)} judgments")
+    print(f"✓ Created dataset: {len(full_dataset)} judgments"
+          f" ({n_excluded} excluded: no extractable judgement text)")
     print(f"  - Cited (legislative citation): {(full_dataset['legislative_citation'] == 1).sum()}")
     print(f"  - Not cited: {(full_dataset['legislative_citation'] == 0).sum()}")
     print(f"✓ Saved to {OUTPUT_FULL_TRAINING_CSV}\n")
