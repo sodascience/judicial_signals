@@ -21,6 +21,47 @@ uv sync
 
 Now you can start running the data pipelines!
 
+## Testing with synthetic data
+
+`sample_data/` contains a small, committed, fully synthetic dataset for testing scripts `042` onward (cohort assembly through modeling and reporting - the survival pipeline) without real data or network access. It does not cover `010`-`041` (legislation/judgement download and XML parsing), which need a live connection to rechtspraak.nl/officielebekendmakingen.nl and aren't practical to fake convincingly.
+
+ECLIs in the sample data use an obviously-fake court code (`ECLI:NL:SAMPLE:...`) so they can never be confused with a real case. All dates are internally consistent (every citation postdates its judgement) - this is a clean golden-path fixture, not a stress test; edge cases (undated citations, textless judgements, a corrupted negative-duration date) are already exercised by each script's own development testing - see `docs/survival_migration.md`.
+
+### Usage
+
+Copy the four sample files into `processed_data/` under the filenames the pipeline expects, then run scripts `042` onward as normal:
+
+```sh
+cp sample_data/022_judgement_cited_fulltext_sample.csv processed_data/022_judgement_cited_fulltext.csv
+cp sample_data/025_judgement_citation_dates_sample.csv processed_data/025_judgement_citation_dates.csv
+cp sample_data/030_judgement_not_cited_all_eclis_sample.txt processed_data/030_judgement_not_cited_all_eclis.txt
+cp sample_data/034_judgement_not_cited_fulltext_sample.csv processed_data/034_judgement_not_cited_fulltext_42.csv
+
+uv run python3 042_build_survival_cohort.py
+uv run python3 043_stylistic_extract_survival.py
+uv run python3 044_theory_constructs_placeholder.py
+uv run python3 045_tfidf_preprocess_survival.py
+uv run python3 046_tfidf_vectorize_survival.py
+
+Rscript 050_context_cox.R
+Rscript 051_context_style_cox.R
+Rscript 052_context_style_theory_cox.R
+Rscript 053_elastic_net_cox.R
+Rscript 090_survival_results_summary.R
+```
+
+Everything these scripts write goes to `processed_data/`, which is gitignored except for the tracked `.RData`/`.Rhistory` files (leave those alone) - safe to delete and regenerate at any time.
+
+The same two files (`022`, `034`) also feed the legacy classification pipeline's `040_combine_dataset.py`, and from there `060`/`070` (verified directly) - the sample data works for both tracks, since `042` and `040` are just two different downstream uses of the same underlying judgement data.
+
+### Regenerating or extending the sample data
+
+`sample_data/generate_sample_data.py` produced the committed files and documents exactly how (courts, subjects, vocabulary, sizes, date ranges). Edit the constants at the top of the script (`N_CITED`, `N_SUBCOHORT`, `N_POPULATION`, etc.) and re-run it to regenerate:
+
+```sh
+uv run python3 sample_data/generate_sample_data.py
+```
+
 ## Dependencies
 
 Python (managed by `uv sync`, see `pyproject.toml`):
@@ -43,6 +84,7 @@ judicial_signals/
 │   ├── 02_judgement/                   # Court judgement XML downloaded by 020
 │   └── 03_judgement/                   # Court judgement XML downloaded by 030
 ├── processed_data/                     # Intermediate and final CSVs
+├── sample_data/                        # Committed synthetic fixtures - see "Testing with synthetic data"
 ├── logs/                               # Download failure logs
 ├── src/                                # Utility modules
 │   ├── courts.py                       # Dutch court URI → name/ECLI lookup

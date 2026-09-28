@@ -459,3 +459,45 @@ flagged term is fake data.
   eventually retiring the remaining legacy scripts (`040`, `060`-`061`,
   `070`-`073`, `080`) once the new pipeline is trusted to fully replace
   them - not urgent, since they're additive and don't block anything.
+
+## Phase 9 - Committed synthetic test fixtures (branch: feat/sample-data)
+
+Every phase in this migration generated its own throwaway synthetic data
+to verify scripts, none of it committed. Formalized that into a real,
+reusable fixture: `sample_data/` (4 CSV/TXT files + the generator that
+produced them, `generate_sample_data.py`), covering the point where flat
+tabular CSVs take over from live API scraping (`022`, `025`, `030`, `034`)
+through to the end of the pipeline (`090`). Deliberately does not attempt
+to fake `010`/`011`/`020`/`030`'s download/search loops or raw XML - those
+need a live network connection and mocking them convincingly is a
+different, larger undertaking than a data fixture.
+
+The repo's `.gitignore` blanket-excludes `*.csv`/`*.txt` everywhere, which
+would silently exclude the sample data too - verified this directly
+(`git check-ignore -v`) before assuming a new directory would somehow be
+exempt. Added an explicit negation (`!/sample_data/`, `!/sample_data/**`)
+and re-verified it un-ignores the directory correctly.
+
+ECLIs use an obviously-fake court code (`ECLI:NL:SAMPLE:...`) so they can
+never be confused with a real case identifier. Dates are generated to be
+internally consistent (citation always postdates judgement) - a clean
+golden-path fixture, not a stress test; the edge cases (undated citations,
+textless judgements, a corrupted negative-duration date) already got their
+own targeted tests during each phase's development, documented above.
+
+Verified by actually running the full chain against the committed files,
+not just generating them and assuming they'd work: copied the four sample
+files into `processed_data/` under their expected real filenames and ran
+`042` through `090` end to end - every stage succeeded, including the
+Cox/glmnet fits and the final report, with sensible increasing concordance
+across models 1-4 (0.62 -> 0.65 -> 0.71 -> 0.71) and no unexpected warnings.
+Also verified, since it wasn't obvious in advance: `022`/`034` are the same
+two files `040_combine_dataset.py` (the legacy path) reads, so the same
+fixture works for testing `040`/`060`/`070` too - confirmed by actually
+running those three, not just by inspecting their input paths.
+
+### Open items
+
+- Manual-sourced ECLIs still undated - unchanged.
+- Real theory-construct annotation pipeline still unscoped - unchanged,
+  the main substantive gap remaining in this migration.
