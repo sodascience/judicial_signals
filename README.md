@@ -42,12 +42,16 @@ judicial_signals/
 │   ├── courts.py                       # Dutch court URI → name/ECLI lookup
 │   ├── xml_helpers.py                  # XML parsing utilities for rechtspraak.nl
 │   ├── evaluation_helpers.py           # Metrics and reporting for model evaluation
-│   └── statsmodels_helpers.py          # Shared helpers for statsmodels logistic models
+│   ├── statsmodels_helpers.py          # Shared helpers for statsmodels logistic models
+│   └── text_eligibility.py             # Shared "has extractable text" check (used by 040)
+├── docs/
+│   └── survival_migration.md           # Log of the classification -> Cox pivot, phase by phase
 ├── 010_legislation_download.py
 ├── 011_legislation_find_ecli.py
 ├── 020_judgement_cited_download.py
 ├── 021_judgement_cited_meta.py
 ├── 022_judgement_cited_fulltext.py
+├── 025_judgement_citation_dates.py
 ├── 030_judgement_not_cited_search.py
 ├── 031_judgement_not_cited_remove_overlap.py
 ├── 032_judgement_not_cited_sample_random.py
@@ -90,6 +94,7 @@ Download court judgements that are explicitly cited in legislation.
 | `020_judgement_cited_download.py` | Downloads court judgements found by 011 - cited judgements |
 | `021_judgement_cited_meta.py` | Extracts metadata (court, date, procedure, etc.) from cited judgements |
 | `022_judgement_cited_fulltext.py` | Extracts full text from cited judgements |
+| `025_judgement_citation_dates.py` | Computes each cited judgement's first legislative citation date, from 010 and 020 output |
 
 ### Step 3: Court judgements (not_cited)
 
