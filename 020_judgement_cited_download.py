@@ -6,7 +6,10 @@ to download full judgement texts.
 
 Output:
     raw_data/02_judgement/*.xml
-    processed_data/020_judgement_cited_eclis.csv
+    processed_data/020_judgement_cited_eclis.csv  (columns: ecli, sources)
+        sources = semicolon-separated publication_id(s) that cite this ECLI
+        (or 'manual' for entries from 020_judgement_manual_eclis.txt), needed
+        downstream to look up citation dates from 010_legislation_dates.csv.
 """
 
 # step 0: set up libraries and directories and configure API
@@ -115,7 +118,9 @@ def main():
             time.sleep(random.uniform(0.1, 0.2))
 
     CITED_ECLI_CSV.parent.mkdir(parents=True, exist_ok=True)
-    pl.DataFrame({"ecli": sorted(available_eclis)}).write_csv(CITED_ECLI_CSV)
+    sorted_eclis = sorted(available_eclis)
+    sources = [';'.join(sorted(ecli_sources.get(e, set()))) for e in sorted_eclis]
+    pl.DataFrame({"ecli": sorted_eclis, "sources": sources}).write_csv(CITED_ECLI_CSV)
     
     print("\nDone.")
     print(f"Successful: {successful}, Failed: {failed}")

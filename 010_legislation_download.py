@@ -5,22 +5,29 @@ What this script does:
 1) Set-ups the SRU query for Dutch legislation (published in Staatsblad) containing an ECLI reference
 2) Finding the enriched data by using an XML item 'enrichedData' (or: XML file containing full text)
 3) Downloads enriched XML file to raw_data/01_legislation
+4) Records each publication's own issued date (dcterms:issued), needed downstream to compute a
+   judgement's time-to-citation. This date is only present in the SRU response parsed here -
+   the enriched/xml manifestation saved to raw_data does not carry it (it only points to a
+   separate metadata file), so it has to be captured at download time rather than re-parsed later.
 
 Skips those already saved
 
 Output:
     raw_data/01_legislation/*.xml
+    processed_data/010_legislation_dates.csv  (columns: publication_id, issued_date)
 """
 
-# step 0: set up libraries and directories 
+# step 0: set up libraries and directories
 
-import time, random 
+import time, random
 from pathlib import Path
 import requests, xml.etree.ElementTree as ET
+import polars as pl
 
 OUTPUT_DIR = Path("raw_data", "01_legislation")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 FAILED_LOG = Path("logs", "010_failed_downloads.log")
+DATES_CSV = Path("processed_data", "010_legislation_dates.csv")
 
 # step 1: configure SRU-query
 
@@ -86,9 +93,10 @@ def save_enriched(identifier: str, enriched: ET.Element) -> str:
 
 def main():
     print("Downloading legislation...\n")
-    
+
     count = 0
     failed = 0
+    date_rows = []
 
     start_record = 1
     while True:
@@ -122,6 +130,9 @@ def main():
                 if not identifier or enriched is None:
                     continue
 
+                issued_date = record.findtext(".//dcterms:issued", namespaces=NAMESPACES)
+                date_rows.append({"publication_id": identifier, "issued_date": issued_date})
+
                 result = save_enriched(identifier, enriched)
                 
                 if result == "saved":
@@ -152,6 +163,11 @@ def main():
     print(f"\nDownloaded: {count}, Failed: {failed}")
     if failed > 0:
         print(f"Errors logged to: {FAILED_LOG.resolve()}")
+
+    if date_rows:
+        DATES_CSV.parent.mkdir(parents=True, exist_ok=True)
+        pl.DataFrame(date_rows).unique(subset=["publication_id"]).write_csv(DATES_CSV)
+        print(f"Saved {len(date_rows)} publication dates to {DATES_CSV}")
 
 
 #If this file is run directly (not imported), execute function main()
