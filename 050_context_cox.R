@@ -32,13 +32,16 @@
 # Output:
 #   processed_data/050_context_cox_hr_42.csv        (hazard ratio table)
 #   processed_data/050_context_cox_phtest_42.csv     (cox.zph PH diagnostics)
+#   processed_data/050_context_cox_summary_42.csv    (n, events, concordance - read by 090)
 
 library(survival)
 
 seed <- 42
+model_name <- "050_context"
 input_csv <- paste0("processed_data/042_survival_cohort_", seed, ".csv")
 hr_output_csv <- paste0("processed_data/050_context_cox_hr_", seed, ".csv")
 phtest_output_csv <- paste0("processed_data/050_context_cox_phtest_", seed, ".csv")
+summary_output_csv <- paste0("processed_data/050_context_cox_summary_", seed, ".csv")
 
 if (!file.exists(input_csv)) {
   stop(paste0(input_csv, " not found. Run 042_build_survival_cohort.py first."))
@@ -74,6 +77,7 @@ hr_table <- data.frame(
   p_value = s$coefficients[, "Pr(>|z|)"],
   row.names = NULL
 )
+hr_table$placeholder <- FALSE  # no theory_* terms in this model; column kept for schema consistency across 050/051/052 (see 090)
 write.csv(hr_table, hr_output_csv, row.names = FALSE)
 cat(sprintf("\nSaved hazard ratio table to %s\n", hr_output_csv))
 
@@ -87,3 +91,14 @@ write.csv(zph_table, phtest_output_csv, row.names = FALSE)
 cat(sprintf("Saved PH diagnostics to %s\n", phtest_output_csv))
 
 cat(sprintf("\nConcordance: %.4f (se = %.4f)\n", fit$concordance["concordance"], fit$concordance["std"]))
+
+model_summary <- data.frame(
+  model = model_name,
+  n_total = n_total,
+  n_used = nrow(df),
+  n_events = sum(df$event),
+  concordance = as.numeric(fit$concordance["concordance"]),
+  concordance_se = as.numeric(fit$concordance["std"])
+)
+write.csv(model_summary, summary_output_csv, row.names = FALSE)
+cat(sprintf("Saved model summary to %s\n", summary_output_csv))

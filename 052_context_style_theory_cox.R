@@ -33,11 +33,13 @@
 library(survival)
 
 seed <- 42
+model_name <- "052_context_style_theory"
 cohort_csv <- paste0("processed_data/042_survival_cohort_", seed, ".csv")
 style_csv <- paste0("processed_data/043_stylistic_features_survival_", seed, ".csv")
 theory_csv <- paste0("processed_data/044_theory_constructs_placeholder_", seed, ".csv")
 hr_output_csv <- paste0("processed_data/052_context_style_theory_cox_hr_", seed, ".csv")
 phtest_output_csv <- paste0("processed_data/052_context_style_theory_cox_phtest_", seed, ".csv")
+summary_output_csv <- paste0("processed_data/052_context_style_theory_cox_summary_", seed, ".csv")
 
 for (path in c(cohort_csv, style_csv, theory_csv)) {
   if (!file.exists(path)) {
@@ -108,3 +110,14 @@ write.csv(zph_table, phtest_output_csv, row.names = FALSE)
 cat(sprintf("Saved PH diagnostics to %s\n", phtest_output_csv))
 
 cat(sprintf("\nConcordance: %.4f (se = %.4f)\n", fit$concordance["concordance"], fit$concordance["std"]))
+
+model_summary <- data.frame(
+  model = model_name,
+  n_total = n_total,
+  n_used = nrow(df),
+  n_events = sum(df$event),
+  concordance = as.numeric(fit$concordance["concordance"]),
+  concordance_se = as.numeric(fit$concordance["std"])
+)
+write.csv(model_summary, summary_output_csv, row.names = FALSE)
+cat(sprintf("Saved model summary to %s\n", summary_output_csv))
