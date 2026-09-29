@@ -547,3 +547,29 @@ somewhere it shouldn't.
 - Manual-sourced ECLIs still undated - unchanged.
 - Real theory-construct annotation pipeline still unscoped - unchanged,
   the main substantive gap remaining in this migration.
+
+## Data-collection reliability: 030's silent 403 handling (branch: fix/030-403-retry-and-log)
+
+Not part of the classification -> survival pivot, but directly relevant to
+Phase 2's sampling frame: `030_judgement_not_cited_search.py` used to
+silently break out of a court's pagination on any 403 and move to the
+next court, with `FAILED_LOG` defined but never written to - a rate-limit
+on one court would leave that court's contribution to the population list
+(the case-cohort subcohort's sampling frame) silently incomplete, no
+warning, no log entry.
+
+Now retries a 403 up to `MAX_RETRIES` (3) times with a delay before giving
+up on that court, and logs the failure (court, URI, offset) to
+`FAILED_LOG` when retries are exhausted, plus a summary count/list at the
+end of the run. Other HTTP errors are unchanged (`raise_for_status()`
+still propagates them - not in scope here, a separate, larger question
+about whether the whole script should keep going after a non-403 failure).
+
+Verified with a fully mocked session (no real network calls): confirmed
+`fetch_page`'s retry count and delay timing on repeated 403s, confirmed it
+returns immediately on success without retrying, confirmed it stops
+retrying and returns a clear failure signal once `MAX_RETRIES` is
+exhausted, and ran a full `search_and_save_eclis()` pass with one mocked
+court succeeding and one always returning 403 - the successful court's
+ECLIs were saved correctly and the blocked court was logged with a proper
+header row, not silently dropped.
