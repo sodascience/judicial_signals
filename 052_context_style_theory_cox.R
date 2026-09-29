@@ -14,7 +14,9 @@
 #
 # Otherwise identical in approach to 050/051: weighted Cox, robust=TRUE
 # (Barlow-style case-cohort approximation - see 050's header for why),
-# rows excluded if event is unresolved or has_usable_text is FALSE.
+# rows excluded if event is unresolved or has_usable_text is FALSE, and
+# court_type (coarse court tier) used in place of the specific court
+# (`creator`) - see 050's header for why.
 #
 # theory_* columns are picked up dynamically (grep on the "theory_" prefix)
 # rather than hardcoded, so this script doesn't need editing if 044 is
@@ -76,7 +78,7 @@ theory_cols <- grep("^theory_", names(df), value = TRUE)
 cat(sprintf("Theory-construct columns (PLACEHOLDER - see script header): %s\n", paste(theory_cols, collapse = ", ")))
 
 formula_str <- paste(
-  "Surv(time_days, event) ~ factor(creator) + factor(subject) + length + avg_word_length +",
+  "Surv(time_days, event) ~ factor(court_type) + factor(subject) + length + avg_word_length +",
   paste(theory_cols, collapse = " + ")
 )
 fit <- coxph(as.formula(formula_str), data = df, weights = weight, robust = TRUE)

@@ -3,7 +3,9 @@
 # Adds stylistic features (043_stylistic_extract_survival.py: length,
 # avg_word_length) on top of model 1's context covariates (050). Same
 # weighted Cox / robust=TRUE approach and same rationale for it - see
-# 050_context_cox.R's header and docs/survival_migration.md.
+# 050_context_cox.R's header and docs/survival_migration.md. Also same
+# choice of court_type (coarse court tier) over the specific court
+# (`creator`) - see 050's header for why.
 #
 # Rows are excluded (not dropped upstream) if event is unresolved (see 050)
 # OR has_usable_text is FALSE - a style model needs text to have a style.
@@ -68,7 +70,7 @@ cat(sprintf(
 ))
 
 fit <- coxph(
-  Surv(time_days, event) ~ factor(creator) + factor(subject) + length + avg_word_length,
+  Surv(time_days, event) ~ factor(court_type) + factor(subject) + length + avg_word_length,
   data = df,
   weights = weight,
   robust = TRUE

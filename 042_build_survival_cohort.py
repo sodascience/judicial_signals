@@ -18,6 +18,17 @@ one table, tagged `is_case`, and computes:
                  need text at all; only the style/theory/lexical models
                  (added on top in later phases) should filter on this flag
                  when they run, not lose those rows from the whole cohort.
+    - court_type: coarse court tier (e.g. "Rechtbank", "Gerechtshof",
+                 "TypeHR") via src/courts.py's court_type("name") lookup,
+                 same mapping 041_distribution_summary.py already applies
+                 to `creator`. Computed once here rather than duplicated
+                 per model script (Python and R both consume this table).
+                 `creator` (the specific court) is kept alongside it, not
+                 replaced - a model script can use either. Note: a
+                 `creator` value not present in src/courts.py's COURTS
+                 dict passes through unchanged, not "UNKNOWN" - only a
+                 genuinely null `creator` becomes "UNKNOWN" (same
+                 known behavior as 041's identical mapping).
 
 Known gap (see docs/survival_migration.md - not resolved here): manual-
 sourced cited ECLIs have no citation date (025's first_citation_date is
@@ -44,6 +55,7 @@ from pathlib import Path
 import polars as pl
 
 from src.cohort_config import STUDY_END_DATE
+from src.courts import court_type
 from src.text_eligibility import has_usable_text
 
 DEFAULT_SEED = 42
@@ -86,11 +98,12 @@ def build_survival_cohort(
 
     cohort = pl.concat([cited.select(subcohort.columns), subcohort], how="vertical")
 
-    cohort = cohort.with_columns(
+    cohort = cohort.with_columns([
         pl.col("uitspraak")
         .map_elements(has_usable_text, return_dtype=pl.Boolean)
-        .alias("has_usable_text")
-    )
+        .alias("has_usable_text"),
+        pl.col("creator").replace(court_type("name")).fill_null("UNKNOWN").alias("court_type"),
+    ])
 
     is_case = pl.col("is_case")
     citation_known = pl.col("first_citation_date").is_not_null()
@@ -122,7 +135,7 @@ def build_survival_cohort(
     column_order = [
         "ecli", "is_case", "event", "time_days", "weight",
         "issued_date", "first_citation_date", "n_dated_sources", "n_total_sources",
-        "has_usable_text", "creator", "subject", "procedure", "spatial", "references",
+        "has_usable_text", "creator", "court_type", "subject", "procedure", "spatial", "references",
         "rdf_metadata", "inhoudsindicatie", "uitspraak",
     ]
     return cohort.select(column_order)
