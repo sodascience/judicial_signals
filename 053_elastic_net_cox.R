@@ -26,6 +26,8 @@
 # - lambda.1se, not lambda.min: this is an exploratory model per the
 #   brief, not a confirmatory one - the more conservative, sparser
 #   lambda.1se fits that framing better than lambda.min's best-CV-fit.
+# - court_type (coarse court tier), not the specific court (`creator`) -
+#   see 050's header for why. Same choice as models 1-3, for consistency.
 # - Coefficients/HRs at lambda.1se are reported directly - NOT selected
 #   via LASSO and then refit with ordinary regression to get p-values on
 #   the same data (that pattern, 072/073, is exactly what the brief says
@@ -120,7 +122,7 @@ cat(sprintf(
 ))
 
 low_dim_formula <- as.formula(paste(
-  "~ factor(creator) + factor(subject) + length + avg_word_length +",
+  "~ factor(court_type) + factor(subject) + length + avg_word_length +",
   paste(theory_cols, collapse = " + ")
 ))
 X_low_dim <- model.matrix(low_dim_formula, data = df)[, -1, drop = FALSE]

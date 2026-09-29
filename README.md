@@ -87,7 +87,7 @@ judicial_signals/
 ├── sample_data/                        # Committed synthetic fixtures - see "Testing with synthetic data"
 ├── logs/                               # Download failure logs
 ├── src/                                # Utility modules
-│   ├── courts.py                       # Dutch court URI → name/ECLI lookup
+│   ├── courts.py                       # Dutch court URI → name/ECLI lookup; court_type() used by 041 and 042
 │   ├── xml_helpers.py                  # XML parsing utilities for rechtspraak.nl
 │   ├── evaluation_helpers.py           # Metrics and reporting for model evaluation
 │   ├── statsmodels_helpers.py          # Shared helpers for statsmodels logistic models
@@ -188,7 +188,7 @@ Two parallel outputs currently exist during the survival-analysis migration (see
 
 | Script | Purpose |
 |--------|----------|
-| `050_context_cox.R` | Weighted Cox model (court, legal subject only) on the case-cohort survival table; outputs a hazard ratio table and `cox.zph` PH diagnostics |
+| `050_context_cox.R` | Weighted Cox model (court type, legal subject only) on the case-cohort survival table; outputs a hazard ratio table and `cox.zph` PH diagnostics |
 
 ### Step 5b: Context + style model (Cox model 2)
 

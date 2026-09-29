@@ -501,3 +501,49 @@ running those three, not just by inspecting their input paths.
 - Manual-sourced ECLIs still undated - unchanged.
 - Real theory-construct annotation pipeline still unscoped - unchanged,
   the main substantive gap remaining in this migration.
+
+## Phase 10 - Switch context covariate from creator to court_type (branch: feat/cox-court-type)
+
+Requested directly: all four Cox models should use `court_type` (coarse
+court tier - Rechtbank/Gerechtshof/TypeHR/TypeRvS/etc, ~6 levels) instead
+of `creator` (the specific court, ~24 levels). Worth noting: this actually
+brings the model specification in line with the project's own stated
+research question in the README ("...beyond contextual characteristics
+such as court type and legal subfield") - the models had been using the
+finer-grained `creator` instead, not `court_type`, until now.
+
+Computed once in `042_build_survival_cohort.py` (single source of truth,
+consumed by both Python and R downstream) via `src/courts.py`'s existing
+`court_type("name")` lookup - the exact same mapping
+`041_distribution_summary.py` already applies to `creator` for its own
+descriptive table, so this isn't a new mapping, just a second consumer of
+one that already existed. `creator` is kept alongside `court_type` in
+042's output, not replaced - a future script can still use either.
+
+Noted a real, if minor, inherited behavior rather than silently carrying
+it forward unremarked: `court_type`'s `.replace().fill_null("UNKNOWN")`
+pattern only maps a genuinely-null `creator` to "UNKNOWN" - a `creator`
+value that's simply not a key in `src/courts.py`'s `COURTS` dict passes
+through unchanged (verified directly with a small polars test before
+relying on it). Not fixed here, since it's the same behavior
+`041_distribution_summary.py` already has; flagged in `042`'s docstring
+so it isn't rediscovered as a surprise later.
+
+`050`-`053` all swapped `factor(creator)` -> `factor(court_type)` in their
+model formulas, each with a short cross-reference to `050`'s header rather
+than repeating the full rationale four times.
+
+Verified by running the entire chain against the committed sample data
+(`sample_data/`, Phase 9) end to end: confirmed the `court_type` column's
+actual mapped values (`Rechtbank Amsterdam`/`Rechtbank Rotterdam` ->
+`Rechtbank`, `Hoge Raad` -> `TypeHR`, etc.) before running any model, then
+ran `042` through `090` and confirmed every model's printed formula and
+saved HR table use `factor(court_type)`, not `factor(creator)` - the kind
+of check that catches a copy-paste of the old term name surviving
+somewhere it shouldn't.
+
+### Open items
+
+- Manual-sourced ECLIs still undated - unchanged.
+- Real theory-construct annotation pipeline still unscoped - unchanged,
+  the main substantive gap remaining in this migration.

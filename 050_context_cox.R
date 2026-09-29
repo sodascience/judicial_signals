@@ -1,4 +1,4 @@
-# Model 1 of the cumulative structure: context only (court, legal subject).
+# Model 1 of the cumulative structure: context only (court type, legal subject).
 #
 # Weighted Cox proportional-hazards model on the case-cohort survival table
 # (042_build_survival_cohort.py). Weighting follows Barlow (1999): case-
@@ -17,9 +17,16 @@
 # design handles follow-up time directly via time_days, so year would only
 # be included to model a secular trend, which hasn't been substantively
 # justified - not merely to "give more time to be cited" as in the old
-# logistic pipeline. factor(creator)/factor(subject) let R pick a reference
-# category automatically per variable, avoiding the dummy-variable-trap
-# issue from the old pipeline's to_dummies() encoding.
+# logistic pipeline. factor(court_type)/factor(subject) let R pick a
+# reference category automatically per variable, avoiding the dummy-
+# variable-trap issue from the old pipeline's to_dummies() encoding.
+#
+# Uses court_type (coarse court tier - Rechtbank/Gerechtshof/TypeHR/etc,
+# computed once in 042 via src/courts.py), not the specific court
+# (`creator`, ~24 distinct courts). Requested directly rather than
+# inferred - fewer levels (about 6) also means fewer parameters relative
+# to the number of events, which matters given how few events this cohort
+# has.
 #
 # Rows with event == NA (manual-sourced citations with an unknown date, see
 # docs/survival_migration.md) are excluded - a Cox model cannot use them
@@ -57,7 +64,7 @@ cat(sprintf(
 ))
 
 fit <- coxph(
-  Surv(time_days, event) ~ factor(creator) + factor(subject),
+  Surv(time_days, event) ~ factor(court_type) + factor(subject),
   data = df,
   weights = weight,
   robust = TRUE
