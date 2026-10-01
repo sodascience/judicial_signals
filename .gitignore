@@ -211,6 +211,7 @@ __marimo__/
 # Data files
 *.csv
 *.txt
+*.xml
 
 # Committed synthetic sample data (see README "Testing with synthetic data").
 # Precise negations, not a blanket !/sample_data/** - that would also
