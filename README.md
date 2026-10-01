@@ -23,19 +23,25 @@ Now you can start running the data pipelines!
 
 ## Testing with synthetic data
 
-`sample_data/` contains a small, committed, fully synthetic dataset for testing scripts `042` onward (cohort assembly through modeling and reporting - the survival pipeline) without real data or network access. It does not cover `010`-`041` (legislation/judgement download and XML parsing), which need a live connection to rechtspraak.nl/officielebekendmakingen.nl and aren't practical to fake convincingly.
+`sample_data/` contains a small, committed, fully synthetic dataset for testing `041` and `042` onward (cohort assembly through modeling and reporting - the survival pipeline, plus the distribution-comparison script) without real data or network access. It does not cover `010`-`040` (legislation/judgement download and XML parsing), which need a live connection to rechtspraak.nl/officielebekendmakingen.nl and aren't practical to fake convincingly.
 
 ECLIs in the sample data use an obviously-fake court code (`ECLI:NL:SAMPLE:...`) so they can never be confused with a real case. All dates are internally consistent (every citation postdates its judgement) - this is a clean golden-path fixture, not a stress test; edge cases (undated citations, textless judgements, a corrupted negative-duration date) are already exercised by each script's own development testing - see `docs/survival_migration.md`.
 
 ### Usage
 
-Copy the four sample files into `processed_data/` under the filenames the pipeline expects, then run scripts `042` onward as normal:
+Copy the four sample files into `processed_data/` under the filenames the pipeline expects, then run scripts `041` onward as normal:
 
 ```sh
 cp sample_data/022_judgement_cited_fulltext_sample.csv processed_data/022_judgement_cited_fulltext.csv
 cp sample_data/025_judgement_citation_dates_sample.csv processed_data/025_judgement_citation_dates.csv
 cp sample_data/030_judgement_not_cited_all_eclis_sample.txt processed_data/030_judgement_not_cited_all_eclis.txt
 cp sample_data/034_judgement_not_cited_fulltext_sample.csv processed_data/034_judgement_not_cited_fulltext_42.csv
+
+# 041 reads 021/033's metadata-only filenames rather than 022/034's metadata+fulltext
+# ones - same columns, so the same sample files work under either name.
+cp sample_data/022_judgement_cited_fulltext_sample.csv processed_data/021_judgement_cited_meta.csv
+cp sample_data/034_judgement_not_cited_fulltext_sample.csv processed_data/033_judgement_not_cited_meta_42.csv
+uv run python3 041_distribution_summary.py
 
 uv run python3 042_build_survival_cohort.py
 uv run python3 043_stylistic_extract_survival.py
