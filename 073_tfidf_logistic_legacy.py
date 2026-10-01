@@ -1,4 +1,11 @@
-"""Fit a TF-IDF-only statsmodels logistic model.
+"""
+*** LEGACY SCRIPT - superseded by the survival/Cox pipeline
+*** (053_elastic_net_cox.R). Part of the original balanced-classification
+*** design, kept for reference/comparison only - not part of the active
+*** pipeline. See docs/survival_migration.md for the full migration
+*** history.
+
+Fit a TF-IDF-only statsmodels logistic model.
 
 Input:
     processed_data/072_tfidf_lasso_glmnet_42.csv

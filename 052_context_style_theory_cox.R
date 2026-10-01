@@ -21,7 +21,7 @@
 # theory_* columns are picked up dynamically (grep on the "theory_" prefix)
 # rather than hardcoded, so this script doesn't need editing if 044 is
 # ever replaced with a different set of named constructs - same approach
-# 072_tfidf_lasso_glmnet.R already uses for its tfidf_ columns.
+# 072_tfidf_lasso_glmnet_legacy.R already uses for its tfidf_ columns.
 #
 # Input:
 #   processed_data/042_survival_cohort_42.csv

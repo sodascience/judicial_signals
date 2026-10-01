@@ -1,4 +1,10 @@
 """
+*** LEGACY SCRIPT - superseded by the survival/Cox pipeline (042 onward,
+*** style features now via 043_stylistic_extract_survival.py). Part of the
+*** original balanced-classification design, kept for reference/comparison
+*** only - not part of the active pipeline.
+*** See docs/survival_migration.md for the full migration history.
+
 Extract stylistic features from raw Dutch court judgement text.
 
 Features are computed on the raw `uitspraak` text without lowercasing,
@@ -22,7 +28,7 @@ OUTPUT_CSV = Path("processed_data", f"060_stylistic_features_{DEFAULT_SEED}.csv"
 def main() -> None:
     """Extract stylistic features for all judgments in the full-text dataset."""
     if not INPUT_CSV.exists():
-        print(f"ERROR: {INPUT_CSV} not found. Run 040_combine_dataset.py first.")
+        print(f"ERROR: {INPUT_CSV} not found. Run 040_combine_dataset_legacy.py first.")
         return
 
     df = pl.read_csv(INPUT_CSV)

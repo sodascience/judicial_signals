@@ -1,5 +1,11 @@
 """
-WORK IN PROCESS 
+*** LEGACY SCRIPT - superseded by the survival/Cox pipeline (TF-IDF now via
+*** 045_tfidf_preprocess_survival.py / 046_tfidf_vectorize_survival.py).
+*** Part of the original balanced-classification design, kept for
+*** reference/comparison only - not part of the active pipeline.
+*** See docs/survival_migration.md for the full migration history.
+
+WORK IN PROCESS
 Apply TF-IDF vectorization.
 Reads cleaned texts, fits TF-IDF with 1000 features, saves output.
 

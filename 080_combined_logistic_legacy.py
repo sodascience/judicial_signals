@@ -1,4 +1,11 @@
 """
+*** LEGACY SCRIPT - superseded by the survival/Cox pipeline (the cumulative
+*** structure 050/051/052/053_*.R now covers context, style, theory, and
+*** lexical features together). Part of the original balanced-
+*** classification design, kept for reference/comparison only - not part
+*** of the active pipeline. See docs/survival_migration.md for the full
+*** migration history.
+
 Fit logistic regression model to estimate the association between combined features and legislation linkage.
 Combines metadata, stylistic elements and TF-IDF text features.
 
