@@ -1,0 +1,6 @@
+# Anchors processed_data/ as a known, already-tracked directory to the
+# main repo, the same way raw_data/.gitkeep does there - see that file's
+# comment for the full reasoning. Here it's currently redundant with
+# .RData/.Rhistory (already tracked, accidentally committed early in the
+# project), but having an explicit, intentional anchor means those two
+# could be cleaned up later without silently breaking this.

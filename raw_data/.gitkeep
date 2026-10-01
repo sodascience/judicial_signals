@@ -1,0 +1,9 @@
+# Keeps raw_data/ present after a fresh clone and anchors it as a known,
+# already-tracked directory to the main repo - without at least one
+# tracked file inside it, git treats the whole directory as new whenever
+# anything else is added here (e.g. the local-only snapshot repo described
+# in the README's "Local-only snapshots of expensive outputs" section),
+# and surfaces it as a single untracked directory entry (or, worse, offers
+# to add it as a whole embedded git repository) rather than quietly hiding
+# its ignored contents file by file. Actual XML content is excluded via
+# the top-level .gitignore's `*.xml` rule, not this file.
