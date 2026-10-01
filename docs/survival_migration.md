@@ -573,3 +573,78 @@ exhausted, and ran a full `search_and_save_eclis()` pass with one mocked
 court succeeding and one always returning 403 - the successful court's
 ECLIs were saved correctly and the blocked court was logged with a proper
 header row, not silently dropped.
+
+## Fix: judgement entry date was reading publication date, not decision date (branch: fix/judgment-decision-date)
+
+The most consequential correctness bug found in this whole migration.
+Surfaced from a real run: the user ran `042` against the actual downloaded
+cohort and got a `WARNING: 32 row(s) with negative time_days`. Investigated
+rather than assumed - fetched two of the flagged ECLIs directly from
+data.rechtspraak.nl and found every judgement XML carries two distinct
+date fields: `dcterms:date` (the actual decision date) and `dcterms:issued`
+(the date it was published to the open-data feed, which can lag the
+decision by months to years - one example, ECLI:NL:RBMNE:2021:6991,
+was decided 2021-10-11 but not published until 2026-09-01). `src/xml_helpers.py`'s
+`extract_issued_date()` was reading `dcterms:issued` - its own docstring
+already said "publication date" - and that value was used everywhere
+downstream as the judgement's entry time into the survival cohort
+(`021`/`033`'s metadata, `042`'s `entry`, ultimately `time_days` in all
+four Cox models). This wasn't just the 32 flagged rows: every judgement's
+entry date has been systematically too late by however long its own
+publication lag was, understating time-at-risk cohort-wide; the 32 were
+only the cases where the lag happened to be long enough to cross
+`STUDY_END_DATE` and get caught by the existing negative-duration check.
+
+Good news confirmed directly against the live API: `030`'s search query
+already filters on `dcterms:date` (decision date), not `dcterms:issued` -
+every result in a live test query had its decision date inside the
+intended 2013-2025 window. So cohort *membership* was never wrong, only
+the *entry time value* used for survival analysis.
+
+Fixed `extract_issued_date()` -> `extract_decision_date()`, reading
+`dcterms:date` instead of `dcterms:issued`. Renamed the column
+`issued_date` -> `decision_date` everywhere it appears (per explicit
+request, to stop the misleading name from recurring) - `src/xml_helpers.py`,
+`021`/`033`'s docstrings, `041`, `080` (including its derived
+`issued_year` -> `decision_year`), `042` (including its docstring,
+negative-duration diagnostic, and column order), and `sample_data/generate_sample_data.py`
+plus the two committed sample CSVs that needed regenerating.
+
+**Explicitly not touched**: `010_legislation_download.py` and
+`025_judgement_citation_dates.py` also have an `issued_date`, but for
+*legislation* publications, not judgements - a different document type
+where `dcterms:issued` genuinely is the right field (verified live back
+in Phase 1; legislation's publication date is its legal-effect date, not
+a lagged registration artifact the way it is for judgements). Renaming
+that one too would have been wrong, not just unnecessary.
+
+Verified the fix itself against a synthetic XML matching the real schema
+confirmed live (both `dcterms:date` and `dcterms:issued` present, with
+different values) - `extract_decision_date()` returns the decision date,
+not the publication date. Then ran the entire pipeline end to end against
+the regenerated sample data: `042` through `090` (no negative-duration
+warnings on this clean fixture, as expected), plus the legacy path
+(`040`, `060`, `070`, `071`, `080`) to confirm the rename didn't silently
+break any surviving legacy script. `041` hit an unrelated, pre-existing
+gap in the Phase 9 sample data (population ECLIs use 6 colon-segments,
+`ECLI:NL:SAMPLE:POP:<year>:<i>`, not the real 5-segment ECLI format `041`'s
+population parser expects) - isolated and confirmed this is not caused by
+today's rename (reran just the rename-affected logic directly, outside
+`041`'s ECLI-parsing path, and it worked correctly), and left it as a
+separate, flagged, not-yet-fixed gap rather than silently bundling an
+unrelated fix into this change.
+
+### Open items
+
+- Manual-sourced ECLIs still undated - unchanged.
+- Real theory-construct annotation pipeline still unscoped - unchanged,
+  the main substantive gap remaining in this migration.
+- **New**: `041_distribution_summary.py` can't be exercised against the
+  committed sample data - its population ECLI format needs fixing to match
+  real ECLIs (5 segments), not 6. Small, isolated fix; not done here.
+- Real pipeline re-run needed: this fix changes `issued_date` ->
+  `decision_date` for every judgement, which means any already-fit model
+  results (from real downloaded data, not the sample fixture) were
+  computed with the wrong entry dates and need `021`/`033` onward re-run
+  to pick up corrected decision dates - cheap, since it's local
+  re-extraction from already-downloaded XML, no new network calls needed.

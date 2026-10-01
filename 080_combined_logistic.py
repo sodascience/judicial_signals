@@ -28,11 +28,11 @@ def main() -> None:
     df_meta = pl.read_csv(META_CSV)
     df_meta = df_meta.to_dummies(columns=["creator", "subject"])
     df_meta = df_meta.with_columns(
-        pl.col("issued_date").str.strptime(pl.Date, "%Y-%m-%d").dt.year().alias("issued_year")
+        pl.col("decision_date").str.strptime(pl.Date, "%Y-%m-%d").dt.year().alias("decision_year")
     )
     meta_cols = [
         col for col in df_meta.columns
-        if col not in ["references", "procedure", "spatial", "issued_date", "rdf_metadata", "inhoudsindicatie", "uitspraak"]
+        if col not in ["references", "procedure", "spatial", "decision_date", "rdf_metadata", "inhoudsindicatie", "uitspraak"]
     ]
 
     df_stylistic = pl.read_csv(STYLISTIC_CSV)

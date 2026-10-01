@@ -74,14 +74,24 @@ def extract_creator(xml_path: Path) -> Optional[str]:
         return None
 
 
-def extract_issued_date(xml_path: Path) -> Optional[str]:
-    """Extract issued/publication date from dcterms:issued."""
+def extract_decision_date(xml_path: Path) -> Optional[str]:
+    """Extract the judgement's decision date from dcterms:date.
+
+    NOT dcterms:issued, which is this document's publication date to the
+    open-data feed - confirmed directly against live examples (e.g.
+    ECLI:NL:RBMNE:2021:6991: decided 2021-10-11 per dcterms:date, but not
+    published until 2026-09-01 per dcterms:issued, a ~5-year lag). A
+    judgement's entry into the survival cohort must be its decision date;
+    using the publication date understates every judgement's time-at-risk
+    and can, for long-lag cases, push the entry date past STUDY_END_DATE
+    entirely. See docs/survival_migration.md.
+    """
     try:
         tree = ET.parse(xml_path)
         root = tree.getroot()
-        return find_element_text(root, 'issued', NAMESPACES['dcterms'])
+        return find_element_text(root, 'date', NAMESPACES['dcterms'])
     except Exception as e:
-        print(f"Error extracting issued date from {xml_path}: {e}")
+        print(f"Error extracting decision date from {xml_path}: {e}")
         return None
 
 
@@ -134,7 +144,7 @@ def extract_judgement_metadata(xml_path: Path) -> Dict:
     return {
         'ecli': extract_ecli(xml_path),
         'creator': extract_creator(xml_path),
-        'issued_date': extract_issued_date(xml_path),
+        'decision_date': extract_decision_date(xml_path),
         'procedure': extract_procedure(xml_path),
         'spatial': extract_spatial(xml_path),
         'subject': extract_subject(xml_path),

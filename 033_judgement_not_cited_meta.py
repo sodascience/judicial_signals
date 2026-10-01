@@ -34,7 +34,7 @@ def output_csv_path(seed: int) -> Path:
 def build_judgement_dataframe(judgement_xml_dir: Path, eclis: list[str]) -> pl.DataFrame:
     """
     Extract metadata from XML files for the given ECLI list.
-    Returns dataframe with columns: ecli, creator, issued_date, procedure, spatial, subject, references
+    Returns dataframe with columns: ecli, creator, decision_date, procedure, spatial, subject, references
     """
     rows = []
 

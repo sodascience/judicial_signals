@@ -5,8 +5,12 @@ Unions the cited judgements (022 + 025) and the random subcohort (034) into
 one table, tagged `is_case`, and computes:
     - event:     1 if cited with a known citation date, 0 if not cited,
                  null if cited but the date is unknown (see note below)
-    - time_days: entry (issued_date) to event date, or to STUDY_END_DATE if
-                 not cited
+    - time_days: entry (decision_date, the judgement's actual decision
+                 date - not its open-data publication date, which can lag
+                 the decision by months to years, see
+                 src/xml_helpers.py::extract_decision_date and
+                 docs/survival_migration.md) to event date, or to
+                 STUDY_END_DATE if not cited
     - weight:    Barlow case-cohort weight - 1 for all citation events
                  (whether or not they'd have landed in the subcohort by
                  chance is moot here: 031 excludes them from the sampling
@@ -38,7 +42,7 @@ resolves that gap, but they stay in this table so they're not silently
 lost. Filter on `event.is_not_null()` before fitting anything.
 
 Also flags (does not drop) any row with a negative time_days, which would
-mean a citation date recorded before the judgement's own issued_date - a
+mean a citation date recorded before the judgement's own decision_date - a
 sign of a data problem (e.g. a mismatched ECLI), not a modeling choice.
 
 Input:
@@ -107,7 +111,7 @@ def build_survival_cohort(
 
     is_case = pl.col("is_case")
     citation_known = pl.col("first_citation_date").is_not_null()
-    entry = pl.col("issued_date").str.strptime(pl.Date, "%Y-%m-%d", strict=False)
+    entry = pl.col("decision_date").str.strptime(pl.Date, "%Y-%m-%d", strict=False)
     event_end = pl.col("first_citation_date").str.strptime(pl.Date, "%Y-%m-%d", strict=False)
     censor_end = pl.lit(study_end_date).str.strptime(pl.Date, "%Y-%m-%d")
 
@@ -134,7 +138,7 @@ def build_survival_cohort(
 
     column_order = [
         "ecli", "is_case", "event", "time_days", "weight",
-        "issued_date", "first_citation_date", "n_dated_sources", "n_total_sources",
+        "decision_date", "first_citation_date", "n_dated_sources", "n_total_sources",
         "has_usable_text", "creator", "court_type", "subject", "procedure", "spatial", "references",
         "rdf_metadata", "inhoudsindicatie", "uitspraak",
     ]
@@ -170,7 +174,7 @@ def main():
     print(f"  Unresolved event/time (manual-sourced, undated cases - excluded until resolved): {n_unresolved}")
     print(f"  No extractable text (context model only, not style/theory/lexical): {n_no_text}")
     if n_negative:
-        bad = cohort.filter(pl.col("time_days") < 0).select(["ecli", "issued_date", "first_citation_date"])
+        bad = cohort.filter(pl.col("time_days") < 0).select(["ecli", "decision_date", "first_citation_date"])
         print(f"  WARNING: {n_negative} row(s) with negative time_days (citation predates issuance - data problem):")
         print(bad)
     print(f"✓ Saved to {OUTPUT_CSV}")
