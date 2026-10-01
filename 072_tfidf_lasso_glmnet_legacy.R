@@ -1,3 +1,11 @@
+# *** LEGACY SCRIPT - superseded by the survival/Cox pipeline (elastic-net
+# *** TF-IDF now via 053_elastic_net_cox.R, which treats lexical results as
+# *** exploratory with bootstrap stability instead of this script's
+# *** LASSO-select-then-refit pattern - see that script's header for why).
+# *** Part of the original balanced-classification design, kept for
+# *** reference/comparison only - not part of the active pipeline.
+# *** See docs/survival_migration.md for the full migration history.
+#
 # This script performs LASSO logistic analysis with glmnet.
 # Input:
 #   processed_data/071_tfidf_vectorize_<seed>.csv
@@ -54,4 +62,4 @@ coef_names <- rownames(coef_1se)
 keep_idx <- which(coef_vec != 0 & coef_names != "(Intercept)")
 cat("Features kept by LASSO (lambda.1se):", length(keep_idx), "\n")
 
-# 5 Run the script by using: Rscript 072_tfidf_lasso_glmnet.R
+# 5 Run the script by using: Rscript 072_tfidf_lasso_glmnet_legacy.R

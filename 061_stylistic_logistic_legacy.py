@@ -1,4 +1,9 @@
 """
+*** LEGACY SCRIPT - superseded by the survival/Cox pipeline (051_context_
+*** style_cox.R). Part of the original balanced-classification design,
+*** kept for reference/comparison only - not part of the active pipeline.
+*** See docs/survival_migration.md for the full migration history.
+
 Fit logistic regression on stylistic features only.
 
 The model uses stylistic features from `060_stylistic_features.csv`, which are
@@ -27,11 +32,11 @@ OUTPUT_CSV = Path("processed_data", f"061_stylistic_logistic_{DEFAULT_SEED}.csv"
 def main() -> None:
     """Join labels to stylistic features and fit the logistic model."""
     if not META_CSV.exists():
-        print(f"ERROR: {META_CSV} not found. Run 040_combine_dataset.py first.")
+        print(f"ERROR: {META_CSV} not found. Run 040_combine_dataset_legacy.py first.")
         return
 
     if not STYLISTIC_CSV.exists():
-        print(f"ERROR: {STYLISTIC_CSV} not found. Run 060_stylistic_extract.py first.")
+        print(f"ERROR: {STYLISTIC_CSV} not found. Run 060_stylistic_extract_legacy.py first.")
         return
 
     df_labels = pl.read_csv(META_CSV).select(["ecli", "legislative_citation"])

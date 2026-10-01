@@ -77,7 +77,7 @@ Rscript 090_survival_results_summary.R
 
 Everything these scripts write goes to `processed_data/`, which is gitignored except for the tracked `.RData`/`.Rhistory` files (leave those alone) - safe to delete and regenerate at any time.
 
-The same two files (`022`, `034`) also feed the legacy classification pipeline's `040_combine_dataset.py`, and from there `060`/`070` (verified directly) - the sample data works for both tracks, since `042` and `040` are just two different downstream uses of the same underlying judgement data.
+The same two files (`022`, `034`) also feed the legacy classification pipeline's `040_combine_dataset_legacy.py`, and from there `060`/`070` (verified directly) - the sample data works for both tracks, since `042` and `040` are just two different downstream uses of the same underlying judgement data.
 
 ### Regenerating or extending the sample data
 
@@ -97,8 +97,8 @@ Python (managed by `uv sync`, see `pyproject.toml`):
 
 R (install separately - not managed by `uv sync`; scripts are run with `Rscript <file>.R`):
 - `survival` — ships with base R, no install needed. Cox models (`050_context_cox.R`) and PH diagnostics.
-- [`glmnet`](https://glmnet.stanford.edu/) — elastic-net regularization (`072_tfidf_lasso_glmnet.R`, `053_elastic_net_cox.R`; `install.packages("glmnet")`)
-- `readr` — CSV I/O in `072_tfidf_lasso_glmnet.R` (`install.packages("readr")`)
+- [`glmnet`](https://glmnet.stanford.edu/) — elastic-net regularization (`072_tfidf_lasso_glmnet_legacy.R`, `053_elastic_net_cox.R`; `install.packages("glmnet")`)
+- `readr` — CSV I/O in `072_tfidf_lasso_glmnet_legacy.R` (`install.packages("readr")`)
 
 ## Directory Structure
 
@@ -116,10 +116,10 @@ judicial_signals/
 │   ├── xml_helpers.py                  # XML parsing utilities for rechtspraak.nl
 │   ├── evaluation_helpers.py           # Metrics and reporting for model evaluation
 │   ├── statsmodels_helpers.py          # Shared helpers for statsmodels logistic models
-│   ├── text_eligibility.py             # Shared "has extractable text" check (used by 040, 042)
+│   ├── text_eligibility.py             # Shared "has extractable text" check (used by 040_legacy, 042)
 │   ├── cohort_config.py                # Shared case-cohort constants (SUBCOHORT_SIZE, STUDY_END_DATE)
-│   ├── stylistic_features.py           # Shared word-count/avg-word-length extraction (used by 043, 060)
-│   └── tfidf_preprocessing.py          # Shared text-cleaning rules for TF-IDF (used by 045, 070)
+│   ├── stylistic_features.py           # Shared word-count/avg-word-length extraction (used by 043, 060_legacy)
+│   └── tfidf_preprocessing.py          # Shared text-cleaning rules for TF-IDF (used by 045, 070_legacy)
 ├── docs/
 │   └── survival_migration.md           # Log of the classification -> Cox pivot, phase by phase
 ├── 010_legislation_download.py
@@ -133,7 +133,7 @@ judicial_signals/
 ├── 032_judgement_not_cited_sample_random.py
 ├── 033_judgement_not_cited_meta.py
 ├── 034_judgement_not_cited_fulltext.py
-├── 040_combine_dataset.py
+├── 040_combine_dataset_legacy.py
 ├── 041_distribution_summary.py
 ├── 042_build_survival_cohort.py
 ├── 043_stylistic_extract_survival.py
@@ -144,13 +144,13 @@ judicial_signals/
 ├── 051_context_style_cox.R
 ├── 052_context_style_theory_cox.R
 ├── 053_elastic_net_cox.R
-├── 060_stylistic_extract.py
-├── 061_stylistic_logistic.py
-├── 070_tfidf_preprocess.py
-├── 071_tfidf_vectorize.py
-├── 072_tfidf_lasso_glmnet.R
-├── 073_tfidf_logistic.py
-├── 080_combined_logistic.py
+├── 060_stylistic_extract_legacy.py
+├── 061_stylistic_logistic_legacy.py
+├── 070_tfidf_preprocess_legacy.py
+├── 071_tfidf_vectorize_legacy.py
+├── 072_tfidf_lasso_glmnet_legacy.R
+├── 073_tfidf_logistic_legacy.py
+├── 080_combined_logistic_legacy.py
 ├── 090_survival_results_summary.R
 ├── pyproject.toml
 ├── uv.lock
@@ -198,12 +198,12 @@ Two parallel outputs currently exist during the survival-analysis migration (see
 
 | Script | Purpose |
 |----------|----------|
-| `040_combine_dataset.py` | *(legacy)* Combines cited and not_cited metadata + full text into one balanced binary classification dataset |
+| `040_combine_dataset_legacy.py` | *(legacy)* Combines cited and not_cited metadata + full text into one balanced binary classification dataset |
 | `041_distribution_summary.py` | Compares cited, sampled not-cited and full not-cited population based upon court type, year and subfield of law |
 | `042_build_survival_cohort.py` | Builds the case-cohort survival table: cited + subcohort judgements tagged with `event`/`time_days`/`weight` columns |
 | `043_stylistic_extract_survival.py` | Computes `length`/`avg_word_length` for every row in the survival cohort (0 where `has_usable_text` is false; not dropped) |
 | `044_theory_constructs_placeholder.py` | *(placeholder, not real)* Generates random `theory_*` presence flags per ECLI so model 3 (context + style + theory) can be built and tested before a validated annotation pipeline exists. See script docstring. |
-| `045_tfidf_preprocess_survival.py` | Cleans judgement text for the survival cohort (same rules as legacy `070`, shared via `src/tfidf_preprocessing.py`) |
+| `045_tfidf_preprocess_survival.py` | Cleans judgement text for the survival cohort (same rules as legacy `070_tfidf_preprocess_legacy.py`, shared via `src/tfidf_preprocessing.py`) |
 | `046_tfidf_vectorize_survival.py` | Fits TF-IDF (max 1000 features) for the survival cohort; feeds model 4's elastic-net Cox fit |
 
 
@@ -231,12 +231,12 @@ Two parallel outputs currently exist during the survival-analysis migration (see
 
 ### Step 6: Stylistic model *(legacy)*
 
-`060_stylistic_extract.py` still serves the not-yet-retired legacy `080_combined_logistic.py` path; its word-counting logic is now shared with `043` via `src/stylistic_features.py` rather than duplicated.
+`060_stylistic_extract_legacy.py` still serves the not-yet-retired legacy `080_combined_logistic_legacy.py` path; its word-counting logic is now shared with `043` via `src/stylistic_features.py` rather than duplicated.
 
 | Script | Purpose |
 |--------|----------|
-| `060_stylistic_extract.py` | Extracts stylistic features from judgement text |
-| `061_stylistic_logistic.py` | Fit logistic regression on stylistic features only |
+| `060_stylistic_extract_legacy.py` | Extracts stylistic features from judgement text |
+| `061_stylistic_logistic_legacy.py` | Fit logistic regression on stylistic features only |
 
 ### Step 7: TF-IDF model *(legacy)*
 
@@ -244,10 +244,10 @@ Two parallel outputs currently exist during the survival-analysis migration (see
 
 | Script | Purpose |
 |--------|----------|
-| `070_tfidf_preprocess.py` | Cleans and preprocesses judgement texts (lowercasing, punctuation removal, etc.) |
-| `071_tfidf_vectorize.py` | Fits a TF-IDF vectorizer (1000 features) and saves the document-term matrix |
-| `072_tfidf_lasso_glmnet.R` | LASSO logistic model on TF-IDF features |
-| `073_tfidf_logistic.py` | Fit logistic regression on TF-IDF features kept by LASSO |
+| `070_tfidf_preprocess_legacy.py` | Cleans and preprocesses judgement texts (lowercasing, punctuation removal, etc.) |
+| `071_tfidf_vectorize_legacy.py` | Fits a TF-IDF vectorizer (1000 features) and saves the document-term matrix |
+| `072_tfidf_lasso_glmnet_legacy.R` | LASSO logistic model on TF-IDF features |
+| `073_tfidf_logistic_legacy.py` | Fit logistic regression on TF-IDF features kept by LASSO |
 
 ### Step 7b: Exploratory penalized lexical model (Cox model 4)
 
@@ -261,7 +261,7 @@ Two parallel outputs currently exist during the survival-analysis migration (see
 
 | Script | Purpose |
 |--------|----------|
-| `080_combined_logistic.py` | Fit logistic regression combining metadata, stylistic, and TF-IDF features |
+| `080_combined_logistic_legacy.py` | Fit logistic regression combining metadata, stylistic, and TF-IDF features |
 
 ### Step 9: Summary
 

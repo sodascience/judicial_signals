@@ -1,4 +1,9 @@
 """
+*** LEGACY SCRIPT - superseded by the survival/Cox pipeline (042 onward).
+*** Part of the original balanced-classification design, kept for
+*** reference/comparison only - not part of the active pipeline.
+*** See docs/survival_migration.md for the full migration history.
+
 Create one combined binary training dataset with metadata + full text.
 
 Y = legislation downloaded by 010
@@ -7,9 +12,9 @@ X(=0) if court judgements are not directly referenced by Y (not_cited sample)
 
 Judgements with no extractable `uitspraak` text are dropped here, before any
 downstream script reads this file. This is the single point where that
-eligibility rule is applied, so every downstream model (050, 060, 070-073,
-080) works from the same row set instead of silently diverging depending on
-whether it happens to join against text-derived features.
+eligibility rule is applied, so every downstream model in this legacy track
+(060, 070-073, 080) works from the same row set instead of silently diverging
+depending on whether it happens to join against text-derived features.
 
 Output:
     processed_data/040_combine_dataset_<seed>.csv

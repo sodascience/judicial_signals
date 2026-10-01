@@ -697,3 +697,43 @@ copy-pasted end to end, not just individual pieces in isolation.
 - Manual-sourced ECLIs still undated - unchanged.
 - Real theory-construct annotation pipeline still unscoped - unchanged,
   the main substantive gap remaining in this migration.
+
+## Mark legacy scripts explicitly (branch: chore/mark-legacy-scripts)
+
+The original balanced-classification scripts (`040`, `060`, `061`, `070`,
+`071`, `072`, `073`, `080`) had already been superseded by the Cox pipeline
+(`042`-`053`, `090`) but still sat in the repo root under their original
+numeric-prefix names, indistinguishable at a glance from the active
+scripts. Renamed all eight with a `_legacy` suffix (`git mv`, history
+preserved) so the filename itself signals not-for-current-use, without
+waiting for a real annotation pipeline or other blocker to justify
+deleting them outright:
+
+- `040_combine_dataset.py` -> `040_combine_dataset_legacy.py`
+- `060_stylistic_extract.py` -> `060_stylistic_extract_legacy.py`
+- `061_stylistic_logistic.py` -> `061_stylistic_logistic_legacy.py`
+- `070_tfidf_preprocess.py` -> `070_tfidf_preprocess_legacy.py`
+- `071_tfidf_vectorize.py` -> `071_tfidf_vectorize_legacy.py`
+- `072_tfidf_lasso_glmnet.R` -> `072_tfidf_lasso_glmnet_legacy.R`
+- `073_tfidf_logistic.py` -> `073_tfidf_logistic_legacy.py`
+- `080_combined_logistic.py` -> `080_combined_logistic_legacy.py`
+
+Added a prominent "LEGACY SCRIPT" banner to the top of each, naming its
+specific Cox-pipeline replacement and pointing back to this log. Fixed
+every cross-reference to the old names found via grep: each script's own
+internal error messages/self-reference comments, the one mention in a
+currently-active script (`052_context_style_theory_cox.R`'s comment about
+`072`'s dynamic-column-pickup pattern), the three shared `src/` modules
+that name a legacy script as a consumer (`text_eligibility.py`,
+`stylistic_features.py`, `tfidf_preprocessing.py`), and the README's
+directory tree, dependency list, and per-stage tables. Deliberately left
+every reference inside this log's own earlier, already-merged entries
+(Phase 0, Phase 9, the decision_date fix) unchanged - those describe what
+the files were called at the time, and rewriting past entries to match
+today's names would make the log misleading about its own history.
+
+Output filenames inside the renamed scripts (e.g. `080`'s own
+`processed_data/080_combined_logistic_<seed>.csv`) were left as-is -
+only the `.py`/`.R` script files themselves were renamed, not the CSV
+naming convention they still produce under their original numeric
+prefix, so no downstream path changed.

@@ -1,4 +1,10 @@
 """
+*** LEGACY SCRIPT - superseded by the survival/Cox pipeline (TF-IDF now via
+*** 045_tfidf_preprocess_survival.py / 046_tfidf_vectorize_survival.py).
+*** Part of the original balanced-classification design, kept for
+*** reference/comparison only - not part of the active pipeline.
+*** See docs/survival_migration.md for the full migration history.
+
 Preprocess court judgement text for TF-IDF analysis.
 
 Reads the combined fulltext CSV and applies the following cleaning steps:
@@ -7,9 +13,9 @@ Reads the combined fulltext CSV and applies the following cleaning steps:
     3. Remove legal and calendar stopwords
 
 Document-frequency filtering (`min_df` / `max_df`) is applied in
-`071_tfidf_vectorize.py`.
+`071_tfidf_vectorize_legacy.py`.
 
-Stemming (SnowballStemmer) is not applied yet. 
+Stemming (SnowballStemmer) is not applied yet.
 
 Input:
     processed_data/040_combine_dataset_<seed>.csv

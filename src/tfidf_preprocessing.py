@@ -1,6 +1,6 @@
 """Shared TF-IDF text-cleaning logic.
 
-Used by 070_tfidf_preprocess.py (legacy classification pipeline) and
+Used by 070_tfidf_preprocess_legacy.py (legacy classification pipeline) and
 045_tfidf_preprocess_survival.py (survival cohort). Split out so both
 apply identical cleaning rather than maintaining two copies.
 """

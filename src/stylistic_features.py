@@ -1,6 +1,6 @@
 """Shared stylistic-feature extraction.
 
-Used by 060_stylistic_extract.py (legacy classification pipeline) and
+Used by 060_stylistic_extract_legacy.py (legacy classification pipeline) and
 043_stylistic_extract_survival.py (survival cohort). Split out so both
 compute word count / average word length identically rather than
 maintaining two copies of the same regex.
