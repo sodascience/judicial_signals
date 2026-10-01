@@ -648,3 +648,52 @@ unrelated fix into this change.
   computed with the wrong entry dates and need `021`/`033` onward re-run
   to pick up corrected decision dates - cheap, since it's local
   re-extraction from already-downloaded XML, no new network calls needed.
+
+## Fix: sample-data ECLI format, plus a real bug in 041 it had been masking (branch: fix/sample-data-ecli-format)
+
+Picked up the Phase-10-adjacent item flagged but deliberately not fixed
+then: `041_distribution_summary.py` couldn't run against the committed
+sample data because its population ECLIs
+(`sample_data/generate_sample_data.py`) used 6 colon-separated segments
+(`ECLI:NL:SAMPLE:POP:<year>:<i>`) where real ECLIs - and `041`'s own
+population parser - expect exactly 5. That extra `:POP:` segment had been
+added only to keep the population and cited ECLI ID spaces from
+colliding; switched to offsetting the case number instead
+(`ECLI:NL:SAMPLE:<year>:<100000+i>`), which gets the same uniqueness
+guarantee (cited uses 1000-1039) without the extra segment.
+
+That fix immediately surfaced a second, independent, genuine bug in `041`
+itself, not just in the fixture: `build_three_group_table()` built on top
+of `build_two_group_table()`, which already fills `n_cited`/`n_sample`
+nulls and computes their percentages - before the three-group function's
+own join against the full population. Any category present only in the
+full population (the sample data's synthetic court codes all map to
+`"UNKNOWN"`, which exists only there, not in the cited/sample subsets)
+gets introduced as a new row by that later join, with `n_cited`/`n_sample`
+null again, past the point where they'd get filled - crashing `int()` on
+`None` when the table gets printed. Plausible on real data too, not just
+a sample-data artifact: any court or year value appearing in the full
+population but absent from both the cited and sampled subsets would hit
+the same crash. Rewrote `build_three_group_table()` to do all three joins
+first, fill every count column's nulls, then compute every percentage -
+not reusing `build_two_group_table()` anymore (mild duplication of the
+count-computation lines, traded deliberately for correctness;
+`build_two_group_table()` itself is unchanged and still correct for its
+own standalone caller, the two-group subfield table).
+
+Verified by actually running `041` against the regenerated sample data,
+not just reading the fix: confirmed all 5,000 population ECLIs now have
+exactly 5 segments, then ran `041` end to end and got a correct three-way
+table including an `"UNKNOWN"` row (0 cited, 0 sample, 5,000 full
+population, exactly as expected given the synthetic court codes) instead
+of a crash. Re-verified `042` still builds correctly from the regenerated
+population file (unaffected, since it never parses ECLI segments).
+Updated the README's "Testing with synthetic data" section to include
+`041` in the documented usage sequence, and verified that exact sequence
+copy-pasted end to end, not just individual pieces in isolation.
+
+### Open items
+
+- Manual-sourced ECLIs still undated - unchanged.
+- Real theory-construct annotation pipeline still unscoped - unchanged,
+  the main substantive gap remaining in this migration.

@@ -125,7 +125,17 @@ def main():
     ).write_csv(OUTPUT_DIR / "025_judgement_citation_dates_sample.csv")
 
     # --- Full population (030) - cited ECLIs are never part of it, matching 031's exclusion ---
-    population_eclis = [f"ECLI:NL:SAMPLE:POP:{2013 + i % 12}:{i}" for i in range(N_POPULATION)]
+    # Real ECLIs have exactly 5 colon-separated segments (ECLI:NL:<court
+    # code>:<year>:<case number>) - 041_distribution_summary.py's population
+    # parser depends on that and silently skips anything else. Offsetting
+    # the case number by 100000 (rather than an extra ":POP:" segment, the
+    # earlier approach) keeps these 5 segments while still guaranteeing no
+    # collision with the cited set's case numbers (1000-1039 above). The
+    # court-code segment stays "SAMPLE" (not a real code) for consistency
+    # with the rest of this fixture - 041's court_type breakdown will show
+    # the full population as 100% "UNKNOWN" as a result, which is fine:
+    # the point is exercising the code path, not a realistic distribution.
+    population_eclis = [f"ECLI:NL:SAMPLE:{2013 + i % 12}:{100000 + i}" for i in range(N_POPULATION)]
     (OUTPUT_DIR / "030_judgement_not_cited_all_eclis_sample.txt").write_text("\n".join(population_eclis) + "\n")
 
     # --- Subcohort (034) - drawn from the population, with full text ---

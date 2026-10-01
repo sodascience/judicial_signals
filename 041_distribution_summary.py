@@ -96,10 +96,33 @@ def build_three_group_table(
     sample_df: pl.DataFrame,
     full_df: pl.DataFrame,
 ) -> pl.DataFrame:
-    df = build_two_group_table(variable, cited_df, sample_df)
-    df = df.join(full_df, on=variable, how="full", coalesce=True).with_columns(
-        pl.col("n_full").fill_null(0)
+    # Does its own 3-way join rather than building on build_two_group_table():
+    # that function fills n_cited/n_sample nulls and computes their
+    # percentages BEFORE this function's join against full_df - any
+    # category present only in full_df (e.g. a court_type/year value with
+    # no cited or sampled judgements at all) would get introduced as a new
+    # row by that join, with n_cited/n_sample/pct_cited/pct_sample all
+    # null, since the earlier fill_null/percentage steps already ran and
+    # don't see this row. Doing all three joins first, then filling nulls,
+    # then computing every percentage, avoids that - caught by actually
+    # running this against a population containing a category (synthetic
+    # sample data's "UNKNOWN" court_type) absent from both the cited and
+    # sample sets, not by inspection.
+    cited_counts = counts_from_metadata(cited_df, variable, "n_cited")
+    sample_counts = counts_from_metadata(sample_df, variable, "n_sample")
+
+    df = (
+        cited_counts
+        .join(sample_counts, on=variable, how="full", coalesce=True)
+        .join(full_df, on=variable, how="full", coalesce=True)
+        .with_columns([
+            pl.col("n_cited").fill_null(0),
+            pl.col("n_sample").fill_null(0),
+            pl.col("n_full").fill_null(0),
+        ])
     )
+    df = add_percentage_column(df, "n_cited", "pct_cited")
+    df = add_percentage_column(df, "n_sample", "pct_sample")
     df = add_percentage_column(df, "n_full", "pct_full")
     return df.sort(variable)
 
