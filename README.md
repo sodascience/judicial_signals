@@ -21,6 +21,24 @@ uv sync
 
 Now you can start running the data pipelines!
 
+## Local-only snapshots of expensive outputs
+
+`processed_data/` is entirely gitignored by this repo (see `.gitignore`) - its contents are pipeline output, not source. Most of it regenerates quickly by just re-running the relevant script. `030_judgement_not_cited_all_eclis.txt` is the one exception: `030_judgement_not_cited_search.py` builds it from a live search across every target court (2013-2025), which takes a long time and makes real, rate-limited calls to the rechtspraak.nl API - there's no local raw data it can be rebuilt from, unlike every other processed file. Losing it is expensive to recover from, so it's worth protecting against an accidental `rm` the same way source code is: with git - just not *this* repo's git, and never pushed anywhere.
+
+`processed_data/` has its own separate, local-only git repository (`processed_data/.git`), with no remote configured. It only tracks `030_judgement_not_cited_all_eclis.txt` - the rule for that lives in `processed_data/.git/info/exclude`, not a tracked `.gitignore` file (a tracked one would also be read by *this* repo's own gitignore resolution and could un-ignore the file here too - that's backwards from what's wanted). Because it's a separate repository, this is invisible to `git status`/`git add` in the main repo and cannot be pushed to GitHub by any normal git command - there's nothing to push to.
+
+This only lives on whoever's machine set it up - it is not shared via this repo and does not protect anyone else's copy. After cloning, each person who wants this protection sets it up themselves:
+
+```sh
+cd processed_data
+git init
+echo -e "*\n!030_judgement_not_cited_all_eclis.txt" >> .git/info/exclude
+git add 030_judgement_not_cited_all_eclis.txt
+git commit -m "Snapshot 030's population ECLI list"
+```
+
+Take a new snapshot after a `030` run changes the file meaningfully (same `git add`/`git commit` as above, from inside `processed_data/`). To extend this to another expensive-to-regenerate file later, add its name to `processed_data/.git/info/exclude` the same way.
+
 ## Testing with synthetic data
 
 `sample_data/` contains a small, committed, fully synthetic dataset for testing `041` and `042` onward (cohort assembly through modeling and reporting - the survival pipeline, plus the distribution-comparison script) without real data or network access. It does not cover `010`-`040` (legislation/judgement download and XML parsing), which need a live connection to rechtspraak.nl/officielebekendmakingen.nl and aren't practical to fake convincingly.
