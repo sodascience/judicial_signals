@@ -23,21 +23,22 @@ Now you can start running the data pipelines!
 
 ## Local-only snapshots of expensive outputs
 
-`processed_data/` is entirely gitignored by this repo (see `.gitignore`) - its contents are pipeline output, not source. Most of it regenerates quickly by just re-running the relevant script. `030_judgement_not_cited_all_eclis.txt` is the one exception: `030_judgement_not_cited_search.py` builds it from a live search across every target court (2013-2025), which takes a long time and makes real, rate-limited calls to the rechtspraak.nl API - there's no local raw data it can be rebuilt from, unlike every other processed file. Losing it is expensive to recover from, so it's worth protecting against an accidental `rm` the same way source code is: with git - just not *this* repo's git, and never pushed anywhere.
+`raw_data/` and `processed_data/` are both entirely gitignored by this repo - their contents are pipeline output, not source, and most of it is large and/or expensive to regenerate (everything in `raw_data/` came from an individual live API call; `processed_data/030_judgement_not_cited_all_eclis.txt` needs a long live search across every target court, 2013-2025). Losing either is expensive to recover from (hours of re-downloading or re-scraping), so both are worth protecting against an accidental `rm` the same way source code is: with git - just not *this* repo's git, and never pushed anywhere.
 
-`processed_data/` has its own separate, local-only git repository (`processed_data/.git`), with no remote configured. It only tracks `030_judgement_not_cited_all_eclis.txt` - the rule for that lives in `processed_data/.git/info/exclude`, not a tracked `.gitignore` file (a tracked one would also be read by *this* repo's own gitignore resolution and could un-ignore the file here too - that's backwards from what's wanted). Because it's a separate repository, this is invisible to `git status`/`git add` in the main repo and cannot be pushed to GitHub by any normal git command - there's nothing to push to.
+Each directory has its own separate, local-only git repository (`raw_data/.git`, `processed_data/.git`), each with no remote configured. Because they're separate repositories, this is invisible to `git status`/`git add` in the main repo and cannot be pushed to GitHub by any normal git command - there's nothing to push to.
 
 This only lives on whoever's machine set it up - it is not shared via this repo and does not protect anyone else's copy. After cloning, each person who wants this protection sets it up themselves:
 
 ```sh
-cd processed_data
-git init
-echo -e "*\n!030_judgement_not_cited_all_eclis.txt" >> .git/info/exclude
-git add 030_judgement_not_cited_all_eclis.txt
-git commit -m "Snapshot 030's population ECLI list"
+cd processed_data && git init
+cd ../raw_data && git init
 ```
 
-Take a new snapshot after a `030` run changes the file meaningfully (same `git add`/`git commit` as above, from inside `processed_data/`). To extend this to another expensive-to-regenerate file later, add its name to `processed_data/.git/info/exclude` the same way.
+**To snapshot `processed_data/`** (from inside that directory): plain `git add -A && git commit -m "..."` works - nothing tracked by the main repo sits inside it except `.RData`/`.Rhistory`, so its own `.git/info/exclude` rules (everything except common junk like `.DS_Store`) apply cleanly.
+
+**To snapshot `raw_data/`** (from inside that directory), you need `git add -f -A && git commit -m "..."` - the `-f` is required, not optional. `raw_data/.gitignore` (tracked by the *main* repo, a blanket `*` so nothing here is ever visible to it) physically sits inside this directory too, so this nested repo's own gitignore resolution reads it as well - and a tracked `.gitignore` beats rules in `.git/info/exclude` when they conflict (confirmed directly: a negation added there did nothing on its own). Editing `raw_data/.gitignore` itself is not an option either, since that would weaken the *main* repo's ignore rule too. `-f` forces past the ignore rule for this one `git add` without changing it for anyone else. **A plain `git add -A` here will silently stage nothing** - worth remembering, since it fails quietly rather than with an error.
+
+Take a new snapshot after a run adds meaningful new data to either directory. To track only specific files rather than everything, edit that directory's `.git/info/exclude` (see the comments already in each for the full reasoning).
 
 ## Testing with synthetic data
 
