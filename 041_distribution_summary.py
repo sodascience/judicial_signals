@@ -38,7 +38,7 @@ def output_csv_path(variable: str, seed: int) -> Path:
 def add_distribution_columns(df: pl.DataFrame) -> pl.DataFrame:
     return df.with_columns([
         pl.col("creator").replace(court_type("name")).fill_null("UNKNOWN").alias("court_type"),
-        pl.col("issued_date").cast(pl.Utf8).str.slice(0, 4).fill_null("UNKNOWN").alias("year"),
+        pl.col("decision_date").cast(pl.Utf8).str.slice(0, 4).fill_null("UNKNOWN").alias("year"),
         pl.col("subject").cast(pl.Utf8).fill_null("UNKNOWN").alias("subfield"),
     ])
 

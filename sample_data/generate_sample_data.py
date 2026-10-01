@@ -78,11 +78,11 @@ def random_text(rng: random.Random, no_text_probability: float) -> str:
     return " ".join(words)
 
 
-def meta_row(ecli: str, creator: str, subject: str, issued_date: str, uitspraak: str) -> dict:
+def meta_row(ecli: str, creator: str, subject: str, decision_date: str, uitspraak: str) -> dict:
     return {
         "ecli": ecli,
         "creator": creator,
-        "issued_date": issued_date,
+        "decision_date": decision_date,
         "procedure": "Eerste aanleg - meervoudig",
         "spatial": creator,
         "subject": subject,
@@ -101,9 +101,9 @@ def main():
     citation_date_rows = []
     for i in range(N_CITED):
         ecli = f"ECLI:NL:SAMPLE:{2013 + i % 10}:{1000 + i}"
-        issued_date = random_date(rng, 2013, 2022)
+        decision_date = random_date(rng, 2013, 2022)
         cited_rows.append(meta_row(
-            ecli, rng.choice(COURTS), rng.choice(SUBJECTS), issued_date,
+            ecli, rng.choice(COURTS), rng.choice(SUBJECTS), decision_date,
             random_text(rng, no_text_probability=0.15),
         ))
         if i < N_MANUAL_UNDATED:
@@ -112,7 +112,7 @@ def main():
                 "n_dated_sources": 0, "n_total_sources": 0,
             })
         else:
-            first_citation_date = add_days(issued_date, rng.randint(100, 2500))
+            first_citation_date = add_days(decision_date, rng.randint(100, 2500))
             citation_date_rows.append({
                 "ecli": ecli, "first_citation_date": first_citation_date,
                 "n_dated_sources": 1, "n_total_sources": 1,

@@ -25,7 +25,7 @@ OUTPUT_CSV = Path("processed_data", "021_judgement_cited_meta.csv")
 def build_judgement_dataframe(input_eclis: pl.DataFrame, judgement_xml_dir: Path) -> pl.DataFrame:
     """
     Extract metadata from judgement XMLs listed in input CSV and create dataframe.
-    Returns dataframe with columns: ecli, creator, issued_date, procedure, spatial, subject, references
+    Returns dataframe with columns: ecli, creator, decision_date, procedure, spatial, subject, references
     """
     rows = []
 
