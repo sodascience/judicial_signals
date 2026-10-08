@@ -869,3 +869,63 @@ was 0.749 in this run (cohort of 4,309 rows).
 - `053`: glmnet vs `coxph` disagreement on the unpenalized context
   coefficients (see above); needs a separate look (weights scale, how
   `penalty.factor = 0` columns are handled, lambda choice).
+
+## Fix: 053 as a two-stage fit (branch: fix/053-two-stage-offset)
+
+**Problem.** `053` fitted one `glmnet(family="cox")` with `penalty.factor = 0`
+on the context/style block and 1 on TF-IDF. On this cohort glmnet does not fit
+the unpenalized columns correctly: `court_typeGerechtshof` came out -11.5 vs
++0.5 in `coxph`, at every lambda, with or without the case-cohort weights
+(unweighted gave 23.7 vs 0.64). Explicit lambda sequences, `nlambda`, and
+disabling glmnet's deviance-based stopping did not change this; the cause
+inside glmnet's Cox solver was not isolated. Giving the block a "tiny" penalty
+does not work either: it is multiplied by lambda, so at `lambda.1se` the
+context block shrinks to nothing (concordance 0.50 at a factor of 0.001, 0.82
+vs 0.85 at 0.01). Every `053` result before this entry (coefficients, "0 of
+1000 terms", the stability table) came from the broken fit.
+
+**Fix.** Stage 1: weighted `coxph` (Efron) on the context/style(/theory) block
+gives each row's linear predictor. Stage 2: `cv.glmnet` (alpha 0.5, Efron) on
+the TF-IDF columns only, with that linear predictor as `offset`. The
+context/style coefficients are therefore exactly `coxph`'s (concordance 0.8474
+= model 2's).
+
+**Trade-offs.** The context block is not re-estimated after TF-IDF enters (a
+word correlated with a court type gets less credit - conservative for an
+exploratory lexical model), and the full-data offset slightly flatters
+cross-validation (a nested fit would fix that).
+
+**Results (scratch run, real cohort, no theory).** At `lambda.1se` no TF-IDF
+term is selected (so model 4's concordance equals model 2's); at `lambda.min`
+48 terms enter but the CV deviance improves only 0.0116 -> 0.0112, about
+3.5%. The lexical signal is weak.
+
+**Stability step.** It now defaults to `stability_lambda <- "lambda.min"`
+(switchable to `"lambda.1se"`): at `lambda.1se` every selection frequency
+would be 0. Each replicate redoes stage 1, then fits a warm-started lambda
+path ending at the chosen lambda. Found while testing: a single-lambda glmnet
+fit from a cold start often failed to converge at the small `lambda.min` and
+silently returned an empty model (3 of 12 replicates), which the old code
+would have counted as "selected nothing", biasing frequencies down. Any
+non-converged replicate is now skipped and reported (2 of 100 in the full
+run). Top terms by selection frequency: richtlijn (1.00), toelichting (0.99),
+wetgever (0.95), maatregelen (0.94), verboden (0.93). High stability at
+`lambda.min` is not the same as predictive importance, given the 3.5% gain.
+
+**Direction columns (added to the stability table).** `selection_frequency`
+alone says nothing about sign or size. The table now also has `mean_coef`
+(over all converged replicates, 0 where not selected),
+`mean_coef_when_selected`, and `frac_positive_when_selected` (share of
+selecting replicates with a positive coefficient, i.e. raises the hazard).
+Coefficients are per full unit of TF-IDF weight, so they compare across words
+only, not to the context terms' hazard ratios. Example from a 12-replicate
+test: `ministers` was selected in all 12 but positive in only 25% (mean
+-0.75), i.e. stably selected with an unstable sign, whereas `richtlijn`,
+`toelichting` and `maatregelen` were selected and positive every time.
+
+### Open items
+
+- Real theory constructs still unscoped; `use_theory` stays FALSE.
+- Nested cross-validation for the stage-1 offset, if the lexical result starts
+  to matter.
+- Re-run `053` and `090` in the real `processed_data/` (about 15-20 minutes).
