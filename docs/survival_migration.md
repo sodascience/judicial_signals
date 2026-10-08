@@ -840,3 +840,25 @@ any level still has 0 events or no censored rows. On the current cohort, in
   runs on slightly different data, which is itself a sign it is unstable.
 - About 10 old cited judgements (pre-2013, 9 of them HR/RvS/Gerechtshof/CBB)
   have no `subject` in their XML; they currently pool into `Other`/reference.
+
+## Change: 053 ignores the placeholder theory data (branch: fix/053-ignore-placeholder-theory)
+
+`053` no longer reads `044` or includes any `theory_*` column: a
+`use_theory <- FALSE` switch at the top gates the file, the join, the formula
+and the file-existence check. Set it to `TRUE` only once `044` is replaced by
+validated annotations. Models 1-3 are unchanged (`052` still carries the
+flagged placeholder terms). The `placeholder` column in `053`'s HR table is
+kept (all FALSE now) so `090` needs no change.
+
+Run in a scratch directory with no `044` file present: `053` and `090` run.
+This also settles the earlier open item's confound: with the theory columns
+out, `053`'s unpenalized context coefficients still disagree with `coxph`
+(e.g. `court_typeGerechtshof` about -11 vs about +0.5), so that mismatch is
+real, not noise from the placeholder flags. Still not diagnosed. Concordance
+was 0.749 in this run (cohort of 4,309 rows).
+
+### Open items
+
+- `053`: glmnet vs `coxph` disagreement on the unpenalized context
+  coefficients (see above); needs a separate look (weights scale, how
+  `penalty.factor = 0` columns are handled, lambda choice).
