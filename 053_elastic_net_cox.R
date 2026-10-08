@@ -242,6 +242,8 @@ n_subcohort <- length(subcohort_rows)
 
 lambda_path <- exp(seq(log(max(cvfit$lambda)), log(lambda_chosen), length.out = 30))
 selection_counts <- setNames(rep(0, length(tfidf_cols)), tfidf_cols)
+coef_sums <- setNames(rep(0, length(tfidf_cols)), tfidf_cols)
+positive_counts <- setNames(rep(0, length(tfidf_cols)), tfidf_cols)
 n_failed <- 0
 
 for (b in seq_len(n_bootstrap)) {
@@ -281,20 +283,32 @@ for (b in seq_len(n_bootstrap)) {
   }
 
   coefs_b <- as.matrix(coef(fit_b, s = lambda_chosen))
-  nonzero_tfidf <- rownames(coefs_b)[coefs_b[, 1] != 0 & rownames(coefs_b) %in% tfidf_cols]
-  selection_counts[nonzero_tfidf] <- selection_counts[nonzero_tfidf] + 1
+  coef_b <- coefs_b[tfidf_cols, 1]
+  selection_counts <- selection_counts + (coef_b != 0)
+  coef_sums <- coef_sums + coef_b
+  positive_counts <- positive_counts + (coef_b > 0)
 }
 if (n_failed > 0) {
   cat(sprintf("  %d of %d bootstrap replicates failed to converge and were skipped (not counted as 'selected nothing')\n", n_failed, n_bootstrap))
 }
 
+# Direction/size columns. TF-IDF values lie in [0, 1], so coefficients are per
+# full unit of TF-IDF weight and are only comparable across words, not to the
+# context terms' hazard ratios. mean_coef averages over ALL converged
+# replicates (0 where not selected); the *_when_selected columns condition on
+# selection and are NA for a term that was never selected.
+n_ok <- n_bootstrap - n_failed
+selected <- as.numeric(selection_counts)
 stability_table <- data.frame(
   term = names(selection_counts),
-  selection_frequency = as.numeric(selection_counts) / (n_bootstrap - n_failed),
+  selection_frequency = selected / n_ok,
+  mean_coef = as.numeric(coef_sums) / n_ok,
+  mean_coef_when_selected = ifelse(selected > 0, as.numeric(coef_sums) / selected, NA),
+  frac_positive_when_selected = ifelse(selected > 0, as.numeric(positive_counts) / selected, NA),
   row.names = NULL
 )
 stability_table <- stability_table[order(-stability_table$selection_frequency), ]
 write.csv(stability_table, stability_output_csv, row.names = FALSE)
 cat(sprintf("Saved lexical stability table to %s\n", stability_output_csv))
-cat("\nTop 10 most stable tfidf_ terms (selection_frequency, not coefficient size):\n")
+cat("\nTop 10 most stable tfidf_ terms (selection_frequency; frac_positive_when_selected = share of selecting replicates with a positive coefficient, i.e. raises the hazard):\n")
 print(head(stability_table, 10), row.names = FALSE)

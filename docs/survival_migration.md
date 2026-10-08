@@ -912,6 +912,17 @@ run). Top terms by selection frequency: richtlijn (1.00), toelichting (0.99),
 wetgever (0.95), maatregelen (0.94), verboden (0.93). High stability at
 `lambda.min` is not the same as predictive importance, given the 3.5% gain.
 
+**Direction columns (added to the stability table).** `selection_frequency`
+alone says nothing about sign or size. The table now also has `mean_coef`
+(over all converged replicates, 0 where not selected),
+`mean_coef_when_selected`, and `frac_positive_when_selected` (share of
+selecting replicates with a positive coefficient, i.e. raises the hazard).
+Coefficients are per full unit of TF-IDF weight, so they compare across words
+only, not to the context terms' hazard ratios. Example from a 12-replicate
+test: `ministers` was selected in all 12 but positive in only 25% (mean
+-0.75), i.e. stably selected with an unstable sign, whereas `richtlijn`,
+`toelichting` and `maatregelen` were selected and positive every time.
+
 ### Open items
 
 - Real theory constructs still unscoped; `use_theory` stays FALSE.

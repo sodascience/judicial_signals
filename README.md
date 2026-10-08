@@ -254,7 +254,7 @@ Two parallel outputs currently exist during the survival-analysis migration (see
 
 ### Step 7b: Exploratory penalized lexical model (Cox model 4)
 
-This model currently ignores the `theory_*` placeholder data (`use_theory <- FALSE` at the top of `053`; `044` is not read or required) - flip it only once `044` is replaced by validated annotations. `tfidf_*` coefficients from the single lambda.1se fit are not the primary result: **`selection_frequency` in the stability table is** - the fraction of stratified bootstrap replicates where each term was selected, reported instead of p-values (per the brief, exploratory lexical results get stability, not conventional inference).
+This model currently ignores the `theory_*` placeholder data (`use_theory <- FALSE` at the top of `053`; `044` is not read or required) - flip it only once `044` is replaced by validated annotations. `tfidf_*` coefficients from the single lambda.1se fit are not the primary result: **`selection_frequency` in the stability table is** - the fraction of stratified bootstrap replicates where each term was selected, reported instead of p-values (with `mean_coef`, `mean_coef_when_selected` and `frac_positive_when_selected` columns for direction: a term selected every time but with a flipping sign is not a reliable signal) (per the brief, exploratory lexical results get stability, not conventional inference).
 
 | Script | Purpose |
 |--------|----------|
