@@ -1,0 +1,25 @@
+# This ECLI codebook is manually created using the failed log (020_failed_downloads.log). The failed log references are then searched through, to see how the ECLI codes can be repaired. These are repaired as follows: 
+#
+# Format: <repaired ECLI> : <citing publication id> [& <citing publication id> ...]
+# The publication ids are used by 025 to date each ECLI (from 010_legislation_dates.csv).
+
+ECLI:NL:CRVB:2017:1473 : stb-2019-495 
+ECLI:NL:HR:2016:2888 : stb-2023-141 & stb-2023-416
+ECLI:NL:CBB:2014:284 : stb-2015-434 
+ECLI:NL:CBB:2014:286 : stb-2015-434 
+ECLI:NL:CBB:2014:333 : stb-2015-434
+#
+ECLI:NL:RVS:2006:AY3839 : stb-2018-453
+ECLI:NL:HR:2022:158 : stb-2023-511
+ECLI:NL:CBB:2024:41 : stb-2024-257
+ECLI:NL:CRVB:2017:1474 : stb-2017-475
+ECLI:NL:CRVB:2017:1475 : stb-2017-475
+ECLI:NL:CRVB:2017:1476 : stb-2017-475
+ECLI:NL:HR:2001:AB0801 : stb-2018-340
+ECLI:NL:HR:2009:BI1968 : stb-2020-198
+ECLI:NL:HR:1967:AB3961 : stb-2016-294
+ECLI:NL:RVS:2006:AZ4823 : stb-2018-292
+ECLI:NL:RVS:2013:BZ4020 : stb-2018-292
+ECLI:NL:RVS:2011:BU1640 : stb-2014-333
+#
+ECLI:NL:CRVB:2014:3754 : stb-2016-342

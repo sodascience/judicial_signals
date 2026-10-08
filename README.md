@@ -108,6 +108,7 @@ judicial_signals/
 │   ├── 01_legislation/                 # Staatsblad XML downloaded by 010
 │   ├── 02_judgement/                   # Court judgement XML downloaded by 020
 │   └── 03_judgement/                   # Court judgement XML downloaded by 030
+├── manual_data/                        # Hand-curated inputs (tracked in git): 020_judgement_manual_eclis.txt
 ├── processed_data/                     # Intermediate and final CSVs
 ├── sample_data/                        # Committed synthetic fixtures - see "Testing with synthetic data"
 ├── logs/                               # Download failure logs
@@ -118,6 +119,7 @@ judicial_signals/
 │   ├── statsmodels_helpers.py          # Shared helpers for statsmodels logistic models
 │   ├── text_eligibility.py             # Shared "has extractable text" check (used by 040_legacy, 042)
 │   ├── cohort_config.py                # Shared case-cohort constants (SUBCOHORT_SIZE, STUDY_END_DATE)
+│   ├── manual_eclis.py                 # Parser for manual_data/020_judgement_manual_eclis.txt
 │   ├── cox_covariates.R                # Shared court_type/subject prep for the Cox models (pools rare levels, sets reference level; used by 050-053)
 │   ├── stylistic_features.py           # Shared word-count/avg-word-length extraction (used by 043, 060_legacy)
 │   └── tfidf_preprocessing.py          # Shared text-cleaning rules for TF-IDF (used by 045, 070_legacy)
@@ -176,7 +178,7 @@ Download court judgements that are explicitly cited in legislation.
 
 | Script | Purpose |
 |--------|---------|
-| `020_judgement_cited_download.py` | Downloads court judgements found by 011 - cited judgements |
+| `020_judgement_cited_download.py` | Downloads court judgements found by 011 - cited judgements - plus the repaired ECLIs in `manual_data/020_judgement_manual_eclis.txt` (`<ECLI> : <stb-id> [& <stb-id>]`, so `025` can date them) |
 | `021_judgement_cited_meta.py` | Extracts metadata (court, date, procedure, etc.) from cited judgements |
 | `022_judgement_cited_fulltext.py` | Extracts full text from cited judgements |
 | `025_judgement_citation_dates.py` | Computes each cited judgement's first legislative citation date, from 010 and 020 output |
