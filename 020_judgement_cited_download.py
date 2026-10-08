@@ -8,8 +8,10 @@ Output:
     raw_data/02_judgement/*.xml
     processed_data/020_judgement_cited_eclis.csv  (columns: ecli, sources)
         sources = semicolon-separated publication_id(s) that cite this ECLI
-        (or 'manual' for entries from 020_judgement_manual_eclis.txt), needed
-        downstream to look up citation dates from 010_legislation_dates.csv.
+        needed downstream to look up citation dates from
+        010_legislation_dates.csv. Entries from the curated list
+        manual_data/020_judgement_manual_eclis.txt carry the publication id(s)
+        given there; a bare ECLI in that list gets 'manual' (undated).
 """
 
 # step 0: set up libraries and directories and configure API
@@ -19,6 +21,7 @@ from pathlib import Path
 import requests, xml.etree.ElementTree as ET
 import polars as pl
 from src.courts import COURTS
+from src.manual_eclis import parse_manual_ecli_list
 
 OUTPUT_DIR = Path("raw_data", "02_judgement")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -28,7 +31,7 @@ SESSION = requests.Session()
 SESSION.headers["User-Agent"] = "signal_wendy/1.0"
 
 LEGISLATION_CSV = Path("processed_data", "011_legislation_find_ecli.csv")
-MANUAL_ECLI_LIST = Path("processed_data", "020_judgement_manual_eclis.txt")
+MANUAL_ECLI_LIST = Path("manual_data", "020_judgement_manual_eclis.txt")
 CITED_ECLI_CSV = Path("processed_data", "020_judgement_cited_eclis.csv")
 API_BASE = "https://data.rechtspraak.nl/uitspraken"
 MAX_DOWNLOADS = 1000
@@ -73,12 +76,9 @@ def main():
                     ecli_sources.setdefault(ref, set()).add(str(publication_id))
 
     if MANUAL_ECLI_LIST.exists():
-        for line in MANUAL_ECLI_LIST.read_text().splitlines():
-            ecli = line.strip()
-            if not ecli or ecli.startswith('#'):
-                continue
+        for ecli, sources in parse_manual_ecli_list(MANUAL_ECLI_LIST.read_text()).items():
             eclis.add(ecli)
-            ecli_sources.setdefault(ecli, set()).add('manual')
+            ecli_sources.setdefault(ecli, set()).update(sources)
 
     eclis = sorted(list(eclis)) # Remove duplicates and sort
     

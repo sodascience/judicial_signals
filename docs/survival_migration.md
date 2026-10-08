@@ -780,3 +780,35 @@ report, not suppress.
 - `src/courts.py` court types `TypeCBB`, `TypeCRvB`, `TypeHR`, `TypeRvS` look
   like placeholder labels rather than real tier names.
 - Manual-sourced ECLIs still undated - unchanged.
+
+## Feat: dated manual ECLIs (branch: feat/manual-ecli-sources)
+
+A colleague repaired the ECLIs that failed in `020` (malformed codes in the
+failed-download log) and recorded, for each, the citing Staatsblad
+publication(s): 18 ECLIs, 19 ECLI-publication pairs. This closes the
+"manual-sourced ECLIs have no citation date" gap for those 18, since `025`
+only needs a publication id to look up a date.
+
+- New list format `<ECLI> : <stb-id> [& <stb-id>]`, parsed by
+  `src/manual_eclis.py` (raises on a malformed line instead of silently
+  dropping a citation). A bare ECLI is still accepted and still gets the
+  source `manual` (undated), so the old format keeps working.
+- `020` now stores the given publication ids as the ECLI's `sources`, which
+  `025` already turns into `first_citation_date`. Checked read-only against
+  the real `010_legislation_dates.csv`: all 14 publication ids exist and all
+  18 ECLIs get a date (earliest of their citing publications).
+- The list moved from `processed_data/` to a new tracked `manual_data/`
+  folder. `processed_data/` is documented as safe to delete and regenerate;
+  a hand-curated input does not belong there.
+- Not in the list: failed-log entries `ECLI:NL:1983:AW9439` (stb-2023-511)
+  and `ECLI:NL:TGCTG:2017:24` (stb-2019-198). Presumably not repairable, but
+  worth confirming with the colleague.
+
+To pick this up on real data: re-run `020` (skips already-downloaded XML),
+then `021`, `022`, `025`, `042`, and the models. `event` will no longer be
+null for these rows.
+
+### Open items
+
+- Any bare-ECLI (undated) manual entries added in future are still excluded
+  from the models - unchanged behaviour.
