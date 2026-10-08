@@ -33,6 +33,7 @@
 #   processed_data/052_context_style_theory_cox_phtest_42.csv   (cox.zph PH diagnostics)
 
 library(survival)
+source("src/cox_covariates.R")
 
 seed <- 42
 model_name <- "052_context_style_theory"
@@ -74,11 +75,13 @@ cat(sprintf(
   n_total, n_unresolved_event, n_no_text, nrow(df)
 ))
 
+df <- prepare_context_factors(df)
+
 theory_cols <- grep("^theory_", names(df), value = TRUE)
 cat(sprintf("Theory-construct columns (PLACEHOLDER - see script header): %s\n", paste(theory_cols, collapse = ", ")))
 
 formula_str <- paste(
-  "Surv(time_days, event) ~ factor(court_type) + factor(subject) + length + avg_word_length +",
+  "Surv(time_days, event) ~ court_type + subject + length + avg_word_length +",
   paste(theory_cols, collapse = " + ")
 )
 fit <- coxph(as.formula(formula_str), data = df, weights = weight, robust = TRUE)

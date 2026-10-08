@@ -737,3 +737,46 @@ Output filenames inside the renamed scripts (e.g. `080`'s own
 only the `.py`/`.R` script files themselves were renamed, not the CSV
 naming convention they still produce under their original numeric
 prefix, so no downstream path changed.
+
+## Fix: Cox covariate factor levels (branch: fix/cox-factor-levels)
+
+Running `050_context_cox.R` on the real cohort produced unusable output.
+`factor(court_type)` took the alphabetically first level as the reference,
+which was a 1-row court (`Europees Hof voor de Rechten van de Mens`), so every
+court_type coefficient (about -7 to -9.5) was measured against a single case.
+14 of the 29 `subject` levels had 0 events, so their coefficients were
+infinite (complete separation): model-based SEs in the thousands, a Wald test
+of 44,172 on 34 df, and `cox.zph` crashing with a singular matrix. Because
+`source()` stopped there, `050`'s phtest and summary CSVs were never written.
+
+New `src/cox_covariates.R::prepare_context_factors()`, called by `050`-`053`
+after each model's own row exclusions: (1) subject levels with < 10 events
+collapse to their top-level area (`Civiel recht; Goederenrecht` ->
+`Civiel recht`); (2) any court_type/subject level still < 10 events pools into
+`Other` (or into the reference level if the pooled group would have 0 events);
+(3) the reference is the largest level (court_type prefers `Rechtbank`);
+(4) the script stops if any level still has 0 events. The pooling is logged
+on every run. The `factor(...)` wrappers were dropped, so term names are now
+e.g. `court_typeTypeHR`, not `factor(court_type)TypeHR` (nothing downstream
+parsed them).
+
+Also found while testing `053`: `glmnet(family="cox")` rejects non-positive
+times, and 2 censored rows have `time_days = 0` (decided on the study end
+date), so `053` could not run on the real data. `053` now excludes and logs
+such rows; `coxph` in `050`-`052` tolerates them and is unchanged.
+
+Verified on the real cohort in a scratch directory (inputs copied, nothing
+written to `processed_data/`): `050`-`053` and `090` all run. Model 1 now
+gives a plausible fit (concordance 0.82) and a working `cox.zph`, which flags
+non-proportional hazards for court_type (p = 0.0002) - a real finding to
+report, not suppress.
+
+### Open items
+
+- Model 4 (`053`): unpenalized context coefficients look implausible next to
+  the `coxph` fits (e.g. `court_typeGerechtshof` -19 vs about +0.5 in models
+  1-3) and 0 of 1000 tfidf terms are nonzero at lambda.1se. Not diagnosed
+  here; needs a separate look (weights scale, convergence, lambda choice).
+- `src/courts.py` court types `TypeCBB`, `TypeCRvB`, `TypeHR`, `TypeRvS` look
+  like placeholder labels rather than real tier names.
+- Manual-sourced ECLIs still undated - unchanged.

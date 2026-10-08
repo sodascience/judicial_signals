@@ -17,9 +17,10 @@
 # design handles follow-up time directly via time_days, so year would only
 # be included to model a secular trend, which hasn't been substantively
 # justified - not merely to "give more time to be cited" as in the old
-# logistic pipeline. factor(court_type)/factor(subject) let R pick a
-# reference category automatically per variable, avoiding the dummy-
-# variable-trap issue from the old pipeline's to_dummies() encoding.
+# logistic pipeline. court_type/subject are factors prepared by
+# src/cox_covariates.R (rare levels pooled, large reference level, no
+# 0-event levels) rather than left to R's alphabetical-first reference,
+# which here was a 1-row court and caused infinite coefficients.
 #
 # Uses court_type (coarse court tier - Rechtbank/Gerechtshof/TypeHR/etc,
 # computed once in 042 via src/courts.py), not the specific court
@@ -42,6 +43,7 @@
 #   processed_data/050_context_cox_summary_42.csv    (n, events, concordance - read by 090)
 
 library(survival)
+source("src/cox_covariates.R")
 
 seed <- 42
 model_name <- "050_context"
@@ -63,8 +65,10 @@ cat(sprintf(
   nrow(df), n_excluded
 ))
 
+df <- prepare_context_factors(df)
+
 fit <- coxph(
-  Surv(time_days, event) ~ factor(court_type) + factor(subject),
+  Surv(time_days, event) ~ court_type + subject,
   data = df,
   weights = weight,
   robust = TRUE

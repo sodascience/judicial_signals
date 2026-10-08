@@ -31,6 +31,7 @@
 #   processed_data/051_context_style_cox_phtest_42.csv    (cox.zph PH diagnostics)
 
 library(survival)
+source("src/cox_covariates.R")
 
 seed <- 42
 model_name <- "051_context_style"
@@ -69,8 +70,10 @@ cat(sprintf(
   n_total, n_unresolved_event, n_no_text, nrow(df)
 ))
 
+df <- prepare_context_factors(df)
+
 fit <- coxph(
-  Surv(time_days, event) ~ factor(court_type) + factor(subject) + length + avg_word_length,
+  Surv(time_days, event) ~ court_type + subject + length + avg_word_length,
   data = df,
   weights = weight,
   robust = TRUE

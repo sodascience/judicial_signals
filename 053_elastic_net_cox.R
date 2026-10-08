@@ -62,6 +62,7 @@
 #   processed_data/053_elastic_net_cox_stability_42.csv    (tfidf_ selection frequency across bootstrap replicates)
 
 library(survival)
+source("src/cox_covariates.R")
 library(glmnet)
 
 seed <- 42
@@ -114,6 +115,16 @@ cat(sprintf(
   n_total, n_unresolved_event, n_no_text, nrow(df)
 ))
 
+# glmnet's Cox family rejects non-positive times outright (coxph tolerates
+# them), e.g. judgements decided on the study end date -> time_days == 0.
+n_nonpositive <- sum(df$time_days <= 0)
+if (n_nonpositive > 0) {
+  cat(sprintf("Excluding %d row(s) with time_days <= 0 (glmnet requires positive times)\n", n_nonpositive))
+  df <- df[df$time_days > 0, ]
+}
+
+df <- prepare_context_factors(df)
+
 theory_cols <- grep("^theory_", names(df), value = TRUE)
 tfidf_cols <- grep("^tfidf_", names(df), value = TRUE)
 cat(sprintf(
@@ -122,7 +133,7 @@ cat(sprintf(
 ))
 
 low_dim_formula <- as.formula(paste(
-  "~ factor(court_type) + factor(subject) + length + avg_word_length +",
+  "~ court_type + subject + length + avg_word_length +",
   paste(theory_cols, collapse = " + ")
 ))
 X_low_dim <- model.matrix(low_dim_formula, data = df)[, -1, drop = FALSE]
