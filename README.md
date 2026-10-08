@@ -118,6 +118,7 @@ judicial_signals/
 │   ├── statsmodels_helpers.py          # Shared helpers for statsmodels logistic models
 │   ├── text_eligibility.py             # Shared "has extractable text" check (used by 040_legacy, 042)
 │   ├── cohort_config.py                # Shared case-cohort constants (SUBCOHORT_SIZE, STUDY_END_DATE)
+│   ├── cox_covariates.R                # Shared court_type/subject prep for the Cox models (pools rare levels, sets reference level; used by 050-053)
 │   ├── stylistic_features.py           # Shared word-count/avg-word-length extraction (used by 043, 060_legacy)
 │   └── tfidf_preprocessing.py          # Shared text-cleaning rules for TF-IDF (used by 045, 070_legacy)
 ├── docs/
