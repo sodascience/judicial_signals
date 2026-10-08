@@ -258,7 +258,7 @@ This model currently ignores the `theory_*` placeholder data (`use_theory <- FAL
 
 | Script | Purpose |
 |--------|----------|
-| `053_elastic_net_cox.R` | Elastic-net Cox (`glmnet family="cox"`): context/style (and theory, if enabled) unpenalized (`penalty.factor=0`), TF-IDF penalized; outputs a coefficient/HR table and a bootstrap-based lexical stability table |
+| `053_elastic_net_cox.R` | Two-stage elastic-net Cox: `coxph` fits context/style (and theory, if enabled) unpenalized, then `glmnet family="cox"` fits only the TF-IDF terms with that linear predictor as an offset (glmnet's `penalty.factor=0` is unreliable here - see `docs/survival_migration.md`); outputs a coefficient/HR table and a bootstrap-based lexical stability table |
 
 ### Step 8: Combined model
 

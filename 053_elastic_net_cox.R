@@ -1,10 +1,23 @@
 # Model 4 of the cumulative structure: exploratory penalized lexical/TF-IDF.
 #
-# Elastic-net Cox (glmnet family="cox") on context + style (+ theory, see
-# use_theory below) plus TF-IDF, with penalty.factor = 0 for the
-# context/style(/theory) block (never shrunk) and 1 for tfidf_* (standard
-# elastic-net shrinkage) - per the brief: penalize only the lexical block,
-# leave the rest free.
+# Elastic-net Cox on context + style (+ theory, see use_theory below) plus
+# TF-IDF, penalizing ONLY the lexical block - per the brief: penalize the
+# lexical block, leave the rest free. Done in two stages:
+#   1. coxph (weighted, Efron ties - same as 051/052) on the context/style
+#      (/theory) block -> each row's linear predictor.
+#   2. glmnet (family="cox", elastic net) on the tfidf_* columns ONLY, with
+#      that linear predictor as a fixed `offset`.
+# Why not one glmnet fit with penalty.factor = 0 on the context block:
+# glmnet's Cox family does not fit unpenalized columns correctly on this
+# cohort (tested: court_typeGerechtshof came out -11.5 vs +0.5 in coxph, at
+# every lambda, with or without the case-cohort weights), and the "tiny
+# penalty" workaround is multiplied by lambda, so at lambda.1se it shrinks
+# the context block to nothing. The two-stage fit reproduces coxph's
+# context/style coefficients exactly. Trade-off: the context block is not
+# re-estimated after the TF-IDF terms enter, so a word correlated with a
+# court type gets less credit (conservative for an exploratory lexical
+# model), and the offset comes from a full-data fit, which slightly flatters
+# cross-validation. See docs/survival_migration.md.
 #
 # *** use_theory is FALSE: the theory_* columns (044) are PLACEHOLDER DATA
 # (random flags, see 052's header), so this model ignores 044 entirely - it
@@ -25,9 +38,12 @@
 #   explicitly for methodological consistency across all four models,
 #   not just to silence glmnet's own deprecation warning about this
 #   changing in a future version.
-# - lambda.1se, not lambda.min: this is an exploratory model per the
-#   brief, not a confirmatory one - the more conservative, sparser
-#   lambda.1se fits that framing better than lambda.min's best-CV-fit.
+# - lambda.1se, not lambda.min, for the reported coefficients: this is an
+#   exploratory model per the brief, not a confirmatory one - the more
+#   conservative, sparser lambda.1se fits that framing better. On this
+#   cohort lambda.1se selects NO tfidf_ term, so the bootstrap stability
+#   step uses stability_lambda (below, default "lambda.min") instead: at
+#   lambda.1se every selection frequency would be 0 and tell you nothing.
 # - court_type (coarse court tier), not the specific court (`creator`) -
 #   see 050's header for why. Same choice as models 1-3, for consistency.
 # - Coefficients/HRs at lambda.1se are reported directly - NOT selected
@@ -42,7 +58,8 @@
 #   (cases and subcohort resampled separately, preserving the case-cohort
 #   design's structure rather than risking a resample with a degenerate
 #   case:subcohort ratio - cases are already a small fraction of rows).
-# - Each replicate refits glmnet at the SAME lambda.1se chosen from the
+# - Each replicate redoes stage 1 (coxph) on the resample, then refits the
+#   stage-2 glmnet at the SAME lambda (stability_lambda) chosen from the
 #   full-data cv.glmnet fit (not re-run per replicate) - re-tuning lambda
 #   via nested cross-validation inside a bootstrap loop is standard for
 #   some stability-selection variants but is a substantial simplification
@@ -72,6 +89,7 @@ model_name <- "053_elastic_net"
 set.seed(seed)
 
 use_theory <- FALSE  # keep FALSE while 044 is placeholder data
+stability_lambda <- "lambda.min"  # "lambda.min" or "lambda.1se" - lambda used by the bootstrap stability step
 
 alpha <- 0.5
 n_bootstrap <- 100  # adjustable; each replicate is one fixed-lambda glmnet fit, not a full CV re-tune
@@ -141,32 +159,49 @@ low_dim_formula <- as.formula(paste(
 ))
 X_low_dim <- model.matrix(low_dim_formula, data = df)[, -1, drop = FALSE]
 X_tfidf <- as.matrix(df[, tfidf_cols])
-X <- cbind(X_low_dim, X_tfidf)
-penalty_factor <- c(rep(0, ncol(X_low_dim)), rep(1, ncol(X_tfidf)))
 
 y <- Surv(df$time_days, df$event)
 w <- df$weight
 
-cat("\nFitting cv.glmnet (elastic net, full data) to select lambda...\n")
+# Stage 1 helper: weighted coxph on the unpenalized block. A dummy column
+# that is all zero in a bootstrap resample gets NA from coxph; treat as 0.
+fit_stage1 <- function(X, y, w) {
+  fit <- suppressWarnings(coxph(y ~ X, weights = w, ties = "efron"))
+  b <- coef(fit)
+  names(b) <- colnames(X)
+  b[is.na(b)] <- 0
+  b
+}
+
+cat("\nStage 1: coxph on the unpenalized block (context + style", if (use_theory) "+ theory", ")\n", sep = "")
+b_stage1 <- fit_stage1(X_low_dim, y, w)
+offset_full <- as.numeric(X_low_dim %*% b_stage1)
+
+cat("Stage 2: cv.glmnet (elastic net on tfidf_ only, stage-1 linear predictor as offset)...\n")
 cvfit <- cv.glmnet(
-  X, y,
+  X_tfidf, y,
   family = "cox",
   alpha = alpha,
-  penalty.factor = penalty_factor,
   weights = w,
+  offset = offset_full,
   nfolds = 10,
   cox.ties = "efron"
 )
-lambda_chosen <- cvfit$lambda.1se
-cat(sprintf("lambda.1se = %.6f\n", lambda_chosen))
+lambda_reported <- cvfit$lambda.1se
+lambda_chosen <- cvfit[[stability_lambda]]
+cat(sprintf(
+  "lambda.1se = %.6f (reported), lambda.min = %.6f; stability step uses %s = %.6f\n",
+  cvfit$lambda.1se, cvfit$lambda.min, stability_lambda, lambda_chosen
+))
 
-coefs <- as.matrix(coef(cvfit, s = "lambda.1se"))
+tfidf_coefs <- as.numeric(coef(cvfit, s = "lambda.1se"))
+names(tfidf_coefs) <- tfidf_cols
 hr_table <- data.frame(
-  term = rownames(coefs),
-  coef = coefs[, 1],
-  hazard_ratio = exp(coefs[, 1]),
+  term = c(names(b_stage1), tfidf_cols),
+  coef = c(as.numeric(b_stage1), tfidf_coefs),
   row.names = NULL
 )
+hr_table$hazard_ratio <- exp(hr_table$coef)
 hr_table$penalized <- hr_table$term %in% tfidf_cols
 hr_table$placeholder <- hr_table$term %in% theory_cols
 write.csv(hr_table, hr_output_csv, row.names = FALSE)
@@ -180,7 +215,7 @@ cat(sprintf("Saved coefficient/HR table to %s\n", hr_output_csv))
 # concordance on the identical linear predictor was 0.69 = 1 - 0.31; the
 # omission would have silently reported a model as worse than random when
 # it was not). See docs/survival_migration.md.
-lp <- as.numeric(predict(cvfit, newx = X, s = "lambda.1se", type = "link"))
+lp <- offset_full + as.numeric(predict(cvfit, newx = X_tfidf, s = "lambda.1se", type = "link", newoffset = rep(0, nrow(X_tfidf))))
 conc <- survival::concordance(y ~ lp, weights = w, reverse = TRUE)
 cat(sprintf("Concordance: %.4f (se = %.4f)\n", conc$concordance, sqrt(conc$var)))
 
@@ -195,8 +230,8 @@ model_summary <- data.frame(
 write.csv(model_summary, summary_output_csv, row.names = FALSE)
 cat(sprintf("Saved model summary to %s\n", summary_output_csv))
 cat(sprintf(
-  "  %d of %d tfidf_ terms nonzero at lambda.1se (single-fit result, not the stability estimate below)\n",
-  sum(hr_table$penalized & hr_table$coef != 0), length(tfidf_cols)
+  "  %d of %d tfidf_ terms nonzero at lambda.1se (single-fit result, not the stability estimate below, which uses %s)\n",
+  sum(hr_table$penalized & hr_table$coef != 0), length(tfidf_cols), stability_lambda
 ))
 
 cat(sprintf("\nRunning %d stratified bootstrap replicates for lexical stability...\n", n_bootstrap))
@@ -205,6 +240,7 @@ subcohort_rows <- which(!df$is_case)
 n_cases <- length(case_rows)
 n_subcohort <- length(subcohort_rows)
 
+lambda_path <- exp(seq(log(max(cvfit$lambda)), log(lambda_chosen), length.out = 30))
 selection_counts <- setNames(rep(0, length(tfidf_cols)), tfidf_cols)
 n_failed <- 0
 
@@ -213,33 +249,43 @@ for (b in seq_len(n_bootstrap)) {
     sample(case_rows, n_cases, replace = TRUE),
     sample(subcohort_rows, n_subcohort, replace = TRUE)
   )
-  X_b <- X[boot_idx, , drop = FALSE]
+  X_low_b <- X_low_dim[boot_idx, , drop = FALSE]
+  X_tfidf_b <- X_tfidf[boot_idx, , drop = FALSE]
   y_b <- Surv(df$time_days[boot_idx], df$event[boot_idx])
   w_b <- df$weight[boot_idx]
 
-  fit_b <- tryCatch(
-    glmnet(
-      X_b, y_b,
-      family = "cox",
-      alpha = alpha,
-      penalty.factor = penalty_factor,
-      weights = w_b,
-      lambda = lambda_chosen,
-      cox.ties = "efron"
-    ),
-    error = function(e) NULL
+  # A single-lambda glmnet fit from a cold start often fails to converge at a
+  # small lambda and then silently returns an EMPTY model, which would count
+  # as "selected nothing". Fit a warm-started path ending at lambda_chosen
+  # instead, and treat any convergence warning as a failed replicate.
+  converged <- TRUE
+  fit_b <- withCallingHandlers(
+    tryCatch({
+      offset_b <- as.numeric(X_low_b %*% fit_stage1(X_low_b, y_b, w_b))
+      glmnet(
+        X_tfidf_b, y_b,
+        family = "cox",
+        alpha = alpha,
+        weights = w_b,
+        offset = offset_b,
+        lambda = lambda_path,
+        cox.ties = "efron"
+      )
+    }, error = function(e) NULL),
+    warning = function(w) { converged <<- FALSE; invokeRestart("muffleWarning") }
   )
+  if (!converged || (!is.null(fit_b) && length(fit_b$lambda) < length(lambda_path))) fit_b <- NULL
   if (is.null(fit_b)) {
     n_failed <- n_failed + 1
     next
   }
 
-  coefs_b <- as.matrix(coef(fit_b))
+  coefs_b <- as.matrix(coef(fit_b, s = lambda_chosen))
   nonzero_tfidf <- rownames(coefs_b)[coefs_b[, 1] != 0 & rownames(coefs_b) %in% tfidf_cols]
   selection_counts[nonzero_tfidf] <- selection_counts[nonzero_tfidf] + 1
 }
 if (n_failed > 0) {
-  cat(sprintf("  %d of %d bootstrap replicates failed to fit and were skipped\n", n_failed, n_bootstrap))
+  cat(sprintf("  %d of %d bootstrap replicates failed to converge and were skipped (not counted as 'selected nothing')\n", n_failed, n_bootstrap))
 }
 
 stability_table <- data.frame(
