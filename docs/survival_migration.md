@@ -929,3 +929,14 @@ test: `ministers` was selected in all 12 but positive in only 25% (mean
 - Nested cross-validation for the stage-1 offset, if the lexical result starts
   to matter.
 - Re-run `053` and `090` in the real `processed_data/` (about 15-20 minutes).
+
+## Fix: 090 treats model 3 (052) as optional (branch: fix/090-optional-052)
+
+`090` stopped with "Missing model output(s): ...052..." whenever `052` had not
+been run. `052` needs the placeholder `044` file, which is set aside (and
+`053` already ignores it), so in a normal run `052` has no outputs. `090` now
+skips `052` with a printed note if its summary/HR/PH files are absent, and
+still fails clearly if `050`, `051` or `053` outputs are missing. If `052`
+outputs do exist they are included as before (placeholder terms stay
+flagged). Verified in a scratch directory with only `050`, `051` and `053`
+outputs present.

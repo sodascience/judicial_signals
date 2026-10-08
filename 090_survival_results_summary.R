@@ -9,8 +9,10 @@
 # not predictive accuracy metrics.
 #
 # Reads only the CSVs each model script (050/051/052/053) already saves -
-# does not refit any model. If a model's outputs are missing, run that
-# model's script first.
+# does not refit any model. If a required model's outputs are missing, run
+# that model's script first. Model 3 (052) is OPTIONAL: it is the placeholder
+# theory model (044 is set aside), so if its outputs are absent it is skipped
+# with a note instead of stopping the summary.
 #
 # *** Any theory_* row (flagged in the 'placeholder' column below) is
 # fit on placeholder data (044) and is not interpretable - see 052/053's
@@ -60,7 +62,14 @@ comparison_output_csv <- paste0("processed_data/090_model_comparison_", seed, ".
 hr_output_csv <- paste0("processed_data/090_hazard_ratios_combined_", seed, ".csv")
 phtest_output_csv <- paste0("processed_data/090_ph_diagnostics_combined_", seed, ".csv")
 
+optional_models <- "052_context_style_theory"
+
 read_tagged <- function(paths) {
+  skipped <- names(paths)[!file.exists(paths) & names(paths) %in% optional_models]
+  if (length(skipped) > 0) {
+    cat(sprintf("NOTE: skipping optional model(s) with no saved outputs: %s\n", paste(skipped, collapse = ", ")))
+    paths <- paths[!names(paths) %in% skipped]
+  }
   missing <- paths[!file.exists(paths)]
   if (length(missing) > 0) {
     stop(paste0(

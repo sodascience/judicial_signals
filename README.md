@@ -272,7 +272,7 @@ This model currently ignores the `theory_*` placeholder data (`use_theory <- FAL
 
 | Script | Purpose |
 |--------|----------|
-| `090_survival_results_summary.R` | Compiles HR/CI (models 1-3), concordance (all 4), PH diagnostics, and model 4's penalized coefficients + lexical stability into `processed_data/090_*.csv` |
+| `090_survival_results_summary.R` | Compiles HR/CI (models 1-3), concordance (all 4), PH diagnostics, and model 4's penalized coefficients + lexical stability into `processed_data/090_*.csv`. Model 3 (`052`, placeholder theory) is optional: skipped with a note if its outputs are absent |
 
 ## Contact
 
