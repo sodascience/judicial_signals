@@ -1,13 +1,15 @@
 # Model 4 of the cumulative structure: exploratory penalized lexical/TF-IDF.
 #
-# Elastic-net Cox (glmnet family="cox") on context + style + theory (all 3
-# from models 1-3) plus TF-IDF, with penalty.factor = 0 for the
-# context/style/theory block (never shrunk) and 1 for tfidf_* (standard
+# Elastic-net Cox (glmnet family="cox") on context + style (+ theory, see
+# use_theory below) plus TF-IDF, with penalty.factor = 0 for the
+# context/style(/theory) block (never shrunk) and 1 for tfidf_* (standard
 # elastic-net shrinkage) - per the brief: penalize only the lexical block,
 # leave the rest free.
 #
-# *** theory_* terms are still PLACEHOLDER DATA (see 052's header) - not
-# interpretable here either, for the same reason. ***
+# *** use_theory is FALSE: the theory_* columns (044) are PLACEHOLDER DATA
+# (random flags, see 052's header), so this model ignores 044 entirely - it
+# is neither read nor required. Set use_theory <- TRUE only once 044 is
+# replaced by validated annotations. ***
 #
 # Design choices, each made deliberately rather than left at a default:
 #
@@ -54,7 +56,7 @@
 # Input:
 #   processed_data/042_survival_cohort_42.csv
 #   processed_data/043_stylistic_features_survival_42.csv
-#   processed_data/044_theory_constructs_placeholder_42.csv
+#   processed_data/044_theory_constructs_placeholder_42.csv   (only if use_theory <- TRUE)
 #   processed_data/046_tfidf_vectorize_survival_42.csv
 #
 # Output:
@@ -69,6 +71,8 @@ seed <- 42
 model_name <- "053_elastic_net"
 set.seed(seed)
 
+use_theory <- FALSE  # keep FALSE while 044 is placeholder data
+
 alpha <- 0.5
 n_bootstrap <- 100  # adjustable; each replicate is one fixed-lambda glmnet fit, not a full CV re-tune
 
@@ -80,23 +84,23 @@ hr_output_csv <- paste0("processed_data/053_elastic_net_cox_hr_", seed, ".csv")
 stability_output_csv <- paste0("processed_data/053_elastic_net_cox_stability_", seed, ".csv")
 summary_output_csv <- paste0("processed_data/053_elastic_net_cox_summary_", seed, ".csv")
 
-for (path in c(cohort_csv, style_csv, theory_csv, tfidf_csv)) {
+required <- c(cohort_csv, style_csv, tfidf_csv, if (use_theory) theory_csv)
+for (path in required) {
   if (!file.exists(path)) {
-    stop(paste0(path, " not found. Run 042/043/044/046 first."))
+    stop(paste0(path, " not found. Run 042/043/046", if (use_theory) "/044", " first."))
   }
 }
 
 cohort <- read.csv(cohort_csv)
 style <- read.csv(style_csv)
-theory <- read.csv(theory_csv)
 tfidf <- read.csv(tfidf_csv)
 
 df <- merge(cohort, style, by = "ecli")
-df <- merge(df, theory, by = "ecli")
+if (use_theory) df <- merge(df, read.csv(theory_csv), by = "ecli")
 df <- merge(df, tfidf, by = "ecli")
 if (nrow(df) != nrow(cohort)) {
   stop(sprintf(
-    "Join dropped rows: %d cohort rows, %d after merging style+theory+tfidf features. Every cohort ECLI should have exactly one row from each of 043, 044, and 046.",
+    "Join dropped rows: %d cohort rows, %d after merging the feature files. Every cohort ECLI should have exactly one row from each of 043, 046 (and 044 if use_theory).",
     nrow(cohort), nrow(df)
   ))
 }
@@ -125,16 +129,15 @@ if (n_nonpositive > 0) {
 
 df <- prepare_context_factors(df)
 
-theory_cols <- grep("^theory_", names(df), value = TRUE)
+theory_cols <- if (use_theory) grep("^theory_", names(df), value = TRUE) else character(0)
 tfidf_cols <- grep("^tfidf_", names(df), value = TRUE)
 cat(sprintf(
-  "%d theory columns (PLACEHOLDER, see script header), %d tfidf columns\n",
-  length(theory_cols), length(tfidf_cols)
+  "%d theory columns (use_theory = %s; PLACEHOLDER if on, see script header), %d tfidf columns\n",
+  length(theory_cols), use_theory, length(tfidf_cols)
 ))
 
 low_dim_formula <- as.formula(paste(
-  "~ court_type + subject + length + avg_word_length +",
-  paste(theory_cols, collapse = " + ")
+  "~", paste(c("court_type", "subject", "length", "avg_word_length", theory_cols), collapse = " + ")
 ))
 X_low_dim <- model.matrix(low_dim_formula, data = df)[, -1, drop = FALSE]
 X_tfidf <- as.matrix(df[, tfidf_cols])
