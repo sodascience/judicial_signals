@@ -773,7 +773,8 @@ report, not suppress.
 
 ### Open items
 
-- Model 4 (`053`): unpenalized context coefficients look implausible next to
+- Model 4 (`053`; run only on a scratch-regenerated placeholder `044`, see
+  the later correction): unpenalized context coefficients look implausible next to
   the `coxph` fits (e.g. `court_typeGerechtshof` -19 vs about +0.5 in models
   1-3) and 0 of 1000 tfidf terms are nonzero at lambda.1se. Not diagnosed
   here; needs a separate look (weights scale, convergence, lambda choice).
@@ -835,8 +836,14 @@ any level still has 0 events or no censored rows. On the current cohort, in
 
 ### Open items
 
-- Model 4 (`053`) is still unexplained: unpenalized context coefficients
-  look implausible and concordance moved from 0.743 to 0.687 between two
-  runs on slightly different data, which is itself a sign it is unstable.
+- Model 4 (`053`) is unverified. There is no real `044` file (placeholder
+  theory constructs are set aside), so every `053` run in the entries above
+  used a `044` regenerated in a scratch directory: random flags that differ
+  with the cohort, so the concordance change from 0.743 to 0.687 between two
+  runs is not evidence of instability. The one observation that probably
+  does not depend on the noise columns: `053`'s unpenalized context
+  coefficients disagree with `coxph` on the same covariates (e.g.
+  `court_typeGerechtshof` about -19 vs about +0.5). Not diagnosed; revisit
+  once the real theory constructs exist.
 - About 10 old cited judgements (pre-2013, 9 of them HR/RvS/Gerechtshof/CBB)
   have no `subject` in their XML; they currently pool into `Other`/reference.
