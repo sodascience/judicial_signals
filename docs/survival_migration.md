@@ -812,3 +812,31 @@ null for these rows.
 
 - Any bare-ECLI (undated) manual entries added in future are still excluded
   from the models - unchanged behaviour.
+
+## Fix: separation guard for levels with no censored rows (branch: fix/cox-separation-guard)
+
+After the dated manual ECLIs went in (309 events), `050` showed
+`court_typeOther` = 9.9 (HR about 19,900). The pooled group was one ECHR
+judgement (`ECLI:NL:XX:2012:BX1155`): 1 row, 1 event, no censored rows, which
+has an unbounded coefficient. `prepare_context_factors()` only checked that
+a pooled group had more than 0 events, which was the wrong condition: a level
+also needs censored rows. The same data showed `subjectUnknown` (10 old
+cited judgements with no `subject` metadata, all events, no controls):
+missing metadata there just means "is a case", so a level for it encodes the
+outcome.
+
+The helper now treats a level as rare if it has < 10 events **or** no
+censored rows, pools rare levels into `Other` only if the pooled group has
+both events and censored rows (else into the reference level), and stops if
+any level still has 0 events or no censored rows. On the current cohort, in
+`050`: the ECHR row folds into `Rechtbank` (1 row, logged) and
+`Unknown`/`Internationaal publiekrecht` pool into `Other`. Concordance 0.82,
+`cox.zph` works.
+
+### Open items
+
+- Model 4 (`053`) is still unexplained: unpenalized context coefficients
+  look implausible and concordance moved from 0.743 to 0.687 between two
+  runs on slightly different data, which is itself a sign it is unstable.
+- About 10 old cited judgements (pre-2013, 9 of them HR/RvS/Gerechtshof/CBB)
+  have no `subject` in their XML; they currently pool into `Other`/reference.
