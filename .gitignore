@@ -221,3 +221,6 @@ __marimo__/
 !/sample_data/*.txt
 
 test.py
+
+# Hand-curated inputs (not generated, so tracked).
+!/manual_data/*.txt
