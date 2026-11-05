@@ -5,6 +5,12 @@ pipeline to an explanatory Cox proportional-hazards design (time from
 judgement to first legislative citation, right-censored). Records the *why*
 behind each phase and open decisions; see each PR's diff for the *what*.
 
+> **Current status:** The entries below are historical, not instructions for
+> the current pipeline. The former placeholder theory scripts and synthetic
+> fixtures, and the legacy 040 dataset generator, have since been deleted.
+> `053` uses context, style and TF-IDF; `090` summarizes `050`, `051` and `053`.
+> See the README for current inputs and remaining legacy dependencies.
+
 ## Phase 0 - Cohort consistency fix (merged: fix/cohort-consistency)
 
 Fixed a silent sample mismatch: `050`/`073` ran on 618 rows, `061`/`080` on

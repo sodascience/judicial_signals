@@ -20,7 +20,7 @@ DEFAULT_SEED = 42
 
 
 def judgements_dir_path(seed: int) -> Path:
-    return Path("raw_data", "03_judgement", f"sample_random_{seed}")
+    return Path("raw_data", "03_judgement", f"032_sample_random_{seed}")
 
 
 def input_csv_path(seed: int) -> Path:

@@ -93,7 +93,6 @@ hr_table <- data.frame(
   p_value = s$coefficients[, "Pr(>|z|)"],
   row.names = NULL
 )
-hr_table$placeholder <- FALSE  # no theory_* terms in this model; column kept for schema consistency across 050/051/052 (see 090)
 write.csv(hr_table, hr_output_csv, row.names = FALSE)
 cat(sprintf("\nSaved hazard ratio table to %s\n", hr_output_csv))
 

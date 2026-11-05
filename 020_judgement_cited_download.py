@@ -21,7 +21,6 @@ from pathlib import Path
 import requests, xml.etree.ElementTree as ET
 import polars as pl
 from src.courts import COURTS
-from src.manual_eclis import parse_manual_ecli_list
 
 OUTPUT_DIR = Path("raw_data", "02_judgement")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -35,6 +34,36 @@ MANUAL_ECLI_LIST = Path("manual_data", "020_judgement_manual_eclis.txt")
 CITED_ECLI_CSV = Path("processed_data", "020_judgement_cited_eclis.csv")
 API_BASE = "https://data.rechtspraak.nl/uitspraken"
 MAX_DOWNLOADS = 1000
+
+# Parse the manually curated ECLI-to-publication list.
+PUBLICATION_ID = re.compile(r"^stb-\d{4}-\d+$")
+SEPARATOR = re.compile(r"\s+:\s+")
+
+
+def parse_manual_ecli_list(text: str) -> dict[str, set[str]]:
+    """Parse `<ECLI> : <pub id> [& <pub id> ...]` into {ecli: {source, ...}}.
+
+    Bare ECLIs get the undated source 'manual'. Blank lines and comments are
+    skipped; malformed lines raise ValueError instead of losing citations.
+    """
+    result: dict[str, set[str]] = {}
+    for number, raw in enumerate(text.splitlines(), start=1):
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = SEPARATOR.split(line)
+        ecli = parts[0].strip()
+        if not ecli.startswith("ECLI:") or len(parts) > 2:
+            raise ValueError(f"manual ECLI list line {number}: cannot parse {raw!r}")
+        if len(parts) == 1:
+            sources = {"manual"}
+        else:
+            sources = {p.strip() for p in parts[1].split("&")}
+            bad = [p for p in sources if not PUBLICATION_ID.match(p)]
+            if bad:
+                raise ValueError(f"manual ECLI list line {number}: bad publication id {bad} in {raw!r}")
+        result.setdefault(ecli, set()).update(sources)
+    return result
 
 # Step 1: define downloading ecli function 
 

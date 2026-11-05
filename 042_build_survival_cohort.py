@@ -15,11 +15,11 @@ one table, tagged `is_case`, and computes:
                  (whether or not they'd have landed in the subcohort by
                  chance is moot here: 031 excludes them from the sampling
                  frame entirely), 1 / sampling_fraction for subcohort rows
-    - has_usable_text: whether `uitspraak` has extractable text (see
-                 src/text_eligibility.py). This is a COLUMN, not a filter -
+    - has_usable_text: whether `uitspraak` has extractable text. This is a
+                 COLUMN, not a filter -
                  unlike the old classification pipeline's 040, this table
                  keeps every cohort member. The context-only model doesn't
-                 need text at all; only the style/theory/lexical models
+                 need text at all; only the style/lexical models
                  (added on top in later phases) should filter on this flag
                  when they run, not lose those rows from the whole cohort.
     - court_type: coarse court tier (e.g. "Rechtbank", "Gerechtshof",
@@ -55,12 +55,13 @@ Output:
     processed_data/042_survival_cohort_<seed>.csv
 """
 
+import re
 from pathlib import Path
+from typing import Optional
 import polars as pl
 
 from src.cohort_config import STUDY_END_DATE
 from src.courts import court_type
-from src.text_eligibility import has_usable_text
 
 DEFAULT_SEED = 42
 
@@ -69,6 +70,15 @@ CITATION_DATES_CSV = Path("processed_data", "025_judgement_citation_dates.csv")
 SUBCOHORT_FULLTEXT_CSV = Path("processed_data", f"034_judgement_not_cited_fulltext_{DEFAULT_SEED}.csv")
 POPULATION_ECLI_TXT = Path("processed_data", "030_judgement_not_cited_all_eclis.txt")
 OUTPUT_CSV = Path("processed_data", f"042_survival_cohort_{DEFAULT_SEED}.csv")
+
+WORD_PATTERN = re.compile(r"[^\W_]+(?:[-'][^\W_]+)*", flags=re.UNICODE)
+
+
+def has_usable_text(text: Optional[str]) -> bool:
+    """True if `text` contains at least one extractable word."""
+    if not text:
+        return False
+    return bool(WORD_PATTERN.search(text))
 
 
 def build_survival_cohort(
@@ -172,7 +182,7 @@ def main():
     print(f"✓ Built survival cohort: {cohort.height} rows ({n_cases} cases, {n_subcohort} subcohort)")
     print(f"  Sampling frame (post-031 population): {population_size}")
     print(f"  Unresolved event/time (manual-sourced, undated cases - excluded until resolved): {n_unresolved}")
-    print(f"  No extractable text (context model only, not style/theory/lexical): {n_no_text}")
+    print(f"  No extractable text (context model only, not style/lexical): {n_no_text}")
     if n_negative:
         bad = cohort.filter(pl.col("time_days") < 0).select(["ecli", "decision_date", "first_citation_date"])
         print(f"  WARNING: {n_negative} row(s) with negative time_days (citation predates issuance - data problem):")

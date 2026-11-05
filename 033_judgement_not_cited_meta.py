@@ -7,7 +7,7 @@ Similar to 021_judgement_cited_meta.py but for judgements from 032_judgement_not
 
 Input:
     processed_data/032_judgement_not_cited_sample_random_<seed>.txt → sampled ECLIs from 032
-    raw_data/03_judgement/sample_random_<seed>/*.xml                → downloaded XMLs
+    raw_data/03_judgement/032_sample_random_<seed>/*.xml            → downloaded XMLs
 
 Output:
     processed_data/033_judgement_not_cited_meta_<seed>.csv
@@ -65,7 +65,7 @@ def main():
     eclis = [e for e in sample_list.read_text().splitlines() if e]
     print(f"Sample: {len(eclis)} ECLIs from {sample_list}")
 
-    judgements_dir = JUDGEMENTS_BASE / f"sample_random_{seed}"
+    judgements_dir = JUDGEMENTS_BASE / f"032_sample_random_{seed}"
 
     if not judgements_dir.exists():
         print(f"ERROR: {judgements_dir} not found.")

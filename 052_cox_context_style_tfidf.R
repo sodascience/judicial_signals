@@ -1,10 +1,10 @@
-# Model 4 of the cumulative structure: exploratory penalized lexical/TF-IDF.
+# Exploratory penalized lexical/TF-IDF Cox model.
 #
-# Elastic-net Cox on context + style (+ theory, see use_theory below) plus
+# Elastic-net Cox on context + style plus
 # TF-IDF, penalizing ONLY the lexical block - per the brief: penalize the
 # lexical block, leave the rest free. Done in two stages:
-#   1. coxph (weighted, Efron ties - same as 051/052) on the context/style
-#      (/theory) block -> each row's linear predictor.
+#   1. coxph (weighted, Efron ties - same as 051) on the context/style
+#      block -> each row's linear predictor.
 #   2. glmnet (family="cox", elastic net) on the tfidf_* columns ONLY, with
 #      that linear predictor as a fixed `offset`.
 # Why not one glmnet fit with penalty.factor = 0 on the context block:
@@ -19,11 +19,6 @@
 # model), and the offset comes from a full-data fit, which slightly flatters
 # cross-validation. See docs/survival_migration.md.
 #
-# *** use_theory is FALSE: the theory_* columns (044) are PLACEHOLDER DATA
-# (random flags, see 052's header), so this model ignores 044 entirely - it
-# is neither read nor required. Set use_theory <- TRUE only once 044 is
-# replaced by validated annotations. ***
-#
 # Design choices, each made deliberately rather than left at a default:
 #
 # - alpha = 0.5 (elastic net, not pure LASSO/alpha=1 or pure ridge/alpha=0):
@@ -34,8 +29,8 @@
 #   preferring elastic net; alpha itself is a judgement call, not tuned
 #   here - revisit if warranted once run on real data.
 # - cox.ties = "efron": glmnet's current default is "breslow", but
-#   survival::coxph (models 1-3, 050/051/052) defaults to Efron. Pinned
-#   explicitly for methodological consistency across all four models,
+#   survival::coxph (050/051) defaults to Efron. Pinned
+#   explicitly for methodological consistency across the models,
 #   not just to silence glmnet's own deprecation warning about this
 #   changing in a future version.
 # - lambda.1se, not lambda.min, for the reported coefficients: this is an
@@ -45,7 +40,7 @@
 #   step uses stability_lambda (below, default "lambda.min") instead: at
 #   lambda.1se every selection frequency would be 0 and tell you nothing.
 # - court_type (coarse court tier), not the specific court (`creator`) -
-#   see 050's header for why. Same choice as models 1-3, for consistency.
+#   see 050's header for why. Same choice as 050 and 051, for consistency.
 # - Coefficients/HRs at lambda.1se are reported directly - NOT selected
 #   via LASSO and then refit with ordinary regression to get p-values on
 #   the same data (that pattern, 072/073, is exactly what the brief says
@@ -73,11 +68,10 @@
 # Input:
 #   processed_data/042_survival_cohort_42.csv
 #   processed_data/043_stylistic_features_survival_42.csv
-#   processed_data/044_theory_constructs_placeholder_42.csv   (only if use_theory <- TRUE)
 #   processed_data/046_tfidf_vectorize_survival_42.csv
 #
 # Output:
-#   processed_data/053_elastic_net_cox_hr_42.csv          (coefficients/HR at lambda.1se; 'penalized' and 'placeholder' flag columns)
+#   processed_data/053_elastic_net_cox_hr_42.csv          (coefficients/HR at lambda.1se; 'penalized' flag column)
 #   processed_data/053_elastic_net_cox_stability_42.csv    (tfidf_ selection frequency across bootstrap replicates)
 
 library(survival)
@@ -88,7 +82,6 @@ seed <- 42
 model_name <- "053_elastic_net"
 set.seed(seed)
 
-use_theory <- FALSE  # keep FALSE while 044 is placeholder data
 stability_lambda <- "lambda.min"  # "lambda.min" or "lambda.1se" - lambda used by the bootstrap stability step
 
 alpha <- 0.5
@@ -96,16 +89,15 @@ n_bootstrap <- 100  # adjustable; each replicate is one fixed-lambda glmnet fit,
 
 cohort_csv <- paste0("processed_data/042_survival_cohort_", seed, ".csv")
 style_csv <- paste0("processed_data/043_stylistic_features_survival_", seed, ".csv")
-theory_csv <- paste0("processed_data/044_theory_constructs_placeholder_", seed, ".csv")
 tfidf_csv <- paste0("processed_data/046_tfidf_vectorize_survival_", seed, ".csv")
 hr_output_csv <- paste0("processed_data/053_elastic_net_cox_hr_", seed, ".csv")
 stability_output_csv <- paste0("processed_data/053_elastic_net_cox_stability_", seed, ".csv")
 summary_output_csv <- paste0("processed_data/053_elastic_net_cox_summary_", seed, ".csv")
 
-required <- c(cohort_csv, style_csv, tfidf_csv, if (use_theory) theory_csv)
+required <- c(cohort_csv, style_csv, tfidf_csv)
 for (path in required) {
   if (!file.exists(path)) {
-    stop(paste0(path, " not found. Run 042/043/046", if (use_theory) "/044", " first."))
+    stop(paste0(path, " not found. Run 042/043/046 first."))
   }
 }
 
@@ -114,11 +106,10 @@ style <- read.csv(style_csv)
 tfidf <- read.csv(tfidf_csv)
 
 df <- merge(cohort, style, by = "ecli")
-if (use_theory) df <- merge(df, read.csv(theory_csv), by = "ecli")
 df <- merge(df, tfidf, by = "ecli")
 if (nrow(df) != nrow(cohort)) {
   stop(sprintf(
-    "Join dropped rows: %d cohort rows, %d after merging the feature files. Every cohort ECLI should have exactly one row from each of 043, 046 (and 044 if use_theory).",
+    "Join dropped rows: %d cohort rows, %d after merging the feature files. Every cohort ECLI should have exactly one row from each of 043 and 046.",
     nrow(cohort), nrow(df)
   ))
 }
@@ -147,15 +138,11 @@ if (n_nonpositive > 0) {
 
 df <- prepare_context_factors(df)
 
-theory_cols <- if (use_theory) grep("^theory_", names(df), value = TRUE) else character(0)
 tfidf_cols <- grep("^tfidf_", names(df), value = TRUE)
-cat(sprintf(
-  "%d theory columns (use_theory = %s; PLACEHOLDER if on, see script header), %d tfidf columns\n",
-  length(theory_cols), use_theory, length(tfidf_cols)
-))
+cat(sprintf("%d tfidf columns\n", length(tfidf_cols)))
 
 low_dim_formula <- as.formula(paste(
-  "~", paste(c("court_type", "subject", "length", "avg_word_length", theory_cols), collapse = " + ")
+  "~", paste(c("court_type", "subject", "length", "avg_word_length"), collapse = " + ")
 ))
 X_low_dim <- model.matrix(low_dim_formula, data = df)[, -1, drop = FALSE]
 X_tfidf <- as.matrix(df[, tfidf_cols])
@@ -173,9 +160,11 @@ fit_stage1 <- function(X, y, w) {
   b
 }
 
-cat("\nStage 1: coxph on the unpenalized block (context + style", if (use_theory) "+ theory", ")\n", sep = "")
+cat("\nStage 1: coxph on the unpenalized block (context + style)\n")
 b_stage1 <- fit_stage1(X_low_dim, y, w)
 offset_full <- as.numeric(X_low_dim %*% b_stage1)
+
+# Stage 2:
 
 cat("Stage 2: cv.glmnet (elastic net on tfidf_ only, stage-1 linear predictor as offset)...\n")
 cvfit <- cv.glmnet(
@@ -203,7 +192,6 @@ hr_table <- data.frame(
 )
 hr_table$hazard_ratio <- exp(hr_table$coef)
 hr_table$penalized <- hr_table$term %in% tfidf_cols
-hr_table$placeholder <- hr_table$term %in% theory_cols
 write.csv(hr_table, hr_output_csv, row.names = FALSE)
 cat(sprintf("Saved coefficient/HR table to %s\n", hr_output_csv))
 
