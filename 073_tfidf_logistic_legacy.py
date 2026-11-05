@@ -1,6 +1,6 @@
 """
 *** LEGACY SCRIPT - superseded by the survival/Cox pipeline
-*** (053_elastic_net_cox.R). Part of the original balanced-classification
+*** (052_cox_context_style_tfidf.R). Part of the original balanced-classification
 *** design, kept for reference/comparison only - not part of the active
 *** pipeline. See docs/survival_migration.md for the full migration
 *** history.

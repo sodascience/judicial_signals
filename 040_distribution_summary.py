@@ -12,9 +12,9 @@ Input:
 - processed_data/033_judgement_not_cited_meta_<seed>.csv → sampled not-cited metadata
 
 Output:
-- processed_data/041_distribution_court_type_<seed>.csv
-- processed_data/041_distribution_year_<seed>.csv
-- processed_data/041_distribution_subfield_<seed>.csv
+- processed_data/040_distribution_court_type_<seed>.csv
+- processed_data/040_distribution_year_<seed>.csv
+- processed_data/040_distribution_subfield_<seed>.csv
 """
 
 from pathlib import Path
@@ -32,7 +32,7 @@ def sample_csv_path(seed: int) -> Path:
 
 
 def output_csv_path(variable: str, seed: int) -> Path:
-    return Path("processed_data", f"041_distribution_{variable}_{seed}.csv")
+    return Path("processed_data", f"040_distribution_{variable}_{seed}.csv")
 
 
 def add_distribution_columns(df: pl.DataFrame) -> pl.DataFrame:

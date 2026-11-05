@@ -1,6 +1,6 @@
 """
-*** LEGACY SCRIPT - superseded by the survival/Cox pipeline (042 onward,
-*** style features now via 043_stylistic_extract_survival.py). Part of the
+*** LEGACY SCRIPT - superseded by the survival/Cox pipeline (041 onward,
+*** style features now via 042_stylistic_extract_survival.py). Part of the
 *** original balanced-classification design, kept for reference/comparison
 *** only - not part of the active pipeline.
 *** See docs/survival_migration.md for the full migration history.

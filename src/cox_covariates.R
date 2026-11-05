@@ -1,4 +1,4 @@
-# Shared court_type / subject preparation for the Cox models (050-053).
+# Shared court_type / subject preparation for the Cox models (050-052).
 #
 # R's factor() defaults to the alphabetically first level as the reference,
 # which on this cohort is a 1-row court type (Europees Hof...), and several

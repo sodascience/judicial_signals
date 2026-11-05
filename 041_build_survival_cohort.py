@@ -1,7 +1,7 @@
 """
 Build the case-cohort survival analysis table.
 
-Unions the cited judgements (022 + 025) and the random subcohort (034) into
+Unions the cited judgements (022 + 023) and the random subcohort (034) into
 one table, tagged `is_case`, and computes:
     - event:     1 if cited with a known citation date, 0 if not cited,
                  null if cited but the date is unknown (see note below)
@@ -24,7 +24,7 @@ one table, tagged `is_case`, and computes:
                  when they run, not lose those rows from the whole cohort.
     - court_type: coarse court tier (e.g. "Rechtbank", "Gerechtshof",
                  "TypeHR") via src/courts.py's court_type("name") lookup,
-                 same mapping 041_distribution_summary.py already applies
+                 same mapping 040_distribution_summary.py already applies
                  to `creator`. Computed once here rather than duplicated
                  per model script (Python and R both consume this table).
                  `creator` (the specific court) is kept alongside it, not
@@ -32,10 +32,10 @@ one table, tagged `is_case`, and computes:
                  `creator` value not present in src/courts.py's COURTS
                  dict passes through unchanged, not "UNKNOWN" - only a
                  genuinely null `creator` becomes "UNKNOWN" (same
-                 known behavior as 041's identical mapping).
+                 known behavior as 040's identical mapping).
 
 Known gap (see docs/survival_migration.md - not resolved here): manual-
-sourced cited ECLIs have no citation date (025's first_citation_date is
+sourced cited ECLIs have no citation date (023's first_citation_date is
 null for them even though is_case is True). Their event/time_days are left
 null rather than guessed - they're excluded from any model until someone
 resolves that gap, but they stay in this table so they're not silently
@@ -47,12 +47,12 @@ sign of a data problem (e.g. a mismatched ECLI), not a modeling choice.
 
 Input:
     processed_data/022_judgement_cited_fulltext.csv
-    processed_data/025_judgement_citation_dates.csv
+    processed_data/023_judgement_citation_dates.csv
     processed_data/034_judgement_not_cited_fulltext_<seed>.csv
     processed_data/030_judgement_not_cited_all_eclis.txt   (post-031 cleaning; sampling frame size)
 
 Output:
-    processed_data/042_survival_cohort_<seed>.csv
+    processed_data/041_survival_cohort_<seed>.csv
 """
 
 import re
@@ -66,10 +66,10 @@ from src.courts import court_type
 DEFAULT_SEED = 42
 
 CITED_FULLTEXT_CSV = Path("processed_data", "022_judgement_cited_fulltext.csv")
-CITATION_DATES_CSV = Path("processed_data", "025_judgement_citation_dates.csv")
+CITATION_DATES_CSV = Path("processed_data", "023_judgement_citation_dates.csv")
 SUBCOHORT_FULLTEXT_CSV = Path("processed_data", f"034_judgement_not_cited_fulltext_{DEFAULT_SEED}.csv")
 POPULATION_ECLI_TXT = Path("processed_data", "030_judgement_not_cited_all_eclis.txt")
-OUTPUT_CSV = Path("processed_data", f"042_survival_cohort_{DEFAULT_SEED}.csv")
+OUTPUT_CSV = Path("processed_data", f"041_survival_cohort_{DEFAULT_SEED}.csv")
 
 WORD_PATTERN = re.compile(r"[^\W_]+(?:[-'][^\W_]+)*", flags=re.UNICODE)
 

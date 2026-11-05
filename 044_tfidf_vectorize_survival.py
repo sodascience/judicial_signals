@@ -11,10 +11,10 @@ proportionally far stricter here. Worth revisiting once real data volumes
 are known; not changed speculatively.
 
 Input:
-    processed_data/045_tfidf_preprocessed_survival_<seed>.csv
+    processed_data/043_tfidf_preprocessed_survival_<seed>.csv
 
 Output:
-    processed_data/046_tfidf_vectorize_survival_<seed>.csv
+    processed_data/044_tfidf_vectorize_survival_<seed>.csv
         (ecli, tfidf_<word>...)
 """
 
@@ -24,13 +24,13 @@ import polars as pl
 from sklearn.feature_extraction.text import TfidfVectorizer
 
 DEFAULT_SEED = 42
-INPUT_CSV = Path("processed_data", f"045_tfidf_preprocessed_survival_{DEFAULT_SEED}.csv")
-OUTPUT_CSV = Path("processed_data", f"046_tfidf_vectorize_survival_{DEFAULT_SEED}.csv")
+INPUT_CSV = Path("processed_data", f"043_tfidf_preprocessed_survival_{DEFAULT_SEED}.csv")
+OUTPUT_CSV = Path("processed_data", f"044_tfidf_vectorize_survival_{DEFAULT_SEED}.csv")
 
 
 def main():
     if not INPUT_CSV.exists():
-        print(f"ERROR: {INPUT_CSV} not found. Run 045_tfidf_preprocess_survival.py first.")
+        print(f"ERROR: {INPUT_CSV} not found. Run 043_tfidf_preprocess_survival.py first.")
         return
 
     df = pl.read_csv(INPUT_CSV)

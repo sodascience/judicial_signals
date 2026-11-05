@@ -16,7 +16,7 @@ Input:
     processed_data/010_legislation_dates.csv        (publication_id, issued_date)
 
 Output:
-    processed_data/025_judgement_citation_dates.csv
+    processed_data/023_judgement_citation_dates.csv
         (ecli, first_citation_date, n_dated_sources, n_total_sources)
 """
 
@@ -25,7 +25,7 @@ import polars as pl
 
 ECLI_SOURCES_CSV = Path("processed_data", "020_judgement_cited_eclis.csv")
 PUBLICATION_DATES_CSV = Path("processed_data", "010_legislation_dates.csv")
-OUTPUT_CSV = Path("processed_data", "025_judgement_citation_dates.csv")
+OUTPUT_CSV = Path("processed_data", "023_judgement_citation_dates.csv")
 
 
 def compute_first_citation_dates(ecli_df: pl.DataFrame, dates_df: pl.DataFrame) -> pl.DataFrame:

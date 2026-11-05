@@ -8,7 +8,10 @@ behind each phase and open decisions; see each PR's diff for the *what*.
 > **Current status:** The entries below are historical, not instructions for
 > the current pipeline. The former placeholder theory scripts and synthetic
 > fixtures, and the legacy 040 dataset generator, have since been deleted.
-> `053` uses context, style and TF-IDF; `090` summarizes `050`, `051` and `053`.
+> `052_cox_context_style_tfidf.R` uses context, style and TF-IDF; `090`
+> summarizes the current `050`, `051` and `052` models. 
+> The cohort and feature scripts have since been renumbered to `040`–`044`;
+> older script and output numbers below refer to their historical names.
 > See the README for current inputs and remaining legacy dependencies.
 
 ## Phase 0 - Cohort consistency fix (merged: fix/cohort-consistency)

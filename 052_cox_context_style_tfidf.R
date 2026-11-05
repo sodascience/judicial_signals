@@ -66,20 +66,21 @@
 #   lexical block, not the single-fit coefficient's apparent size.
 #
 # Input:
-#   processed_data/042_survival_cohort_42.csv
-#   processed_data/043_stylistic_features_survival_42.csv
-#   processed_data/046_tfidf_vectorize_survival_42.csv
+#   processed_data/041_survival_cohort_42.csv
+#   processed_data/042_stylistic_features_survival_42.csv
+#   processed_data/044_tfidf_vectorize_survival_42.csv
 #
 # Output:
-#   processed_data/053_elastic_net_cox_hr_42.csv          (coefficients/HR at lambda.1se; 'penalized' flag column)
-#   processed_data/053_elastic_net_cox_stability_42.csv    (tfidf_ selection frequency across bootstrap replicates)
+#   processed_data/052_cox_context_style_tfidf_hr_42.csv         (coefficients/HR at lambda.1se)
+#   processed_data/052_cox_context_style_tfidf_stability_42.csv  (bootstrap selection frequency)
+#   processed_data/052_cox_context_style_tfidf_summary_42.csv    (model summary)
 
 library(survival)
 source("src/cox_covariates.R")
 library(glmnet)
 
 seed <- 42
-model_name <- "053_elastic_net"
+model_name <- "052_context_style_tfidf"
 set.seed(seed)
 
 stability_lambda <- "lambda.min"  # "lambda.min" or "lambda.1se" - lambda used by the bootstrap stability step
@@ -87,17 +88,17 @@ stability_lambda <- "lambda.min"  # "lambda.min" or "lambda.1se" - lambda used b
 alpha <- 0.5
 n_bootstrap <- 100  # adjustable; each replicate is one fixed-lambda glmnet fit, not a full CV re-tune
 
-cohort_csv <- paste0("processed_data/042_survival_cohort_", seed, ".csv")
-style_csv <- paste0("processed_data/043_stylistic_features_survival_", seed, ".csv")
-tfidf_csv <- paste0("processed_data/046_tfidf_vectorize_survival_", seed, ".csv")
-hr_output_csv <- paste0("processed_data/053_elastic_net_cox_hr_", seed, ".csv")
-stability_output_csv <- paste0("processed_data/053_elastic_net_cox_stability_", seed, ".csv")
-summary_output_csv <- paste0("processed_data/053_elastic_net_cox_summary_", seed, ".csv")
+cohort_csv <- paste0("processed_data/041_survival_cohort_", seed, ".csv")
+style_csv <- paste0("processed_data/042_stylistic_features_survival_", seed, ".csv")
+tfidf_csv <- paste0("processed_data/044_tfidf_vectorize_survival_", seed, ".csv")
+hr_output_csv <- paste0("processed_data/052_cox_context_style_tfidf_hr_", seed, ".csv")
+stability_output_csv <- paste0("processed_data/052_cox_context_style_tfidf_stability_", seed, ".csv")
+summary_output_csv <- paste0("processed_data/052_cox_context_style_tfidf_summary_", seed, ".csv")
 
 required <- c(cohort_csv, style_csv, tfidf_csv)
 for (path in required) {
   if (!file.exists(path)) {
-    stop(paste0(path, " not found. Run 042/043/046 first."))
+    stop(paste0(path, " not found. Run 041/042/044 first."))
   }
 }
 
@@ -109,7 +110,7 @@ df <- merge(cohort, style, by = "ecli")
 df <- merge(df, tfidf, by = "ecli")
 if (nrow(df) != nrow(cohort)) {
   stop(sprintf(
-    "Join dropped rows: %d cohort rows, %d after merging the feature files. Every cohort ECLI should have exactly one row from each of 043 and 046.",
+    "Join dropped rows: %d cohort rows, %d after merging the feature files. Every cohort ECLI should have exactly one row from each of 042 and 044.",
     nrow(cohort), nrow(df)
   ))
 }
