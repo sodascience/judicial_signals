@@ -1,15 +1,8 @@
 """
 Extract stylistic features for the survival cohort.
 
-Unlike 060 (legacy classification pipeline), this computes length and
-avg_word_length for EVERY row in the cohort, including those with no
-extractable text (has_usable_text == False in 041's output) - those simply
-get (0, 0.0), same as extract_stylistic_features already returns for empty
-text. Rows are not dropped here; 041 already carries has_usable_text as a
-column precisely so no downstream step has to silently shrink the cohort
-again (see docs/survival_migration.md, Phase 2 continued). Whether a
-style-dependent model should filter on has_usable_text is a modeling
-decision made when that model is fit (051), not here.
+Computes word count and average word length for each judgement.
+Judgements without extractable words are kept with values 0 and 0.0.
 
 Input:
     processed_data/041_survival_cohort_<seed>.csv
@@ -19,41 +12,46 @@ Output:
         (ecli, length, avg_word_length)
 """
 
+# step 0: set up libraries and directories
+
+import re
 from pathlib import Path
-
 import polars as pl
-
-from src.stylistic_features import extract_stylistic_features
 
 DEFAULT_SEED = 42
 
 INPUT_CSV = Path("processed_data", f"041_survival_cohort_{DEFAULT_SEED}.csv")
 OUTPUT_CSV = Path("processed_data", f"042_stylistic_features_survival_{DEFAULT_SEED}.csv")
+WORD_PATTERN = re.compile(r"[^\W_]+(?:[-'][^\W_]+)*", flags=re.UNICODE)
 
-
-def build_stylistic_features(cohort: pl.DataFrame) -> pl.DataFrame:
-    eclis = cohort["ecli"].to_list()
-    texts = cohort["uitspraak"].to_list()
-
-    rows = []
-    for ecli, text in zip(eclis, texts):
-        length, avg_word_length = extract_stylistic_features(text or "")
-        rows.append({"ecli": ecli, "length": length, "avg_word_length": avg_word_length})
-
-    return pl.DataFrame(
-        rows,
-        schema={"ecli": pl.String, "length": pl.Int64, "avg_word_length": pl.Float64},
-    )
-
+# step 1: main function 
 
 def main():
     if not INPUT_CSV.exists():
         print(f"ERROR: {INPUT_CSV} not found. Run 041_build_survival_cohort.py first.")
         return
 
+    # Step 1.1 Read the cohort
     cohort = pl.read_csv(INPUT_CSV)
-    features = build_stylistic_features(cohort)
 
+    # Step 1.2 extract stylistic features for each judgement
+    eclis = cohort["ecli"].to_list()
+    texts = cohort["uitspraak"].to_list()
+
+    rows = []
+    for ecli, text in zip(eclis, texts):
+        normalized_text = re.sub(r"\s+", " ", text or "").strip()
+        words = WORD_PATTERN.findall(normalized_text)
+        length = len(words)
+        avg_word_length = sum(len(word) for word in words) / length if length else 0.0
+        rows.append({"ecli": ecli, "length": length, "avg_word_length": avg_word_length})
+
+    features = pl.DataFrame(
+        rows,
+        schema={"ecli": pl.String, "length": pl.Int64, "avg_word_length": pl.Float64},
+    )
+
+    # step 1.3 : save the results
     OUTPUT_CSV.parent.mkdir(parents=True, exist_ok=True)
     features.write_csv(OUTPUT_CSV)
 
@@ -62,5 +60,6 @@ def main():
     print(f"Saved to {OUTPUT_CSV}")
 
 
+# step 2: run the script
 if __name__ == "__main__":
     main()
