@@ -5,10 +5,10 @@ Computes word count and average word length for each judgement.
 Judgements without extractable words are kept with values 0 and 0.0.
 
 Input:
-    processed_data/041_survival_cohort_<seed>.csv
+    processed_data/041_build_survival_cohort_<seed>.csv
 
 Output:
-    processed_data/042_stylistic_features_survival_<seed>.csv
+    processed_data/042_stylistic_extract_survival_<seed>.csv
         (ecli, length, avg_word_length)
 """
 
@@ -20,8 +20,8 @@ import polars as pl
 
 from src.pipeline_config import DEFAULT_SEED
 
-INPUT_CSV = Path("processed_data", f"041_survival_cohort_{DEFAULT_SEED}.csv")
-OUTPUT_CSV = Path("processed_data", f"042_stylistic_features_survival_{DEFAULT_SEED}.csv")
+INPUT_CSV = Path("processed_data", f"041_build_survival_cohort_{DEFAULT_SEED}.csv")
+OUTPUT_CSV = Path("processed_data", f"042_stylistic_extract_survival_{DEFAULT_SEED}.csv")
 WORD_PATTERN = re.compile(r"[^\W_]+(?:[-'][^\W_]+)*", flags=re.UNICODE)
 
 # step 1: main function 

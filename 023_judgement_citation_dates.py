@@ -2,7 +2,7 @@
 Compute each cited judgement's first citation date.
 
 For every ECLI in 020's output, looks up the issued_date of each citing
-publication (010_legislation_dates.csv) via the semicolon-separated
+publication (010_legislation_download.csv) via the semicolon-separated
 `sources` column, and takes the earliest as first_citation_date.
 
 ECLIs sourced only from the manual list (020_judgement_manual_eclis.txt,
@@ -12,8 +12,8 @@ unresolved gap - see "Open items" in docs/survival_migration.md. Rows
 affected by it are exactly those with n_dated_sources == 0.
 
 Input:
-    processed_data/020_judgement_cited_eclis.csv    (ecli, sources)
-    processed_data/010_legislation_dates.csv        (publication_id, issued_date)
+    processed_data/020_judgement_cited_download.csv  (ecli, sources)
+    processed_data/010_legislation_download.csv      (publication_id, issued_date)
 
 Output:
     processed_data/023_judgement_citation_dates.csv
@@ -23,8 +23,8 @@ Output:
 from pathlib import Path
 import polars as pl
 
-ECLI_SOURCES_CSV = Path("processed_data", "020_judgement_cited_eclis.csv")
-PUBLICATION_DATES_CSV = Path("processed_data", "010_legislation_dates.csv")
+ECLI_SOURCES_CSV = Path("processed_data", "020_judgement_cited_download.csv")
+PUBLICATION_DATES_CSV = Path("processed_data", "010_legislation_download.csv")
 OUTPUT_CSV = Path("processed_data", "023_judgement_citation_dates.csv")
 
 

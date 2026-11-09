@@ -52,7 +52,7 @@ Input:
     processed_data/030_judgement_not_cited_all_eclis.txt   (post-031 cleaning; sampling frame size)
 
 Output:
-    processed_data/041_survival_cohort_<seed>.csv
+    processed_data/041_build_survival_cohort_<seed>.csv
 """
 
 import re
@@ -67,7 +67,7 @@ CITED_FULLTEXT_CSV = Path("processed_data", "022_judgement_cited_fulltext.csv")
 CITATION_DATES_CSV = Path("processed_data", "023_judgement_citation_dates.csv")
 SUBCOHORT_FULLTEXT_CSV = Path("processed_data", f"034_judgement_not_cited_fulltext_{DEFAULT_SEED}.csv")
 ECLI_LIST = Path("processed_data", "030_judgement_not_cited_all_eclis.txt")
-OUTPUT_CSV = Path("processed_data", f"041_survival_cohort_{DEFAULT_SEED}.csv")
+OUTPUT_CSV = Path("processed_data", f"041_build_survival_cohort_{DEFAULT_SEED}.csv")
 
 WORD_PATTERN = re.compile(r"[^\W_]+(?:[-'][^\W_]+)*", flags=re.UNICODE)
 

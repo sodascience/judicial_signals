@@ -11,7 +11,7 @@ proportionally far stricter here. Worth revisiting once real data volumes
 are known; not changed speculatively.
 
 Input:
-    processed_data/043_tfidf_preprocessed_survival_<seed>.csv
+    processed_data/043_tfidf_preprocess_survival_<seed>.csv
 
 Output:
     processed_data/044_tfidf_vectorize_survival_<seed>.csv
@@ -24,7 +24,7 @@ import polars as pl
 from sklearn.feature_extraction.text import TfidfVectorizer
 
 from src.pipeline_config import DEFAULT_SEED
-INPUT_CSV = Path("processed_data", f"043_tfidf_preprocessed_survival_{DEFAULT_SEED}.csv")
+INPUT_CSV = Path("processed_data", f"043_tfidf_preprocess_survival_{DEFAULT_SEED}.csv")
 OUTPUT_CSV = Path("processed_data", f"044_tfidf_vectorize_survival_{DEFAULT_SEED}.csv")
 
 

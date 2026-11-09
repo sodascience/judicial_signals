@@ -35,7 +35,7 @@
 # impute one.
 #
 # Input:
-#   processed_data/041_survival_cohort_42.csv
+#   processed_data/041_build_survival_cohort_<seed>.csv
 #
 # Output:
 #   processed_data/050_cox_context_hr_42.csv        (hazard ratio table)
@@ -47,7 +47,7 @@ source("src/cox_covariates.R")
 
 source("src/pipeline_config.py", local = TRUE)
 model_name <- "050_context"
-INPUT_CSV <- paste0("processed_data/041_survival_cohort_", DEFAULT_SEED, ".csv")
+INPUT_CSV <- paste0("processed_data/041_build_survival_cohort_", DEFAULT_SEED, ".csv")
 hr_output_csv <- paste0("processed_data/050_cox_context_hr_", DEFAULT_SEED, ".csv")
 phtest_output_csv <- paste0("processed_data/050_cox_context_phtest_", DEFAULT_SEED, ".csv")
 summary_output_csv <- paste0("processed_data/050_cox_context_summary_", DEFAULT_SEED, ".csv")

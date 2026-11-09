@@ -6,10 +6,10 @@ to download full judgement texts.
 
 Output:
     raw_data/02_judgement/*.xml
-    processed_data/020_judgement_cited_eclis.csv  (columns: ecli, sources)
+    processed_data/020_judgement_cited_download.csv  (columns: ecli, sources)
         sources = semicolon-separated publication_id(s) that cite this ECLI
         needed downstream to look up citation dates from
-        010_legislation_dates.csv. Entries from the curated list
+        010_legislation_download.csv. Entries from the curated list
         manual_data/020_judgement_manual_eclis.txt carry the publication id(s)
         given there; a bare ECLI in that list gets 'manual' (undated).
 """
@@ -31,7 +31,7 @@ SESSION.headers["User-Agent"] = "signal_wendy/1.0"
 
 INPUT_CSV = Path("processed_data", "011_legislation_find_ecli.csv")
 MANUAL_ECLI_LIST = Path("manual_data", "020_judgement_manual_eclis.txt")
-OUTPUT_CSV = Path("processed_data", "020_judgement_cited_eclis.csv")
+OUTPUT_CSV = Path("processed_data", "020_judgement_cited_download.csv")
 API_BASE = "https://data.rechtspraak.nl/uitspraken"
 MAX_DOWNLOADS = 1000
 

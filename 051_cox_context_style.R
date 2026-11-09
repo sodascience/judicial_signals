@@ -23,8 +23,8 @@
 # every row (a character column is always "truthy" in a subset).
 #
 # Input:
-#   processed_data/041_survival_cohort_42.csv
-#   processed_data/042_stylistic_features_survival_42.csv
+#   processed_data/041_build_survival_cohort_<seed>.csv
+#   processed_data/042_stylistic_extract_survival_<seed>.csv
 #
 # Output:
 #   processed_data/051_cox_context_style_hr_42.csv        (hazard ratio table)
@@ -36,8 +36,8 @@ source("src/cox_covariates.R")
 
 source("src/pipeline_config.py", local = TRUE)
 model_name <- "051_context_style"
-cohort_csv <- paste0("processed_data/041_survival_cohort_", DEFAULT_SEED, ".csv")
-style_csv <- paste0("processed_data/042_stylistic_features_survival_", DEFAULT_SEED, ".csv")
+cohort_csv <- paste0("processed_data/041_build_survival_cohort_", DEFAULT_SEED, ".csv")
+style_csv <- paste0("processed_data/042_stylistic_extract_survival_", DEFAULT_SEED, ".csv")
 hr_output_csv <- paste0("processed_data/051_cox_context_style_hr_", DEFAULT_SEED, ".csv")
 phtest_output_csv <- paste0("processed_data/051_cox_context_style_phtest_", DEFAULT_SEED, ".csv")
 summary_output_csv <- paste0("processed_data/051_cox_context_style_summary_", DEFAULT_SEED, ".csv")

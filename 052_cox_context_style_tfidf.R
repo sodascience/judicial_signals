@@ -66,8 +66,8 @@
 #   lexical block, not the single-fit coefficient's apparent size.
 #
 # Input:
-#   processed_data/041_survival_cohort_42.csv
-#   processed_data/042_stylistic_features_survival_42.csv
+#   processed_data/041_build_survival_cohort_<seed>.csv
+#   processed_data/042_stylistic_extract_survival_<seed>.csv
 #   processed_data/044_tfidf_vectorize_survival_42.csv
 #
 # Output:
@@ -88,8 +88,8 @@ stability_lambda <- "lambda.min"  # "lambda.min" or "lambda.1se" - lambda used b
 alpha <- 0.5
 n_bootstrap <- 100  # adjustable; each replicate is one fixed-lambda glmnet fit, not a full CV re-tune
 
-cohort_csv <- paste0("processed_data/041_survival_cohort_", DEFAULT_SEED, ".csv")
-style_csv <- paste0("processed_data/042_stylistic_features_survival_", DEFAULT_SEED, ".csv")
+cohort_csv <- paste0("processed_data/041_build_survival_cohort_", DEFAULT_SEED, ".csv")
+style_csv <- paste0("processed_data/042_stylistic_extract_survival_", DEFAULT_SEED, ".csv")
 tfidf_csv <- paste0("processed_data/044_tfidf_vectorize_survival_", DEFAULT_SEED, ".csv")
 hr_output_csv <- paste0("processed_data/052_cox_context_style_tfidf_hr_", DEFAULT_SEED, ".csv")
 stability_output_csv <- paste0("processed_data/052_cox_context_style_tfidf_stability_", DEFAULT_SEED, ".csv")

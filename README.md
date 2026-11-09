@@ -7,7 +7,7 @@ This project explores the relationship between judicial signals in Dutch court j
 
 To what extent are textual characteristics of Dutch court decisions associated with legislative uptake, beyond contextual characteristics such as court type and legal subfield?
 
-The project downloads and processes Dutch legislation from Staatsblad and court judgements from rechtspraak.nl. It uses Cox proportional-hazards models to study the time from a judgement to its first citation in legislation.
+The project downloads and processes Dutch legislation from Staatsblad and court judgements from rechtspraak.nl. It uses Cox proportional-hazards models to study the time from a judgement to its first citation in the collected Staatsblad documents.
 
 ## Installation
 
@@ -23,7 +23,7 @@ Now you can start running the data pipelines!
 
 ## Pipeline settings
 
-The subcohort size and study end date are configured in `src/pipeline_config.py`.
+The subcohort size, study end date and default seed are configured in `src/pipeline_config.py`.
 
 ## Dependencies
 
@@ -34,7 +34,7 @@ Python (managed by `uv sync`, see `pyproject.toml`):
 - [`statsmodels`](https://www.statsmodels.org/) — legacy logistic regression models (being phased out, see `docs/survival_migration.md`)
 
 R (install separately - not managed by `uv sync`; scripts are run with `Rscript <file>.R`):
-- `survival` — ships with base R, no install needed. Cox models (`050_cox_context.R`) and PH diagnostics.
+- [`survival`](https://cran.r-project.org/package=survival) — Cox models and PH diagnostics; usually included as a recommended R package, otherwise install with `install.packages("survival")`.
 - [`glmnet`](https://glmnet.stanford.edu/) — elastic-net regularization (`072_tfidf_lasso_glmnet_legacy.R`, `052_cox_context_style_tfidf.R`; `install.packages("glmnet")`)
 - `readr` — CSV I/O in `072_tfidf_lasso_glmnet_legacy.R` (`install.packages("readr")`)
 
@@ -110,7 +110,7 @@ Download court judgements that are explicitly cited in legislation.
 | `020_judgement_cited_download.py` | Downloads court judgements found by 011 - cited judgements - plus the repaired ECLIs in `manual_data/020_judgement_manual_eclis.txt` (`<ECLI> : <stb-id> [& <stb-id>]`, so `023` can date them) |
 | `021_judgement_cited_meta.py` | Extracts metadata (court, date, procedure, etc.) from cited judgements |
 | `022_judgement_cited_fulltext.py` | Extracts full text from cited judgements |
-| `023_judgement_citation_dates.py` | Computes each cited judgement's first legislative citation date, from 010 and 020 output |
+| `023_judgement_citation_dates.py` | Computes each cited judgement's earliest citation date within the collected Staatsblad documents, from 010 and 020 output |
 
 ### Step 3: Court judgements (not_cited)
 
@@ -119,7 +119,7 @@ Download a comparison set of court judgements that are not cited in legislation.
 | Script | Purpose |
 |--------|---------|
 | `030_judgement_not_cited_search.py` | Searches rechtspraak.nl API for ECLIs and saves to txt |
-| `031_judgement_not_cited_remove_overlap.py` | Removes cited ECLIs from the not_cited pool, producing the case-cohort subcohort sampling frame |
+| `031_judgement_not_cited_remove_overlap.py` | Removes cited ECLIs from the not_cited pool, overwriting the 030 list to produce the sampling frame |
 | `032_judgement_not_cited_sample_random.py` | Draws the case-cohort subcohort `src.pipeline_config.SUBCOHORT_SIZE`, and downloads it |
 | `033_judgement_not_cited_meta.py` | Extracts metadata from the subcohort sample |
 | `034_judgement_not_cited_fulltext.py` | Extracts full text from the subcohort sample |
@@ -130,7 +130,7 @@ Build the case-cohort survival table and its stylistic and TF-IDF features. The 
 
 | Script | Purpose |
 |----------|----------|
-| `040_distribution_summary.py` | Compares cited, sampled not-cited and full not-cited population based upon court type, year and subfield of law |
+| `040_distribution_summary.py` | Compares court type and year across cited, sampled and full not-cited groups; compares subject for cited and sampled judgments only |
 | `041_build_survival_cohort.py` | Builds the case-cohort survival table: cited + subcohort judgements tagged with `event`/`time_days`/`weight` columns |
 | `042_stylistic_extract_survival.py` | Computes `length`/`avg_word_length` for every row in the survival cohort (0 where `has_usable_text` is false; not dropped) |
 | `043_tfidf_preprocess_survival.py` | Cleans judgement text for TF-IDF |

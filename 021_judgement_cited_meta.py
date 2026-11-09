@@ -16,7 +16,7 @@ import polars as pl
 from src.xml_helpers import extract_judgement_metadata
 
 JUDGEMENTS_DIR = Path("raw_data", "02_judgement")
-INPUT_CSV = Path("processed_data", "020_judgement_cited_eclis.csv")
+INPUT_CSV = Path("processed_data", "020_judgement_cited_download.csv")
 OUTPUT_CSV = Path("processed_data", "021_judgement_cited_meta.csv")
 
 

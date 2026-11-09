@@ -14,7 +14,7 @@ Skips those already saved
 
 Output:
     raw_data/01_legislation/*.xml
-    processed_data/010_legislation_dates.csv  (columns: publication_id, issued_date)
+    processed_data/010_legislation_download.csv  (columns: publication_id, issued_date)
 """
 
 # step 0: set up libraries and directories
@@ -27,7 +27,7 @@ import polars as pl
 OUTPUT_DIR = Path("raw_data", "01_legislation")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 FAILED_LOG = Path("logs", "010_failed_downloads.log")
-OUTPUT_CSV = Path("processed_data", "010_legislation_dates.csv")
+OUTPUT_CSV = Path("processed_data", "010_legislation_download.csv")
 
 # step 1: configure SRU-query
 

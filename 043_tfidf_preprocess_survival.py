@@ -9,10 +9,10 @@ including textless ones (which just clean to an empty string); 044
 those, consistent with 041's has_usable_text-as-a-column design.
 
 Input:
-    processed_data/041_survival_cohort_<seed>.csv
+    processed_data/041_build_survival_cohort_<seed>.csv
 
 Output:
-    processed_data/043_tfidf_preprocessed_survival_<seed>.csv
+    processed_data/043_tfidf_preprocess_survival_<seed>.csv
         (ecli, cleaned_uitspraak)
 """
 
@@ -23,8 +23,8 @@ import polars as pl
 from src.pipeline_config import DEFAULT_SEED
 from src.tfidf_preprocessing import clean_text, normalize_text
 
-INPUT_CSV = Path("processed_data", f"041_survival_cohort_{DEFAULT_SEED}.csv")
-OUTPUT_CSV = Path("processed_data", f"043_tfidf_preprocessed_survival_{DEFAULT_SEED}.csv")
+INPUT_CSV = Path("processed_data", f"041_build_survival_cohort_{DEFAULT_SEED}.csv")
+OUTPUT_CSV = Path("processed_data", f"043_tfidf_preprocess_survival_{DEFAULT_SEED}.csv")
 
 
 def main():
