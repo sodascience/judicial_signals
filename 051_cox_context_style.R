@@ -34,13 +34,13 @@
 library(survival)
 source("src/cox_covariates.R")
 
-seed <- 42
+source("src/pipeline_config.py", local = TRUE)
 model_name <- "051_context_style"
-cohort_csv <- paste0("processed_data/041_survival_cohort_", seed, ".csv")
-style_csv <- paste0("processed_data/042_stylistic_features_survival_", seed, ".csv")
-hr_output_csv <- paste0("processed_data/051_cox_context_style_hr_", seed, ".csv")
-phtest_output_csv <- paste0("processed_data/051_cox_context_style_phtest_", seed, ".csv")
-summary_output_csv <- paste0("processed_data/051_cox_context_style_summary_", seed, ".csv")
+cohort_csv <- paste0("processed_data/041_survival_cohort_", DEFAULT_SEED, ".csv")
+style_csv <- paste0("processed_data/042_stylistic_features_survival_", DEFAULT_SEED, ".csv")
+hr_output_csv <- paste0("processed_data/051_cox_context_style_hr_", DEFAULT_SEED, ".csv")
+phtest_output_csv <- paste0("processed_data/051_cox_context_style_phtest_", DEFAULT_SEED, ".csv")
+summary_output_csv <- paste0("processed_data/051_cox_context_style_summary_", DEFAULT_SEED, ".csv")
 
 if (!file.exists(cohort_csv)) {
   stop(paste0(cohort_csv, " not found. Run 041_build_survival_cohort.py first."))

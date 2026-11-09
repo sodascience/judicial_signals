@@ -60,15 +60,13 @@ from pathlib import Path
 from typing import Optional
 import polars as pl
 
-from src.cohort_config import STUDY_END_DATE
+from src.pipeline_config import DEFAULT_SEED, STUDY_END_DATE
 from src.courts import court_type
-
-DEFAULT_SEED = 42
 
 CITED_FULLTEXT_CSV = Path("processed_data", "022_judgement_cited_fulltext.csv")
 CITATION_DATES_CSV = Path("processed_data", "023_judgement_citation_dates.csv")
 SUBCOHORT_FULLTEXT_CSV = Path("processed_data", f"034_judgement_not_cited_fulltext_{DEFAULT_SEED}.csv")
-POPULATION_ECLI_TXT = Path("processed_data", "030_judgement_not_cited_all_eclis.txt")
+ECLI_LIST = Path("processed_data", "030_judgement_not_cited_all_eclis.txt")
 OUTPUT_CSV = Path("processed_data", f"041_survival_cohort_{DEFAULT_SEED}.csv")
 
 WORD_PATTERN = re.compile(r"[^\W_]+(?:[-'][^\W_]+)*", flags=re.UNICODE)
@@ -156,7 +154,7 @@ def build_survival_cohort(
 
 
 def main():
-    for path in (CITED_FULLTEXT_CSV, CITATION_DATES_CSV, SUBCOHORT_FULLTEXT_CSV, POPULATION_ECLI_TXT):
+    for path in (CITED_FULLTEXT_CSV, CITATION_DATES_CSV, SUBCOHORT_FULLTEXT_CSV, ECLI_LIST):
         if not path.exists():
             print(f"ERROR: {path} not found.")
             return
@@ -164,7 +162,7 @@ def main():
     cited_df = pl.read_csv(CITED_FULLTEXT_CSV)
     citation_dates_df = pl.read_csv(CITATION_DATES_CSV)
     subcohort_df = pl.read_csv(SUBCOHORT_FULLTEXT_CSV)
-    population_size = sum(1 for line in POPULATION_ECLI_TXT.read_text().splitlines() if line.strip())
+    population_size = sum(1 for line in ECLI_LIST.read_text().splitlines() if line.strip())
 
     cohort = build_survival_cohort(
         cited_df, citation_dates_df, subcohort_df, population_size, STUDY_END_DATE

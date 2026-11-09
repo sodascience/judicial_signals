@@ -20,9 +20,8 @@ from pathlib import Path
 
 import polars as pl
 
+from src.pipeline_config import DEFAULT_SEED
 from src.tfidf_preprocessing import clean_text, normalize_text
-
-DEFAULT_SEED = 42
 
 INPUT_CSV = Path("processed_data", f"041_survival_cohort_{DEFAULT_SEED}.csv")
 OUTPUT_CSV = Path("processed_data", f"043_tfidf_preprocessed_survival_{DEFAULT_SEED}.csv")

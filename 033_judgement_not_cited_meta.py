@@ -17,18 +17,12 @@ Output:
 
 from pathlib import Path
 import polars as pl
+from src.pipeline_config import DEFAULT_SEED
 from src.xml_helpers import extract_judgement_metadata
 
-DEFAULT_SEED    = 42
 JUDGEMENTS_BASE = Path("raw_data", "03_judgement")
-
-
-def sample_list_path(seed: int) -> Path:
-    return Path("processed_data", f"032_judgement_not_cited_sample_random_{seed}.txt")
-
-
-def output_csv_path(seed: int) -> Path:
-    return Path("processed_data", f"033_judgement_not_cited_meta_{seed}.csv")
+INPUT_TXT = Path("processed_data", f"032_judgement_not_cited_sample_random_{DEFAULT_SEED}.txt")
+OUTPUT_CSV = Path("processed_data", f"033_judgement_not_cited_meta_{DEFAULT_SEED}.csv")
 
 
 def build_judgement_dataframe(judgement_xml_dir: Path, eclis: list[str]) -> pl.DataFrame:
@@ -54,18 +48,14 @@ def build_judgement_dataframe(judgement_xml_dir: Path, eclis: list[str]) -> pl.D
 # step 2: main function
 
 def main():
-    seed = DEFAULT_SEED
-    sample_list = sample_list_path(seed)
-    output_csv  = output_csv_path(seed)
-
-    if not sample_list.exists():
-        print(f"ERROR: {sample_list} not found. Run 032_judgement_not_cited_sample_random.py first.")
+    if not INPUT_TXT.exists():
+        print(f"ERROR: {INPUT_TXT} not found. Run 032_judgement_not_cited_sample_random.py first.")
         return
 
-    eclis = [e for e in sample_list.read_text().splitlines() if e]
-    print(f"Sample: {len(eclis)} ECLIs from {sample_list}")
+    eclis = [e for e in INPUT_TXT.read_text().splitlines() if e]
+    print(f"Sample: {len(eclis)} ECLIs from {INPUT_TXT}")
 
-    judgements_dir = JUDGEMENTS_BASE / f"032_sample_random_{seed}"
+    judgements_dir = JUDGEMENTS_BASE / f"032_sample_random_{DEFAULT_SEED}"
 
     if not judgements_dir.exists():
         print(f"ERROR: {judgements_dir} not found.")
@@ -77,9 +67,9 @@ def main():
         print("No metadata extracted from XML files.")
         return
 
-    output_csv.parent.mkdir(parents=True, exist_ok=True)
-    df.write_csv(output_csv)
-    print(f"✓ Saved {len(df)} judgements to {output_csv}")
+    OUTPUT_CSV.parent.mkdir(parents=True, exist_ok=True)
+    df.write_csv(OUTPUT_CSV)
+    print(f"✓ Saved {len(df)} judgements to {OUTPUT_CSV}")
 
 
 if __name__ == "__main__":

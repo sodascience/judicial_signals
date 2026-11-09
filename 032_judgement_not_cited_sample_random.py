@@ -30,10 +30,9 @@ from pathlib import Path
 
 import requests
 
-from src.cohort_config import SUBCOHORT_SIZE
+from src.pipeline_config import DEFAULT_SEED, SUBCOHORT_SIZE
 
 ECLI_LIST = Path("processed_data/030_judgement_not_cited_all_eclis.txt")
-DEFAULT_SEED = 42
 SAMPLE_FILE = Path("processed_data", f"032_judgement_not_cited_sample_random_{DEFAULT_SEED}.txt")
 OUTPUT_DIR = Path("raw_data", "03_judgement", f"032_sample_random_{DEFAULT_SEED}")
 FAILED_LOG = Path("logs", f"032_failed_downloads_random_{DEFAULT_SEED}.log")
@@ -72,7 +71,7 @@ def sample():
     """Draw random subcohort of size SUBCOHORT_SIZE from the full population."""
     all_eclis = [e for e in ECLI_LIST.read_text().splitlines() if e]
 
-    random.seed(42)
+    random.seed(DEFAULT_SEED)
     sample_eclis = random.sample(all_eclis, min(SUBCOHORT_SIZE, len(all_eclis)))
 
     SAMPLE_FILE.parent.mkdir(parents=True, exist_ok=True)

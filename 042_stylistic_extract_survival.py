@@ -18,7 +18,7 @@ import re
 from pathlib import Path
 import polars as pl
 
-DEFAULT_SEED = 42
+from src.pipeline_config import DEFAULT_SEED
 
 INPUT_CSV = Path("processed_data", f"041_survival_cohort_{DEFAULT_SEED}.csv")
 OUTPUT_CSV = Path("processed_data", f"042_stylistic_features_survival_{DEFAULT_SEED}.csv")

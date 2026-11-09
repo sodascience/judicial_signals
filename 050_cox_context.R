@@ -45,18 +45,18 @@
 library(survival)
 source("src/cox_covariates.R")
 
-seed <- 42
+source("src/pipeline_config.py", local = TRUE)
 model_name <- "050_context"
-input_csv <- paste0("processed_data/041_survival_cohort_", seed, ".csv")
-hr_output_csv <- paste0("processed_data/050_cox_context_hr_", seed, ".csv")
-phtest_output_csv <- paste0("processed_data/050_cox_context_phtest_", seed, ".csv")
-summary_output_csv <- paste0("processed_data/050_cox_context_summary_", seed, ".csv")
+INPUT_CSV <- paste0("processed_data/041_survival_cohort_", DEFAULT_SEED, ".csv")
+hr_output_csv <- paste0("processed_data/050_cox_context_hr_", DEFAULT_SEED, ".csv")
+phtest_output_csv <- paste0("processed_data/050_cox_context_phtest_", DEFAULT_SEED, ".csv")
+summary_output_csv <- paste0("processed_data/050_cox_context_summary_", DEFAULT_SEED, ".csv")
 
-if (!file.exists(input_csv)) {
-  stop(paste0(input_csv, " not found. Run 041_build_survival_cohort.py first."))
+if (!file.exists(INPUT_CSV)) {
+  stop(paste0(INPUT_CSV, " not found. Run 041_build_survival_cohort.py first."))
 }
 
-df <- read.csv(input_csv)
+df <- read.csv(INPUT_CSV)
 n_total <- nrow(df)
 df <- df[!is.na(df$event), ]
 n_excluded <- n_total - nrow(df)

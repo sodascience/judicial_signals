@@ -30,27 +30,27 @@
 # It's summarized separately below instead, alongside its own stability
 # table (052_cox_context_style_tfidf_stability_42.csv).
 
-seed <- 42
+source("src/pipeline_config.py", local = TRUE)
 
 model_summary_csvs <- c(
-  "050_context" = paste0("processed_data/050_cox_context_summary_", seed, ".csv"),
-  "051_context_style" = paste0("processed_data/051_cox_context_style_summary_", seed, ".csv"),
-  "052_context_style_tfidf" = paste0("processed_data/052_cox_context_style_tfidf_summary_", seed, ".csv")
+  "050_context" = paste0("processed_data/050_cox_context_summary_", DEFAULT_SEED, ".csv"),
+  "051_context_style" = paste0("processed_data/051_cox_context_style_summary_", DEFAULT_SEED, ".csv"),
+  "052_context_style_tfidf" = paste0("processed_data/052_cox_context_style_tfidf_summary_", DEFAULT_SEED, ".csv")
 )
 hr_csvs <- c(
-  "050_context" = paste0("processed_data/050_cox_context_hr_", seed, ".csv"),
-  "051_context_style" = paste0("processed_data/051_cox_context_style_hr_", seed, ".csv")
+  "050_context" = paste0("processed_data/050_cox_context_hr_", DEFAULT_SEED, ".csv"),
+  "051_context_style" = paste0("processed_data/051_cox_context_style_hr_", DEFAULT_SEED, ".csv")
 )
 phtest_csvs <- c(
-  "050_context" = paste0("processed_data/050_cox_context_phtest_", seed, ".csv"),
-  "051_context_style" = paste0("processed_data/051_cox_context_style_phtest_", seed, ".csv")
+  "050_context" = paste0("processed_data/050_cox_context_phtest_", DEFAULT_SEED, ".csv"),
+  "051_context_style" = paste0("processed_data/051_cox_context_style_phtest_", DEFAULT_SEED, ".csv")
 )
-elastic_net_hr_csv <- paste0("processed_data/052_cox_context_style_tfidf_hr_", seed, ".csv")
-stability_csv <- paste0("processed_data/052_cox_context_style_tfidf_stability_", seed, ".csv")
+elastic_net_hr_csv <- paste0("processed_data/052_cox_context_style_tfidf_hr_", DEFAULT_SEED, ".csv")
+stability_csv <- paste0("processed_data/052_cox_context_style_tfidf_stability_", DEFAULT_SEED, ".csv")
 
-comparison_output_csv <- paste0("processed_data/090_model_comparison_", seed, ".csv")
-hr_output_csv <- paste0("processed_data/090_hazard_ratios_combined_", seed, ".csv")
-phtest_output_csv <- paste0("processed_data/090_ph_diagnostics_combined_", seed, ".csv")
+comparison_output_csv <- paste0("processed_data/090_model_comparison_", DEFAULT_SEED, ".csv")
+hr_output_csv <- paste0("processed_data/090_hazard_ratios_combined_", DEFAULT_SEED, ".csv")
+phtest_output_csv <- paste0("processed_data/090_ph_diagnostics_combined_", DEFAULT_SEED, ".csv")
 
 read_tagged <- function(paths) {
   missing <- paths[!file.exists(paths)]

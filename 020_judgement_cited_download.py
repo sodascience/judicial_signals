@@ -29,9 +29,9 @@ FAILED_LOG = Path("logs", "020_failed_downloads.log")
 SESSION = requests.Session()
 SESSION.headers["User-Agent"] = "signal_wendy/1.0"
 
-LEGISLATION_CSV = Path("processed_data", "011_legislation_find_ecli.csv")
+INPUT_CSV = Path("processed_data", "011_legislation_find_ecli.csv")
 MANUAL_ECLI_LIST = Path("manual_data", "020_judgement_manual_eclis.txt")
-CITED_ECLI_CSV = Path("processed_data", "020_judgement_cited_eclis.csv")
+OUTPUT_CSV = Path("processed_data", "020_judgement_cited_eclis.csv")
 API_BASE = "https://data.rechtspraak.nl/uitspraken"
 MAX_DOWNLOADS = 1000
 
@@ -89,7 +89,7 @@ def download_ecli(ecli: str, output_folder: Path) -> tuple[Path, bool]:
 def main():
     """Extract ECLI references from CSV and download judgements."""
     print("Reading legislation CSV...")
-    df = pl.read_csv(LEGISLATION_CSV)
+    df = pl.read_csv(INPUT_CSV)
     
     eclis = set()
     ecli_sources = {}
@@ -146,14 +146,14 @@ def main():
             failed += 1
             time.sleep(random.uniform(0.1, 0.2))
 
-    CITED_ECLI_CSV.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT_CSV.parent.mkdir(parents=True, exist_ok=True)
     sorted_eclis = sorted(available_eclis)
     sources = [';'.join(sorted(ecli_sources.get(e, set()))) for e in sorted_eclis]
-    pl.DataFrame({"ecli": sorted_eclis, "sources": sources}).write_csv(CITED_ECLI_CSV)
+    pl.DataFrame({"ecli": sorted_eclis, "sources": sources}).write_csv(OUTPUT_CSV)
     
     print("\nDone.")
     print(f"Successful: {successful}, Failed: {failed}")
-    print(f"Saved {len(available_eclis)} ECLI with available XML to {CITED_ECLI_CSV}")
+    print(f"Saved {len(available_eclis)} ECLI with available XML to {OUTPUT_CSV}")
     print(f"Output: {OUTPUT_DIR}")
     if failed:
         print(f"Failed log: {FAILED_LOG}")

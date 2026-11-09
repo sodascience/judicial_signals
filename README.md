@@ -21,6 +21,10 @@ uv sync
 
 Now you can start running the data pipelines!
 
+## Pipeline settings
+
+The subcohort size and study end date are configured in `src/pipeline_config.py`.
+
 ## Dependencies
 
 Python (managed by `uv sync`, see `pyproject.toml`):
@@ -50,7 +54,7 @@ judicial_signals/
 │   ├── xml_helpers.py                  # XML parsing utilities for rechtspraak.nl
 │   ├── evaluation_helpers.py           # Metrics and reporting for model evaluation
 │   ├── statsmodels_helpers.py          # Shared helpers for statsmodels logistic models
-│   ├── cohort_config.py                # Shared case-cohort constants (SUBCOHORT_SIZE, STUDY_END_DATE)
+│   ├── pipeline_config.py              # Shared pipeline settings (case-cohort constants, setting seed) for Python and R
 │   ├── cox_covariates.R                # Shared court_type/subject prep for the Cox models (used by 050-052)
 │   └── tfidf_preprocessing.py          # Shared text-cleaning rules for TF-IDF (used by 043, 070_legacy)
 ├── docs/
@@ -116,7 +120,7 @@ Download a comparison set of court judgements that are not cited in legislation.
 |--------|---------|
 | `030_judgement_not_cited_search.py` | Searches rechtspraak.nl API for ECLIs and saves to txt |
 | `031_judgement_not_cited_remove_overlap.py` | Removes cited ECLIs from the not_cited pool, producing the case-cohort subcohort sampling frame |
-| `032_judgement_not_cited_sample_random.py` | Draws the case-cohort subcohort (`src.cohort_config.SUBCOHORT_SIZE`, not matched 1:1 to cited count) and downloads it |
+| `032_judgement_not_cited_sample_random.py` | Draws the case-cohort subcohort `src.pipeline_config.SUBCOHORT_SIZE`, and downloads it |
 | `033_judgement_not_cited_meta.py` | Extracts metadata from the subcohort sample |
 | `034_judgement_not_cited_fulltext.py` | Extracts full text from the subcohort sample |
 

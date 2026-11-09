@@ -23,7 +23,7 @@ from pathlib import Path
 import polars as pl
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-DEFAULT_SEED = 42
+from src.pipeline_config import DEFAULT_SEED
 INPUT_CSV = Path("processed_data", f"043_tfidf_preprocessed_survival_{DEFAULT_SEED}.csv")
 OUTPUT_CSV = Path("processed_data", f"044_tfidf_vectorize_survival_{DEFAULT_SEED}.csv")
 

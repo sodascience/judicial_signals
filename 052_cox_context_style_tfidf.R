@@ -79,21 +79,21 @@ library(survival)
 source("src/cox_covariates.R")
 library(glmnet)
 
-seed <- 42
+source("src/pipeline_config.py", local = TRUE)
 model_name <- "052_context_style_tfidf"
-set.seed(seed)
+set.seed(DEFAULT_SEED)
 
 stability_lambda <- "lambda.min"  # "lambda.min" or "lambda.1se" - lambda used by the bootstrap stability step
 
 alpha <- 0.5
 n_bootstrap <- 100  # adjustable; each replicate is one fixed-lambda glmnet fit, not a full CV re-tune
 
-cohort_csv <- paste0("processed_data/041_survival_cohort_", seed, ".csv")
-style_csv <- paste0("processed_data/042_stylistic_features_survival_", seed, ".csv")
-tfidf_csv <- paste0("processed_data/044_tfidf_vectorize_survival_", seed, ".csv")
-hr_output_csv <- paste0("processed_data/052_cox_context_style_tfidf_hr_", seed, ".csv")
-stability_output_csv <- paste0("processed_data/052_cox_context_style_tfidf_stability_", seed, ".csv")
-summary_output_csv <- paste0("processed_data/052_cox_context_style_tfidf_summary_", seed, ".csv")
+cohort_csv <- paste0("processed_data/041_survival_cohort_", DEFAULT_SEED, ".csv")
+style_csv <- paste0("processed_data/042_stylistic_features_survival_", DEFAULT_SEED, ".csv")
+tfidf_csv <- paste0("processed_data/044_tfidf_vectorize_survival_", DEFAULT_SEED, ".csv")
+hr_output_csv <- paste0("processed_data/052_cox_context_style_tfidf_hr_", DEFAULT_SEED, ".csv")
+stability_output_csv <- paste0("processed_data/052_cox_context_style_tfidf_stability_", DEFAULT_SEED, ".csv")
+summary_output_csv <- paste0("processed_data/052_cox_context_style_tfidf_summary_", DEFAULT_SEED, ".csv")
 
 required <- c(cohort_csv, style_csv, tfidf_csv)
 for (path in required) {
