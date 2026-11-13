@@ -4,7 +4,7 @@ Compare cited, sampled not-cited, and full not-cited populations.
 Builds three separate distribution tables:
 - court_type: cited vs sample vs full not-cited population
 - year: cited vs sample vs full not-cited population
-- subfield (subject): cited vs sample (full not-cited population unavailable)
+- subject: cited vs sample (full not-cited population unavailable)
 
 Input:
 - processed_data/021_judgement_cited_meta.csv                  → cited metadata
@@ -12,19 +12,19 @@ Input:
 - processed_data/033_judgement_not_cited_meta_<seed>.csv → sampled not-cited metadata
 
 Output:
-- processed_data/041_distribution_court_type_<seed>.csv
-- processed_data/041_distribution_year_<seed>.csv
-- processed_data/041_distribution_subfield_<seed>.csv
+- processed_data/040_distribution_court_type_<seed>.csv
+- processed_data/040_distribution_year_<seed>.csv
+- processed_data/040_distribution_subject_<seed>.csv
 """
 
 from pathlib import Path
 from collections import defaultdict
 import polars as pl
 from src.courts import court_type
+from src.pipeline_config import DEFAULT_SEED
 
-CITED_CSV = Path("processed_data/021_judgement_cited_meta.csv")
-ECLI_TXT = Path("processed_data/030_judgement_not_cited_all_eclis.txt")
-DEFAULT_SEED = 42
+INPUT_CSV = Path("processed_data/021_judgement_cited_meta.csv")
+ECLI_LIST = Path("processed_data/030_judgement_not_cited_all_eclis.txt")
 
 
 def sample_csv_path(seed: int) -> Path:
@@ -32,14 +32,14 @@ def sample_csv_path(seed: int) -> Path:
 
 
 def output_csv_path(variable: str, seed: int) -> Path:
-    return Path("processed_data", f"041_distribution_{variable}_{seed}.csv")
+    return Path("processed_data", f"040_distribution_{variable}_{seed}.csv")
 
 
 def add_distribution_columns(df: pl.DataFrame) -> pl.DataFrame:
     return df.with_columns([
         pl.col("creator").replace(court_type("name")).fill_null("UNKNOWN").alias("court_type"),
         pl.col("decision_date").cast(pl.Utf8).str.slice(0, 4).fill_null("UNKNOWN").alias("year"),
-        pl.col("subject").cast(pl.Utf8).fill_null("UNKNOWN").alias("subfield"),
+        pl.col("subject").cast(pl.Utf8).fill_null("UNKNOWN").alias("subject"),
     ])
 
 
@@ -162,38 +162,37 @@ def print_two_group(variable: str, df: pl.DataFrame):
 
 
 def main():
-    seed = DEFAULT_SEED
-    sample_csv = sample_csv_path(seed)
-    output_court = output_csv_path("court_type", seed)
-    output_year = output_csv_path("year", seed)
-    output_subfield = output_csv_path("subfield", seed)
+    sample_csv = sample_csv_path(DEFAULT_SEED)
+    output_court = output_csv_path("court_type", DEFAULT_SEED)
+    output_year = output_csv_path("year", DEFAULT_SEED)
+    output_subject = output_csv_path("subject", DEFAULT_SEED)
 
-    if not CITED_CSV.exists():
-        print(f"Error: {CITED_CSV} not found. Run 021_judgement_cited_meta.py first.")
+    if not INPUT_CSV.exists():
+        print(f"Error: {INPUT_CSV} not found. Run 021_judgement_cited_meta.py first.")
         return
 
-    if not ECLI_TXT.exists():
-        print(f"Error: {ECLI_TXT} not found. Run 030_judgement_not_cited_search.py first.")
+    if not ECLI_LIST.exists():
+        print(f"Error: {ECLI_LIST} not found. Run 030_judgement_not_cited_search.py first.")
         return
 
     if not sample_csv.exists():
         print(f"Error: {sample_csv} not found. Run 033_judgement_not_cited_meta.py first.")
         return
 
-    cited = add_distribution_columns(pl.read_csv(CITED_CSV))
+    cited = add_distribution_columns(pl.read_csv(INPUT_CSV))
     sample = add_distribution_columns(pl.read_csv(sample_csv))
 
-    full_court = counts_from_full_population(ECLI_TXT, "court_type")
-    full_year = counts_from_full_population(ECLI_TXT, "year")
+    full_court = counts_from_full_population(ECLI_LIST, "court_type")
+    full_year = counts_from_full_population(ECLI_LIST, "year")
 
     court_df = build_three_group_table("court_type", cited, sample, full_court)
     year_df = build_three_group_table("year", cited, sample, full_year)
-    subfield_df = build_two_group_table("subfield", cited, sample)
+    subject_df = build_two_group_table("subject", cited, sample)
 
     output_court.parent.mkdir(parents=True, exist_ok=True)
     court_df.write_csv(output_court)
     year_df.write_csv(output_year)
-    subfield_df.write_csv(output_subfield)
+    subject_df.write_csv(output_subject)
 
     print_three_group("court_type", court_df)
     print(f"Saved to {output_court}")
@@ -201,8 +200,8 @@ def main():
     print_three_group("year", year_df)
     print(f"Saved to {output_year}")
 
-    print_two_group("subfield", subfield_df)
-    print(f"Saved to {output_subfield}")
+    print_two_group("subject", subject_df)
+    print(f"Saved to {output_subject}")
 
 
 if __name__ == "__main__":

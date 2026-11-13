@@ -1,8 +1,8 @@
 # Model 1 of the cumulative structure: context only (court type, legal subject).
 #
 # Weighted Cox proportional-hazards model on the case-cohort survival table
-# (042_build_survival_cohort.py). Weighting follows Barlow (1999): case-
-# cohort weights from 042 (weight=1 for citation events, 1/sampling_fraction
+# (041_build_survival_cohort.py). Weighting follows Barlow (1999): case-
+# cohort weights from 041 (weight=1 for citation events, 1/sampling_fraction
 # for subcohort non-events) are passed as coxph observation weights with
 # robust=TRUE (sandwich variance) - the standard approximation used when
 # fitting a case-cohort design with ordinary weighted partial likelihood
@@ -23,7 +23,7 @@
 # which here was a 1-row court and caused infinite coefficients.
 #
 # Uses court_type (coarse court tier - Rechtbank/Gerechtshof/TypeHR/etc,
-# computed once in 042 via src/courts.py), not the specific court
+# computed once in 041 via src/courts.py), not the specific court
 # (`creator`, ~24 distinct courts). Requested directly rather than
 # inferred - fewer levels (about 6) also means fewer parameters relative
 # to the number of events, which matters given how few events this cohort
@@ -31,32 +31,32 @@
 #
 # Rows with event == NA (manual-sourced citations with an unknown date, see
 # docs/survival_migration.md) are excluded - a Cox model cannot use them
-# without a known event/censoring time, and 042 deliberately does not
+# without a known event/censoring time, and 041 deliberately does not
 # impute one.
 #
 # Input:
-#   processed_data/042_survival_cohort_42.csv
+#   processed_data/041_build_survival_cohort_<seed>.csv
 #
 # Output:
-#   processed_data/050_context_cox_hr_42.csv        (hazard ratio table)
-#   processed_data/050_context_cox_phtest_42.csv     (cox.zph PH diagnostics)
-#   processed_data/050_context_cox_summary_42.csv    (n, events, concordance - read by 090)
+#   processed_data/050_cox_context_hr_42.csv        (hazard ratio table)
+#   processed_data/050_cox_context_phtest_42.csv     (cox.zph PH diagnostics)
+#   processed_data/050_cox_context_summary_42.csv    (n, events, concordance - read by 090)
 
 library(survival)
 source("src/cox_covariates.R")
 
-seed <- 42
+source("src/pipeline_config.py", local = TRUE)
 model_name <- "050_context"
-input_csv <- paste0("processed_data/042_survival_cohort_", seed, ".csv")
-hr_output_csv <- paste0("processed_data/050_context_cox_hr_", seed, ".csv")
-phtest_output_csv <- paste0("processed_data/050_context_cox_phtest_", seed, ".csv")
-summary_output_csv <- paste0("processed_data/050_context_cox_summary_", seed, ".csv")
+INPUT_CSV <- paste0("processed_data/041_build_survival_cohort_", DEFAULT_SEED, ".csv")
+hr_output_csv <- paste0("processed_data/050_cox_context_hr_", DEFAULT_SEED, ".csv")
+phtest_output_csv <- paste0("processed_data/050_cox_context_phtest_", DEFAULT_SEED, ".csv")
+summary_output_csv <- paste0("processed_data/050_cox_context_summary_", DEFAULT_SEED, ".csv")
 
-if (!file.exists(input_csv)) {
-  stop(paste0(input_csv, " not found. Run 042_build_survival_cohort.py first."))
+if (!file.exists(INPUT_CSV)) {
+  stop(paste0(INPUT_CSV, " not found. Run 041_build_survival_cohort.py first."))
 }
 
-df <- read.csv(input_csv)
+df <- read.csv(INPUT_CSV)
 n_total <- nrow(df)
 df <- df[!is.na(df$event), ]
 n_excluded <- n_total - nrow(df)
@@ -88,7 +88,6 @@ hr_table <- data.frame(
   p_value = s$coefficients[, "Pr(>|z|)"],
   row.names = NULL
 )
-hr_table$placeholder <- FALSE  # no theory_* terms in this model; column kept for schema consistency across 050/051/052 (see 090)
 write.csv(hr_table, hr_output_csv, row.names = FALSE)
 cat(sprintf("\nSaved hazard ratio table to %s\n", hr_output_csv))
 

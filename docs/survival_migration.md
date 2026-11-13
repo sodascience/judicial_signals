@@ -5,6 +5,15 @@ pipeline to an explanatory Cox proportional-hazards design (time from
 judgement to first legislative citation, right-censored). Records the *why*
 behind each phase and open decisions; see each PR's diff for the *what*.
 
+> **Current status:** The entries below are historical, not instructions for
+> the current pipeline. The former placeholder theory scripts and synthetic
+> fixtures, and the legacy 040 dataset generator, have since been deleted.
+> `052_cox_context_style_tfidf.R` uses context, style and TF-IDF; `090`
+> summarizes the current `050`, `051` and `052` models. 
+> The cohort and feature scripts have since been renumbered to `040`–`044`;
+> older script and output numbers below refer to their historical names.
+> See the README for current inputs and remaining legacy dependencies.
+
 ## Phase 0 - Cohort consistency fix (merged: fix/cohort-consistency)
 
 Fixed a silent sample mismatch: `050`/`073` ran on 618 rows, `061`/`080` on
@@ -15,7 +24,7 @@ from), via `src/text_eligibility.py`, so it's applied once and reported.
 ## Phase 1 - Citation event dates (branch: feat/citation-event-dates)
 
 - `010_legislation_download.py` now also records each publication's own
-  `dcterms:issued` date to `processed_data/010_legislation_dates.csv`.
+  `dcterms:issued` date to `processed_data/010_legislation_download.csv`.
   Verified against a live sample from repository.overheid.nl that this date
   is not present in the enriched/xml file `010` saves to `raw_data` - it
   only exists in the SRU response, so it has to be captured during `010`'s
@@ -796,7 +805,7 @@ only needs a publication id to look up a date.
   source `manual` (undated), so the old format keeps working.
 - `020` now stores the given publication ids as the ECLI's `sources`, which
   `025` already turns into `first_citation_date`. Checked read-only against
-  the real `010_legislation_dates.csv`: all 14 publication ids exist and all
+  the real `010_legislation_download.csv`: all 14 publication ids exist and all
   18 ECLIs get a date (earliest of their citing publications).
 - The list moved from `processed_data/` to a new tracked `manual_data/`
   folder. `processed_data/` is documented as safe to delete and regenerate;

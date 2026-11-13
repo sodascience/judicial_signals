@@ -24,12 +24,13 @@ Output:
 from pathlib import Path
 import polars as pl
 
-LINKED_META  = Path("processed_data/021_judgement_cited_meta.csv")
-ECLI_LIST    = Path("processed_data/030_judgement_not_cited_all_eclis.txt")
+INPUT_CSV = Path("processed_data/021_judgement_cited_meta.csv")
+ECLI_LIST = Path("processed_data/030_judgement_not_cited_all_eclis.txt")
+OUTPUT_CSV = ECLI_LIST
 
-# Step 1: Load linked ECLIs
-linked_eclis = set(pl.read_csv(LINKED_META)["ecli"].to_list())
-print(f"Cited ECLIs (020): {len(linked_eclis)}")
+# Step 1: Load cited ECLIs
+cited_eclis = set(pl.read_csv(INPUT_CSV)["ecli"].to_list())
+print(f"Cited ECLIs (020): {len(cited_eclis)}")
 
 # Step 2: Clean 030 ECLI list
 if not ECLI_LIST.exists():
@@ -37,7 +38,7 @@ if not ECLI_LIST.exists():
 else:
     all_eclis = [e for e in ECLI_LIST.read_text().splitlines() if e]
     before = len(all_eclis)
-    cleaned = [e for e in all_eclis if e not in linked_eclis]
+    cleaned = [e for e in all_eclis if e not in cited_eclis]
     after = len(cleaned)
-    ECLI_LIST.write_text("\n".join(cleaned) + "\n")
+    OUTPUT_CSV.write_text("\n".join(cleaned) + "\n")
     print(f"030 ECLI list: {before} → {after} (removed {before - after} overlapping ECLIs)")

@@ -1,5 +1,5 @@
 # *** LEGACY SCRIPT - superseded by the survival/Cox pipeline (elastic-net
-# *** TF-IDF now via 053_elastic_net_cox.R, which treats lexical results as
+# *** TF-IDF now via 052_cox_context_style_tfidf.R, which treats lexical results as
 # *** exploratory with bootstrap stability instead of this script's
 # *** LASSO-select-then-refit pattern - see that script's header for why).
 # *** Part of the original balanced-classification design, kept for

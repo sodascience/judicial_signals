@@ -14,7 +14,7 @@ Skips those already saved
 
 Output:
     raw_data/01_legislation/*.xml
-    processed_data/010_legislation_dates.csv  (columns: publication_id, issued_date)
+    processed_data/010_legislation_download.csv  (columns: publication_id, issued_date)
 """
 
 # step 0: set up libraries and directories
@@ -27,7 +27,7 @@ import polars as pl
 OUTPUT_DIR = Path("raw_data", "01_legislation")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 FAILED_LOG = Path("logs", "010_failed_downloads.log")
-DATES_CSV = Path("processed_data", "010_legislation_dates.csv")
+OUTPUT_CSV = Path("processed_data", "010_legislation_download.csv")
 
 # step 1: configure SRU-query
 
@@ -165,9 +165,9 @@ def main():
         print(f"Errors logged to: {FAILED_LOG.resolve()}")
 
     if date_rows:
-        DATES_CSV.parent.mkdir(parents=True, exist_ok=True)
-        pl.DataFrame(date_rows).unique(subset=["publication_id"]).write_csv(DATES_CSV)
-        print(f"Saved {len(date_rows)} publication dates to {DATES_CSV}")
+        OUTPUT_CSV.parent.mkdir(parents=True, exist_ok=True)
+        pl.DataFrame(date_rows).unique(subset=["publication_id"]).write_csv(OUTPUT_CSV)
+        print(f"Saved {len(date_rows)} publication dates to {OUTPUT_CSV}")
 
 
 #If this file is run directly (not imported), execute function main()

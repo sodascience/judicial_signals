@@ -1,6 +1,6 @@
 """
 *** LEGACY SCRIPT - superseded by the survival/Cox pipeline (TF-IDF now via
-*** 045_tfidf_preprocess_survival.py / 046_tfidf_vectorize_survival.py).
+*** 043_tfidf_preprocess_survival.py / 044_tfidf_vectorize_survival.py).
 *** Part of the original balanced-classification design, kept for
 *** reference/comparison only - not part of the active pipeline.
 *** See docs/survival_migration.md for the full migration history.

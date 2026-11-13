@@ -1,19 +1,19 @@
 # Model 2 of the cumulative structure: context + style.
 #
-# Adds stylistic features (043_stylistic_extract_survival.py: length,
+# Adds stylistic features (042_stylistic_extract_survival.py: length,
 # avg_word_length) on top of model 1's context covariates (050). Same
 # weighted Cox / robust=TRUE approach and same rationale for it - see
-# 050_context_cox.R's header and docs/survival_migration.md. Also same
+# 050_cox_context.R's header and docs/survival_migration.md. Also same
 # choice of court_type (coarse court tier) over the specific court
 # (`creator`) - see 050's header for why.
 #
 # Rows are excluded (not dropped upstream) if event is unresolved (see 050)
 # OR has_usable_text is FALSE - a style model needs text to have a style.
-# 042/043 deliberately keep those rows in their own output so other models
+# 041/042 deliberately keep those rows in their own output so other models
 # (e.g. model 1, which needs no text at all) aren't affected; the filtering
 # happens here, at the point that actually needs it.
 #
-# NOTE: 042's has_usable_text column is written by polars as lowercase
+# NOTE: 041's has_usable_text column is written by polars as lowercase
 # "true"/"false" strings, which R's read.csv does NOT parse as logical (R's
 # own literals are TRUE/FALSE) - it reads as character. Converted
 # explicitly below. Any future R script reading a polars-written boolean
@@ -23,29 +23,30 @@
 # every row (a character column is always "truthy" in a subset).
 #
 # Input:
-#   processed_data/042_survival_cohort_42.csv
-#   processed_data/043_stylistic_features_survival_42.csv
+#   processed_data/041_build_survival_cohort_<seed>.csv
+#   processed_data/042_stylistic_extract_survival_<seed>.csv
 #
 # Output:
-#   processed_data/051_context_style_cox_hr_42.csv        (hazard ratio table)
-#   processed_data/051_context_style_cox_phtest_42.csv    (cox.zph PH diagnostics)
+#   processed_data/051_cox_context_style_hr_42.csv        (hazard ratio table)
+#   processed_data/051_cox_context_style_phtest_42.csv    (cox.zph PH diagnostics)
+#   processed_data/051_cox_context_style_summary_42.csv   (model summary)
 
 library(survival)
 source("src/cox_covariates.R")
 
-seed <- 42
+source("src/pipeline_config.py", local = TRUE)
 model_name <- "051_context_style"
-cohort_csv <- paste0("processed_data/042_survival_cohort_", seed, ".csv")
-style_csv <- paste0("processed_data/043_stylistic_features_survival_", seed, ".csv")
-hr_output_csv <- paste0("processed_data/051_context_style_cox_hr_", seed, ".csv")
-phtest_output_csv <- paste0("processed_data/051_context_style_cox_phtest_", seed, ".csv")
-summary_output_csv <- paste0("processed_data/051_context_style_cox_summary_", seed, ".csv")
+cohort_csv <- paste0("processed_data/041_build_survival_cohort_", DEFAULT_SEED, ".csv")
+style_csv <- paste0("processed_data/042_stylistic_extract_survival_", DEFAULT_SEED, ".csv")
+hr_output_csv <- paste0("processed_data/051_cox_context_style_hr_", DEFAULT_SEED, ".csv")
+phtest_output_csv <- paste0("processed_data/051_cox_context_style_phtest_", DEFAULT_SEED, ".csv")
+summary_output_csv <- paste0("processed_data/051_cox_context_style_summary_", DEFAULT_SEED, ".csv")
 
 if (!file.exists(cohort_csv)) {
-  stop(paste0(cohort_csv, " not found. Run 042_build_survival_cohort.py first."))
+  stop(paste0(cohort_csv, " not found. Run 041_build_survival_cohort.py first."))
 }
 if (!file.exists(style_csv)) {
-  stop(paste0(style_csv, " not found. Run 043_stylistic_extract_survival.py first."))
+  stop(paste0(style_csv, " not found. Run 042_stylistic_extract_survival.py first."))
 }
 
 cohort <- read.csv(cohort_csv)
@@ -53,7 +54,7 @@ style <- read.csv(style_csv)
 df <- merge(cohort, style, by = "ecli")
 if (nrow(df) != nrow(cohort)) {
   stop(sprintf(
-    "Join dropped rows: %d cohort rows, %d after merging with style features. Every cohort ECLI should have a style row from 043.",
+    "Join dropped rows: %d cohort rows, %d after merging with style features. Every cohort ECLI should have a style row from 042.",
     nrow(cohort), nrow(df)
   ))
 }
@@ -93,7 +94,6 @@ hr_table <- data.frame(
   p_value = s$coefficients[, "Pr(>|z|)"],
   row.names = NULL
 )
-hr_table$placeholder <- FALSE  # no theory_* terms in this model; column kept for schema consistency across 050/051/052 (see 090)
 write.csv(hr_table, hr_output_csv, row.names = FALSE)
 cat(sprintf("\nSaved hazard ratio table to %s\n", hr_output_csv))
 

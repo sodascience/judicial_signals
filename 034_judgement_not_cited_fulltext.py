@@ -14,29 +14,15 @@ Output:
 
 import polars as pl
 from pathlib import Path
+from src.pipeline_config import DEFAULT_SEED
 from src.xml_helpers import extract_rdf_metadata, extract_inhoudsindicatie, extract_uitspraak
 
-DEFAULT_SEED = 42
-
-
-def judgements_dir_path(seed: int) -> Path:
-    return Path("raw_data", "03_judgement", f"sample_random_{seed}")
-
-
-def input_csv_path(seed: int) -> Path:
-    return Path("processed_data", f"033_judgement_not_cited_meta_{seed}.csv")
-
-
-def output_csv_path(seed: int) -> Path:
-    return Path("processed_data", f"034_judgement_not_cited_fulltext_{seed}.csv")
+JUDGEMENTS_DIR = Path("raw_data", "03_judgement", f"032_sample_random_{DEFAULT_SEED}")
+INPUT_CSV = Path("processed_data", f"033_judgement_not_cited_meta_{DEFAULT_SEED}.csv")
+OUTPUT_CSV = Path("processed_data", f"034_judgement_not_cited_fulltext_{DEFAULT_SEED}.csv")
 
 
 def main():
-    seed = DEFAULT_SEED
-    JUDGEMENTS_DIR = judgements_dir_path(seed)
-    INPUT_CSV      = input_csv_path(seed)
-    OUTPUT_CSV     = output_csv_path(seed)
-    
     if not INPUT_CSV.exists():
         print(f"ERROR: {INPUT_CSV} not found. Run 033_judgement_not_cited_meta.py first.")
         return
