@@ -9,7 +9,7 @@ Pipeline:
 5) return results and save to CSV
 
 Output:
-- processed_data/011_legislation_find_ecli.csv  (columns: publication_id, ecli)
+- processed_data/011_legislation_find_ecli.csv  (columns: publication_id, type, ecli)
 
 """
 
@@ -23,6 +23,7 @@ import polars as pl
 OUTPUT_DIR = Path("processed_data")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 LEGISLATION_DIR = Path("raw_data", "01_legislation")
+METADATA_CSV = OUTPUT_DIR / "010_legislation_download.csv"
 OUTPUT_CSV = OUTPUT_DIR / "011_legislation_find_ecli.csv"
 
 # step 1: text extraction
@@ -90,7 +91,7 @@ def main():
             if result:
                 rows.append(result)
 
-    df = pl.DataFrame(rows)
+    df = pl.DataFrame(rows).join(pl.read_csv(METADATA_CSV).select("publication_id", "type"), on="publication_id", how="left").select("publication_id", "type", "ecli")
     all_eclis = df["ecli"].to_list()
 
     unique_eclis = set()
