@@ -14,7 +14,7 @@ Skips those already saved
 
 Output:
     raw_data/01_legislation/*.xml
-    processed_data/010_legislation_download.csv  (columns: publication_id, issued_date)
+    processed_data/010_legislation_download.csv  (columns: publication_id, issued_date, type)
 """
 
 # step 0: set up libraries and directories
@@ -131,7 +131,8 @@ def main():
                     continue
 
                 issued_date = record.findtext(".//dcterms:issued", namespaces=NAMESPACES)
-                date_rows.append({"publication_id": identifier, "issued_date": issued_date})
+                publication_type = record.findtext(".//gzd:originalData//dcterms:type[@scheme='OVERHEIDop.Staatsblad']", namespaces=NAMESPACES)
+                date_rows.append({"publication_id": identifier, "issued_date": issued_date, "type": publication_type})
 
                 result = save_enriched(identifier, enriched)
                 
