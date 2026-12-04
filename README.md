@@ -7,7 +7,7 @@ This project explores the relationship between judicial signals in Dutch court j
 
 To what extent are textual characteristics of Dutch court decisions associated with legislative uptake, beyond contextual characteristics such as court type and legal subfield?
 
-The project downloads and processes Dutch legislation from Staatsblad and court judgements from rechtspraak.nl. It uses Cox proportional-hazards models to study the time from a judgement to its first citation in the collected Staatsblad documents.
+The project downloads and processes Dutch legislation from Staatsblad, linked explanatory memoranda and court judgements from rechtspraak.nl. It uses Cox proportional-hazards models to study the time from a judgement to the earliest Staatsblad publication linked to a citation.
 
 ## Installation
 
@@ -43,7 +43,7 @@ R (install separately - not managed by `uv sync`; scripts are run with `Rscript 
 ```
 judicial_signals/
 ├── raw_data/                           # Raw XML files
-│   ├── 01_legislation/                 # Staatsblad XML downloaded by 010
+│   ├── 001_legislation_download/       # Staatsblad and memorandum XML downloaded by 001
 │   ├── 02_judgement/                   # Court judgement XML downloaded by 020
 │   └── 03_judgement/                   # Sampled court judgement XML downloaded by 032
 ├── manual_data/                        # Hand-curated inputs (tracked in git): 020_judgement_manual_eclis.txt
@@ -59,8 +59,10 @@ judicial_signals/
 │   └── tfidf_preprocessing.py          # Shared text-cleaning rules for TF-IDF (used by 043, 070_legacy)
 ├── docs/
 │   └── survival_migration.md           # Log of the classification -> Cox pivot, phase by phase
-├── 010_legislation_download.py
-├── 011_legislation_find_ecli.py
+├── 001_legislation_download.py
+├── 002_legislation_extract_ecli.py
+├── 010_legislation_download_legacy.py
+├── 011_legislation_find_ecli_legacy.py
 ├── 020_judgement_cited_download.py
 ├── 021_judgement_cited_meta.py
 ├── 022_judgement_cited_fulltext.py
@@ -94,23 +96,23 @@ judicial_signals/
 
 ### Step 1: Legislation
 
-Download and process Dutch Staatsblad (Officiële bekendmakingen) legislation XML files.
+Download and process Staatsblad legislation and linked explanatory memoranda.
 
 | Script | Purpose |
 |--------|---------|
-| `010_legislation_download.py` | Downloads legislation XML files from officielebekendmakingen.nl |
-| `011_legislation_find_ecli.py` | Finds and saves ECLI court case reference numbers from legislation XMLs |
+| `001_legislation_download.py` | Lists Acts and AMvBs, links memoranda and downloads XML files |
+| `002_legislation_extract_ecli.py` | Extracts ECLIs from Staatsblad and memorandum XML files, including document-level citation links |
 
 ### Step 2: Court judgements (cited)
 
-Download court judgements that are explicitly cited in legislation.
+Download court judgements cited in legislation or linked memoranda.
 
 | Script | Purpose |
 |--------|---------|
-| `020_judgement_cited_download.py` | Downloads court judgements found by 011 - cited judgements - plus the repaired ECLIs in `manual_data/020_judgement_manual_eclis.txt` (`<ECLI> : <stb-id> [& <stb-id>]`, so `023` can date them) |
+| `020_judgement_cited_download.py` | Downloads court judgements found by 002 plus the repaired ECLIs in `manual_data/020_judgement_manual_eclis.txt` (`<ECLI> : <stb-id> [& <stb-id>]`, so `023` can date them) |
 | `021_judgement_cited_meta.py` | Extracts metadata (court, date, procedure, etc.) from cited judgements |
 | `022_judgement_cited_fulltext.py` | Extracts full text from cited judgements |
-| `023_judgement_citation_dates.py` | Computes each cited judgement's earliest citation date within the collected Staatsblad documents, from 010 and 020 output |
+| `023_judgement_citation_dates.py` | Computes each cited judgement's earliest linked Staatsblad date from 001 and 020; for a memorandum citation, uses the linked Act's date |
 
 ### Step 3: Court judgements (not_cited)
 
@@ -156,6 +158,7 @@ For `052`, `selection_frequency` is the fraction of successful bootstrap replica
 
 These retained scripts are not part of the current survival pipeline:
 
+- `010_legislation_download_legacy.py` and `011_legislation_find_ecli_legacy.py`: the previous legislation pipeline.
 - `070_tfidf_preprocess_legacy.py`, `071_tfidf_vectorize_legacy.py`, `072_tfidf_lasso_glmnet_legacy.R`, and `073_tfidf_logistic_legacy.py`: TF-IDF preprocessing and logistic models.
 - `080_combined_logistic_legacy.py`: combined logistic model.
 

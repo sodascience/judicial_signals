@@ -1,4 +1,7 @@
 """
+LEGACY: replaced by 001_legislation_csv.py, 002_legislation_download.py
+and 003_legislation_extract_ecli.py. Not used in the current pipeline.
+
 Finds and saves references to ECLI from legislation XMLs. 
 
 Pipeline:

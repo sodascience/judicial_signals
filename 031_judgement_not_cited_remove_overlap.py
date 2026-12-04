@@ -5,7 +5,7 @@ subcohort sampling frame.
 032 draws its random subcohort from this cleaned list. Citation events
 (cited ECLIs) are excluded from the sampling frame - rather than possibly
 being drawn into the subcohort by chance - because full text for all of
-them is already available via 020/022, and 040 (cohort table build) adds
+them is already available via 020/022, and 041 (cohort table build) adds
 them back in separately with their own case-cohort weight (see
 docs/survival_migration.md, Phase 2). This is the same computation this
 script always did; only the rationale changed with the move from a 1:1

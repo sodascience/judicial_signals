@@ -1,4 +1,7 @@
 """
+LEGACY: replaced by 001_legislation_csv.py, 002_legislation_download.py
+and 003_legislation_extract_ecli.py. Not used in the current pipeline.
+
 Downloading legislation XML files from officielepublicaties.nl
 
 What this script does:
