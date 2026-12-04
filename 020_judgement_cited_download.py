@@ -7,11 +7,9 @@ to download full judgement texts.
 Output:
     raw_data/02_judgement/*.xml
     processed_data/020_judgement_cited_download.csv  (columns: ecli, sources)
-        sources = semicolon-separated publication_id(s) that cite this ECLI
-        needed downstream to look up citation dates from
-        010_legislation_download.csv. Entries from the curated list
-        manual_data/020_judgement_manual_eclis.txt carry the publication id(s)
-        given there; a bare ECLI in that list gets 'manual' (undated).
+        sources = semicolon-separated citing document IDs; a bare manual ECLI
+        gets 'manual' (undated).
+    processed_data/020_judgement_citations.csv (citation links with manual flag)
 """
 
 # step 0: set up libraries and directories and configure API
@@ -29,9 +27,11 @@ FAILED_LOG = Path("logs", "020_failed_downloads.log")
 SESSION = requests.Session()
 SESSION.headers["User-Agent"] = "signal_wendy/1.0"
 
-INPUT_CSV = Path("processed_data", "011_legislation_find_ecli.csv")
+INPUT_CSV = Path("processed_data", "002_legislation_citations.csv")
+PUBLICATION_CSV = Path("processed_data", "001_legislation_download.csv")
 MANUAL_ECLI_LIST = Path("manual_data", "020_judgement_manual_eclis.txt")
 OUTPUT_CSV = Path("processed_data", "020_judgement_cited_download.csv")
+CITATIONS_CSV = Path("processed_data", "020_judgement_citations.csv")
 API_BASE = "https://data.rechtspraak.nl/uitspraken"
 MAX_DOWNLOADS = 1000
 
@@ -90,31 +90,45 @@ def main():
     """Extract ECLI references from CSV and download judgements."""
     print("Reading legislation CSV...")
     df = pl.read_csv(INPUT_CSV)
-    
+    dates_df = pl.read_csv(PUBLICATION_CSV, schema_overrides={"publication_id": pl.String, "issued_date": pl.String})
+    dates = dict(zip(dates_df["publication_id"].to_list(), dates_df["issued_date"].to_list()))
     eclis = set()
     ecli_sources = {}
-    for publication_id, ecli_str in zip(df['publication_id'].to_list(), df['ecli'].to_list()):
-        if isinstance(ecli_str, str):
-            for ref in re.findall(r"ECLI:.*?(?=;ECLI:|$)", ecli_str):
-                ref = ref.strip().rstrip('.,;:)').replace(';', ':')  # Repair malformed separators
-                # Skip non-Dutch courts (CE, EU)
-                if ref.startswith(('ECLI:CE:', 'ECLI:EU:')):
-                    continue
-                if ref.startswith('ECLI:'):
-                    eclis.add(ref)
-                    ecli_sources.setdefault(ref, set()).add(str(publication_id))
+    citations = {}
+    skipped = {"CE": set(), "EU": set()}
+    for row in df.iter_rows(named=True):
+        ecli = row["ecli"]
+        if not isinstance(ecli, str) or not ecli.startswith("ECLI:"):
+            continue
+        code = ecli.split(":")[1]
+        if code in skipped:
+            skipped[code].add(ecli)
+            continue
+        key = (ecli, row["publication_id"], row["source"], row["document_id"])
+        citations[key] = {**row, "manual": False}
+        eclis.add(ecli)
+        ecli_sources.setdefault(ecli, set()).add(row["document_id"])
 
     if MANUAL_ECLI_LIST.exists():
         for ecli, sources in parse_manual_ecli_list(MANUAL_ECLI_LIST.read_text()).items():
             eclis.add(ecli)
             ecli_sources.setdefault(ecli, set()).update(sources)
+            for source in sources:
+                publication_id = None if source == "manual" else source
+                date = dates.get(publication_id)
+                if not date:
+                    print(f"Manual citation without publication date: {ecli} - {source}")
+                key = (ecli, publication_id, "staatsblad", publication_id)
+                citations[key] = {"ecli": ecli, "publication_id": publication_id, "source": "staatsblad",
+                                  "document_id": publication_id, "document_date": date, "manual": True}
 
     eclis = sorted(list(eclis)) # Remove duplicates and sort
     
-    print(f"Total {len(eclis)} unique ECLI\n")
-    
     if not eclis:
         print("No references found.")
+        for code, references in skipped.items():
+            print(f"Skipped {code}: {len(references)} unique ECLIs")
+        print(f"Total {len(eclis)} unique ECLI\n")
         return
     
     print("Downloading...\n")
@@ -150,6 +164,10 @@ def main():
     sorted_eclis = sorted(available_eclis)
     sources = [';'.join(sorted(ecli_sources.get(e, set()))) for e in sorted_eclis]
     pl.DataFrame({"ecli": sorted_eclis, "sources": sources}).write_csv(OUTPUT_CSV)
+    citation_rows = [row for row in citations.values() if row["ecli"] in available_eclis]
+    pl.DataFrame(citation_rows, schema={"ecli": pl.String, "publication_id": pl.String,
+        "source": pl.String, "document_id": pl.String, "document_date": pl.String,
+        "manual": pl.Boolean}).sort(["ecli", "publication_id", "source", "document_id"]).write_csv(CITATIONS_CSV)
     
     print("\nDone.")
     print(f"Successful: {successful}, Failed: {failed}")
@@ -157,6 +175,9 @@ def main():
     print(f"Output: {OUTPUT_DIR}")
     if failed:
         print(f"Failed log: {FAILED_LOG}")
+    for code, references in skipped.items():
+        print(f"Skipped {code}: {len(references - set(eclis))} unique ECLIs")
+    print(f"Total {len(eclis)} unique ECLI\n")
 
 
 if __name__ == "__main__":

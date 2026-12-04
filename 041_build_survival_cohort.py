@@ -34,12 +34,9 @@ one table, tagged `is_case`, and computes:
                  genuinely null `creator` becomes "UNKNOWN" (same
                  known behavior as 040's identical mapping).
 
-Known gap (see docs/survival_migration.md - not resolved here): manual-
-sourced cited ECLIs have no citation date (023's first_citation_date is
-null for them even though is_case is True). Their event/time_days are left
-null rather than guessed - they're excluded from any model until someone
-resolves that gap, but they stay in this table so they're not silently
-lost. Filter on `event.is_not_null()` before fitting anything.
+When a cited ECLI has no known publication date, event/time_days are left
+null rather than guessed. These rows remain in the table; filter on
+`event.is_not_null()` before fitting a model.
 
 Also flags (does not drop) any row with a negative time_days, which would
 mean a citation date recorded before the judgement's own decision_date - a
@@ -179,7 +176,7 @@ def main():
 
     print(f"✓ Built survival cohort: {cohort.height} rows ({n_cases} cases, {n_subcohort} subcohort)")
     print(f"  Sampling frame (post-031 population): {population_size}")
-    print(f"  Unresolved event/time (manual-sourced, undated cases - excluded until resolved): {n_unresolved}")
+    print(f"  Unresolved event/time (undated cases - excluded until resolved): {n_unresolved}")
     print(f"  No extractable text (context model only, not style/lexical): {n_no_text}")
     if n_negative:
         bad = cohort.filter(pl.col("time_days") < 0).select(["ecli", "decision_date", "first_citation_date"])
