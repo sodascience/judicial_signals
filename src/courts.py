@@ -3,9 +3,7 @@ Court mappings for Rechtspraak.nl
 Maps court URIs to court information (name, code, type)
 Source: https://data.rechtspraak.nl/Waardelijst/Instanties
 
-Instanties excluded:
-- EndDate <= 2012-12-31 
-- Parket bij de Hoge Raad (Advocate General issuing advisory opinions)
+Includes historical courts. Advocate General opinions are excluded in 020.
 """
 
 COURTS = {
@@ -130,6 +128,11 @@ COURTS = {
         "code": "GHSGR",
         "type": "Gerechtshof",
     },
+    "http://standaarden.overheid.nl/owms/terms/Gerechtshof_Leeuwarden": {
+        "name": "Gerechtshof Leeuwarden",
+        "code": "GHLEE",
+        "type": "Gerechtshof",
+    },
     "http://standaarden.overheid.nl/owms/terms/Rechtbank_Arnhem": {
         "name": "Rechtbank Arnhem",
         "code": "RBARN",
@@ -140,10 +143,40 @@ COURTS = {
         "code": "RBBRE",
         "type": "Rechtbank",
     },
-    "http://standaarden.overheid.nl/owms/terms/Parket_bij_de_Hoge_Raad": {
-        "name": "Parket bij de Hoge Raad",
-        "code": "PAHR",
-        "type": "TypeHR",
+    "http://standaarden.overheid.nl/owms/terms/Rechtbank_s-Gravenhage": {
+        "name": "Rechtbank 's-Gravenhage",
+        "code": "RBSGR",
+        "type": "Rechtbank",
+    },
+    "http://standaarden.overheid.nl/owms/terms/Rechtbank_'s-Hertogenbosch": {
+        "name": "Rechtbank 's-Hertogenbosch",
+        "code": "RBSHE",
+        "type": "Rechtbank",
+    },
+    "http://standaarden.overheid.nl/owms/terms/Rechtbank_Almelo": {
+        "name": "Rechtbank Almelo",
+        "code": "RBALM",
+        "type": "Rechtbank",
+    },
+    "http://standaarden.overheid.nl/owms/terms/Rechtbank_Groningen": {
+        "name": "Rechtbank Groningen",
+        "code": "RBGRO",
+        "type": "Rechtbank",
+    },
+    "http://standaarden.overheid.nl/owms/terms/Rechtbank_Haarlem": {
+        "name": "Rechtbank Haarlem",
+        "code": "RBHAA",
+        "type": "Rechtbank",
+    },
+    "http://standaarden.overheid.nl/owms/terms/Rechtbank_Leeuwarden": {
+        "name": "Rechtbank Leeuwarden",
+        "code": "RBLEE",
+        "type": "Rechtbank",
+    },
+    "http://standaarden.overheid.nl/owms/terms/Rechtbank_Middelburg": {
+        "name": "Rechtbank Middelburg",
+        "code": "RBMID",
+        "type": "Rechtbank",
     },
 }
 

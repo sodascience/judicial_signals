@@ -98,7 +98,7 @@ def main():
     skipped = {"CE": set(), "EU": set()}
     for row in df.iter_rows(named=True):
         ecli = row["ecli"]
-        if not isinstance(ecli, str) or not ecli.startswith("ECLI:"):
+        if not isinstance(ecli, str) or not ecli.startswith("ECLI:") or ecli.startswith("ECLI:NL:PHR:"):
             continue
         code = ecli.split(":")[1]
         if code in skipped:
@@ -111,6 +111,8 @@ def main():
 
     if MANUAL_ECLI_LIST.exists():
         for ecli, sources in parse_manual_ecli_list(MANUAL_ECLI_LIST.read_text()).items():
+            if ecli.startswith("ECLI:NL:PHR:"):
+                continue
             eclis.add(ecli)
             ecli_sources.setdefault(ecli, set()).update(sources)
             for source in sources:
