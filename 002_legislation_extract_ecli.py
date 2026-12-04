@@ -1,9 +1,10 @@
 """Find ECLI references in downloaded legislation and explanatory memoranda.
 
-Input: processed_data/001_legislation_download.csv and XML files in
+- Input: processed_data/001_legislation_download.csv and XML files in
 raw_data/001_legislation_download/staatsblad/ and raw_data/001_legislation_download/memoranda/.
-Output: processed_data/002_legislation_extract_ecli.csv, one row per publication in 001.
-Also writes processed_data/002_legislation_citations.csv, one row per citation and linked publication.
+Output: 
+- processed_data/002_legislation_extract_ecli.csv, one row per publication in 001.
+- Also writes processed_data/002_legislation_citations.csv, one row per citation and linked publication.
 Memorandum IDs come from 001; ECLI cells are empty when XML is unavailable.
 """
 

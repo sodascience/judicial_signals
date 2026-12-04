@@ -180,7 +180,7 @@ def main():
     print(f"  No extractable text (context model only, not style/lexical): {n_no_text}")
     if n_negative:
         bad = cohort.filter(pl.col("time_days") < 0).select(["ecli", "decision_date", "first_citation_date"])
-        print(f"  WARNING: {n_negative} row(s) with negative time_days (citation predates issuance - data problem):")
+        print(f"  WARNING: {n_negative} row(s) with negative time_days (citation or censor date predates decision date):")
         print(bad)
     print(f"✓ Saved to {OUTPUT_CSV}")
 

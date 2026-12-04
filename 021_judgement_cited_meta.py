@@ -3,7 +3,7 @@ Extract judgement metadata from downloaded XML files and save to CSV.
 
 Reads linked ECLI references from 020 output CSV and corresponding XML files
 from raw_data/02_judgement/, extracts metadata using the
-metadata_extractor helper module (fulltext added by 022_judgement_cited_fulltext.py).
+src.xml_helpers module (fulltext added by 022_judgement_cited_fulltext.py).
 
 Output:
     processed_data/021_judgement_cited_meta.csv

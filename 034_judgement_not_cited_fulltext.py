@@ -1,7 +1,7 @@
 """
 Extract three separate text columns from judgement XML files (not_cited).
 
-Reads 033_judgement_not_cited_meta.csv, adds three columns from XML files:
+Reads 033_judgement_not_cited_meta_<seed>.csv, adds three columns from XML files:
 - rdf_metadata: RDF metadata section
 - inhoudsindicatie: case summary
 - uitspraak: full judgment text

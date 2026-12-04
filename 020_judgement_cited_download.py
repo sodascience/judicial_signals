@@ -5,11 +5,11 @@ Reads legislation CSV, extracts ECLI references, queries rechtspraak.nl API
 to download full judgement texts.
 
 Output:
-    raw_data/02_judgement/*.xml
-    processed_data/020_judgement_cited_download.csv  (columns: ecli, sources)
+- raw_data/02_judgement/*.xml
+- processed_data/020_judgement_cited_download.csv  (columns: ecli, sources)
         sources = semicolon-separated citing document IDs; a bare manual ECLI
         gets 'manual' (undated).
-    processed_data/020_judgement_citations.csv (citation links with manual flag)
+- processed_data/020_judgement_citations.csv (citation links with manual flag)
 """
 
 # step 0: set up libraries and directories and configure API
@@ -96,9 +96,14 @@ def main():
     ecli_sources = {}
     citations = {}
     skipped = {"CE": set(), "EU": set()}
+    skipped_phr = set()
+    manual_added = set()
     for row in df.iter_rows(named=True):
         ecli = row["ecli"]
-        if not isinstance(ecli, str) or not ecli.startswith("ECLI:") or ecli.startswith("ECLI:NL:PHR:"):
+        if not isinstance(ecli, str) or not ecli.startswith("ECLI:"):
+            continue
+        if ecli.startswith("ECLI:NL:PHR:"):
+            skipped_phr.add(ecli)
             continue
         code = ecli.split(":")[1]
         if code in skipped:
@@ -112,7 +117,10 @@ def main():
     if MANUAL_ECLI_LIST.exists():
         for ecli, sources in parse_manual_ecli_list(MANUAL_ECLI_LIST.read_text()).items():
             if ecli.startswith("ECLI:NL:PHR:"):
+                skipped_phr.add(ecli)
                 continue
+            if ecli not in eclis:
+                manual_added.add(ecli)
             eclis.add(ecli)
             ecli_sources.setdefault(ecli, set()).update(sources)
             for source in sources:
@@ -130,7 +138,10 @@ def main():
         print("No references found.")
         for code, references in skipped.items():
             print(f"Skipped {code}: {len(references)} unique ECLIs")
+        print(f"Skipped PHR: {len(skipped_phr)} unique ECLIs")
+        print(f"Added from manual list: {len(manual_added)} unique ECLIs")
         print(f"Total {len(eclis)} unique ECLI\n")
+        print(f"Unique ECLIs read from 002: {df['ecli'].drop_nulls().n_unique()}")
         return
     
     print("Downloading...\n")
@@ -179,7 +190,10 @@ def main():
         print(f"Failed log: {FAILED_LOG}")
     for code, references in skipped.items():
         print(f"Skipped {code}: {len(references - set(eclis))} unique ECLIs")
+    print(f"Skipped PHR: {len(skipped_phr)} unique ECLIs")
+    print(f"Added from manual list: {len(manual_added)} unique ECLIs")
     print(f"Total {len(eclis)} unique ECLI\n")
+    print(f"Unique ECLIs read from 002: {df['ecli'].drop_nulls().n_unique()}")
 
 
 if __name__ == "__main__":
